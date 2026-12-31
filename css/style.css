@@ -240,6 +240,10 @@ input[type=tel],input[type=number],input[type=datetime-local]{font:inherit;font-
 .bill-list li{display:flex;gap:8px;align-items:center;font-size:.86rem;flex-wrap:wrap}
 .bill-list li>span:nth-child(2){flex:1;min-width:80px}
 .bill .acts{display:flex;gap:14px;font-size:.84rem}
+.bill-pay-in{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-top:8px}
+.bill-pay-in .news-img{width:120px;flex:0 0 auto}
+.bill-pay-in .news-img img{max-height:200px;object-fit:contain;background:#fff}
+.bill-pay-in p{flex:1;min-width:140px;margin:0}
 .bill-qr{display:block;max-width:min(320px,100%);margin:0 auto;border-radius:8px;border:1px solid var(--line);background:#fff}
 .bill-acct{display:flex;flex-direction:column;gap:4px;align-items:flex-start;background:var(--bg);border-radius:8px;padding:8px 12px}
 .bl-ppl{border:0;padding:0;margin:0}
@@ -455,7 +459,10 @@ dialog.lightbox[open]{display:flex;flex-direction:column}
 
 /* buổi và môn đã học: xám, gạch ngang mờ */
 .tag.done{color:var(--muted);background:var(--bg);border-color:var(--line);text-decoration:none}
-.sess.done{opacity:.6;filter:grayscale(1)}
+/* buổi đã học: mờ và xám, riêng nút "Ảnh slide, ghi chép" vẫn rõ để học xong vào thêm link */
+.sess.done{border-left-color:var(--line)}
+.sess.done>:not(.notes-btn){opacity:.6;filter:grayscale(1)}
+.sess.done .notes-btn{font-weight:600}
 .sess.done .sn{text-decoration:line-through;text-decoration-color:var(--muted)}
 td.cell.done,td.cell.cancel.done{background:var(--bg);color:var(--muted)}
 td.cell.done .tag{color:var(--muted);background:transparent;border-color:var(--line)}

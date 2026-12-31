@@ -331,12 +331,33 @@ function buildMov() {
   });
   MOV = m;
 }
+/* Mục cũ admin tạo trong khdl/state (bình chọn, tài liệu, lịch thi) chỉ ghi được khi đăng nhập admin bằng mật khẩu.
+   Để Quí vào dạng thành viên vẫn sửa, xóa được: bản sửa lưu trong hồ sơ của admin, cùng mã, đè lên bản cũ; { del: true } nghĩa là đã xóa. */
+function withAdminEdits(list, field) {
+  const ed = P(ADMIN_HASH)[field] || {}, out = [];
+  list.forEach(x => { const e = ed[x.id]; if (e && e.del) return; out.push(e ? Object.assign({}, x, e, { id: x.id, own: ADMIN_HASH }) : x); });
+  return out;
+}
+const oldMatIds = () => { const s = new Set(); for (const c in STATE.materials) (STATE.materials[c] || []).forEach(it => it && it.id && s.add(it.id)); return s; };
+/* Ghi một mục: mục cũ của admin thì ghi bản sửa vào hồ sơ admin, mục khác thì ghi vào hồ sơ người tạo */
+function saveItem(field, oldIds, own, id, item, msg) {
+  if (!own || (own === ADMIN_HASH && oldIds.has(id))) return pwrite(ADMIN_HASH, { [field]: { [id]: item === DEL ? { del: true } : item } }, msg);
+  return pwrite(own, { [field]: { [id]: item } }, msg);
+}
 /* Tài liệu: của admin (khdl/state) và do thành viên thêm (hồ sơ, mats) */
 function allMats(k) {
-  const out = [];
-  for (const c in STATE.materials) if (C[c] && (!k || c === k)) (STATE.materials[c] || []).forEach(it => { if (it && it.u) out.push(Object.assign({}, it, { c, own: "" })); });
-  activeProfiles().forEach(([h, p]) => { for (const id in (p.mats || {})) { const it = p.mats[id]; if (it && it.u && C[it.c] && (!k || it.c === k)) out.push(Object.assign({}, it, { id, own: h })); } });
-  return out.sort((a, b) => (a.at || 0) - (b.at || 0));
+  const old = [];
+  for (const c in STATE.materials) if (C[c]) (STATE.materials[c] || []).forEach(it => { if (it && it.u && it.id) old.push(Object.assign({}, it, { c, own: "" })); });
+  const ids = new Set(old.map(x => x.id));
+  const out = withAdminEdits(old, "mats");
+  activeProfiles().forEach(([h, p]) => {
+    for (const id in (p.mats || {})) {
+      const it = p.mats[id];
+      if (h === ADMIN_HASH && ids.has(id)) continue; /* bản sửa của mục cũ, đã gộp ở trên */
+      if (it && !it.del && it.u && C[it.c]) out.push(Object.assign({}, it, { id, own: h }));
+    }
+  });
+  return out.filter(x => !k || x.c === k).sort((a, b) => (a.at || 0) - (b.at || 0));
 }
 function cellAt(row, i) {
   const base = norm(row.cells[i]);
@@ -492,17 +513,21 @@ function untilText(ms) {
 }
 /* Lịch thi, hạn nộp: của admin (khdl/state, own = "") và do thành viên thêm (hồ sơ người thêm, evs; own = mã người đó) */
 function allEvents() {
-  const out = STATE.events.filter(e => e && e.id).map(e => Object.assign({}, e, { own: "" }));
-  activeProfiles().forEach(([h, p]) => { for (const id in (p.evs || {})) { const e = p.evs[id]; if (e && e.t && e.due) out.push(Object.assign({}, e, { id, own: h })); } });
+  const old = STATE.events.filter(e => e && e.id).map(e => Object.assign({}, e, { own: "" }));
+  const ids = new Set(old.map(x => x.id)), out = withAdminEdits(old, "evs");
+  activeProfiles().forEach(([h, p]) => {
+    for (const id in (p.evs || {})) {
+      const e = p.evs[id];
+      if (h === ADMIN_HASH && ids.has(id)) continue;
+      if (e && !e.del && e.t && e.due) out.push(Object.assign({}, e, { id, own: h }));
+    }
+  });
   return out;
 }
 function eventsSorted(filter) {
   return allEvents().filter(e => e && e.due && (!filter || filter(e))).sort((a, b) => a.due - b.due);
 }
-function saveEvent(own, id, item, msg) {
-  if (!own) return patch({ events: item === DEL ? STATE.events.filter(x => x.id !== id) : STATE.events.map(x => x.id === id ? Object.assign({}, x, item) : x) }, msg);
-  return pwrite(own, { evs: { [id]: item } }, msg);
-}
+const saveEvent = (own, id, item, msg) => saveItem("evs", new Set(STATE.events.map(x => x && x.id)), own, id, item, msg);
 function evItem(e) {
   const u = untilText(e.due), done = !!myDone()[e.id], d = new Date(e.due);
   const c = C[e.c];
@@ -542,20 +567,22 @@ function pollVoters(p) {
 const myVote = p => (P(me()).votes || {})[p.id] || {};
 /* Bình chọn của admin (khdl/state, own = "") và của thành viên (trong hồ sơ người tạo, own = mã của người đó) */
 function allPolls() {
-  const out = STATE.polls.filter(p => p && p.id && Array.isArray(p.opts)).map(p => Object.assign({}, p, { own: "" }));
+  const old = STATE.polls.filter(p => p && p.id && Array.isArray(p.opts)).map(p => Object.assign({}, p, { own: "" }));
+  const ids = new Set(old.map(x => x.id)), out = withAdminEdits(old, "polls");
   activeProfiles().forEach(([h, pr]) => {
     for (const id in (pr.polls || {})) {
       const p = pr.polls[id];
-      if (p && p.q && Array.isArray(p.opts) && p.opts.length >= 2) out.push(Object.assign({}, p, { id, own: h }));
+      if (h === ADMIN_HASH && ids.has(id)) continue;
+      if (p && !p.del && p.q && Array.isArray(p.opts) && p.opts.length >= 2) out.push(Object.assign({}, p, { id, own: h }));
     }
   });
   return out;
 }
 /* Ai được sửa, xóa một mục: người tạo (dù đang đăng nhập admin hay thành viên), hoặc admin.
-   own = "" là mục cũ admin tạo trong khdl/state: chỉ ghi được khi đã đăng nhập admin bằng mật khẩu (kể cả lúc "Xem như thành viên"). */
+   own = "" là mục cũ admin tạo trong khdl/state: Quí sửa được dù đăng nhập kiểu nào (bản sửa ghi vào hồ sơ của Quí, xem saveItem). */
 function canManage(own) {
   if (isAdmin()) return true;
-  if (!own) return session.realAdmin;
+  if (!own) return session.realAdmin || me() === ADMIN_HASH;
   return own === me();
 }
 /* Bình chọn cũ admin tạo trong khdl/state: chuyển sang hồ sơ của admin cho đồng bộ (phiếu đã chọn giữ nguyên vì cùng mã) */
@@ -563,18 +590,20 @@ let pollsMoving = false;
 async function migrateAdminPolls() {
   if (pollsMoving || !session.realAdmin || me() !== ADMIN_HASH || !DB.profLoaded || !STATE.polls.length) return;
   pollsMoving = true;
-  const m = {};
-  STATE.polls.forEach(p => { if (p && p.id) { const x = Object.assign({}, p); delete x.id; delete x.own; m[p.id] = x; } });
+  const m = {}, ed = P(ADMIN_HASH).polls || {};
+  STATE.polls.forEach(p => {
+    if (!p || !p.id) return;
+    const e = ed[p.id];
+    if (e && e.del) { m[p.id] = DEL; return; } /* đã xóa lúc đăng nhập dạng thành viên */
+    const x = Object.assign({}, p, e || {}); delete x.id; delete x.own; m[p.id] = x;
+  });
   if (await pwrite(ADMIN_HASH, { polls: m })) await patch({ polls: [] });
   pollsMoving = false;
 }
 const findPoll = (own, id) => allPolls().find(x => x.id === id && x.own === own);
 const pendingPolls = () => allPolls().filter(p => pollOpen(p) && p.own !== me() && !Object.keys(myVote(p)).length).length;
 /* Sửa bình chọn: của admin thì ghi vào khdl/state, của thành viên thì ghi vào hồ sơ người tạo */
-function savePoll(own, id, item, msg) {
-  if (!own) return patch({ polls: STATE.polls.some(x => x.id === id) ? STATE.polls.map(x => x.id === id ? (item === DEL ? null : Object.assign({}, x, item)) : x).filter(Boolean) : STATE.polls.concat([Object.assign({ id }, item)]) }, msg);
-  return pwrite(own, { polls: { [id]: item } }, msg);
-}
+const savePoll = (own, id, item, msg) => saveItem("polls", new Set(STATE.polls.map(x => x && x.id)), own, id, item, msg);
 function pollHTML(p) {
   const by = pollVoters(p), mv = myVote(p), open = pollOpen(p), admin = canManage(p.own);
   const ref = esc(p.own) + "|" + esc(p.id);
@@ -739,6 +768,10 @@ function billHTML(b) {
     + '<div class="bill-amt"><b>' + money(b.per) + "</b><span>mỗi người</span></div></div>"
     + (b.total ? '<div class="small muted">Tổng ' + money(b.total) + " chia " + b.ppl.length + " người</div>" : "")
     + (b.note ? '<p class="post-t small">' + linkify(b.note) + "</p>" : "")
+    + (hasPay ? '<details class="bill-list"' + (mine ? " open" : "") + "><summary>Mã QR, số tài khoản của " + esc(dispName(b.own)) + "</summary>"
+      + '<div class="bill-pay-in">' + (AV_OK.test(pay.qr || "") ? '<button type="button" class="news-img" data-qr-zoom="' + esc(b.own) + '" aria-label="Phóng to mã QR"><img src="' + pay.qr + '" alt="Mã QR chuyển khoản"></button>' : "")
+      + (pay.acct ? '<p class="post-t small">' + esc(pay.acct) + "</p>" : "") + "</div></details>"
+      : mine ? '<p class="small muted" style="margin:0">Chưa có mã QR, số tài khoản. Bấm Sửa để thêm.</p>' : "")
     + '<div class="bill-prog" aria-hidden="true"><span style="width:' + Math.round(100 * got / Math.max(1, payers.length)) + '%"></span></div>'
     + '<div class="small">Đã nhận <b>' + got + "/" + payers.length + "</b> người · " + money(got * b.per) + " / " + money(payers.length * b.per) + (sent ? " · " + sent + " người chờ xác nhận" : "") + "</div>"
     + (meIn && !b.closed ? '<div class="bill-me">'
@@ -819,7 +852,8 @@ function openBillEditor(own, id) {
   $("#bl-close").addEventListener("click", () => dlg.close());
   $("#bl-qr").addEventListener("change", async e => {
     const f = e.target.files && e.target.files[0]; if (!f) return;
-    try { qr = await shrinkPhoto(f, 90000); drawQr(); } catch (ex) { toast("Không đọc được ảnh này."); }
+    try { qr = await shrinkPhoto(f, 100000); drawQr(); toast("Đã thêm mã QR. Bấm Lưu để lưu lại."); }
+    catch (ex) { toast(ex && ex.message === "too big" ? "Ảnh quá lớn. Hãy cắt ảnh chỉ còn phần mã QR rồi thử lại." : "Không đọc được ảnh này. Thử ảnh JPG hoặc PNG khác."); }
   });
   $("#f-bill").addEventListener("submit", e => {
     e.preventDefault();
@@ -841,7 +875,19 @@ function openBillEditor(own, id) {
 const noticesSorted = () => STATE.notices.slice().sort((a, b) => (b.at || 0) - (a.at || 0));
 function notifItems() {
   const out = [], since = Date.now() - 30 * 864e5, h0 = me();
-  STATE.notices.forEach(n => out.push({ id: "n_" + n.id, ic: "📢", k: "Thông báo", who: "Admin lớp", t: n.text || "", at: n.at || 0, href: "#bang-tin", own: n.h === h0, pop: true, src: n }));
+  /* Thông báo cũ chưa ghi người đăng thì là của admin, nên admin không bị báo lại thông báo của chính mình */
+  STATE.notices.forEach(n => out.push({ id: "n_" + n.id, ic: "📢", k: "Thông báo", who: "Admin lớp", t: n.text || "", at: n.at || 0, href: "#bang-tin", own: (n.h || ADMIN_HASH) === h0, pop: true, src: n }));
+  /* Những thứ liên quan việc học: ảnh slide, ghi chép, đề cũ, kinh nghiệm, code */
+  activeProfiles().forEach(([h, p]) => {
+    for (const id in (p.notes || {})) {
+      const x = p.notes[id], s = x && sessionByKey(x.s);
+      if (x && x.at && safeUrl(x.u) && C[x.c]) out.push({ id: "s_" + id, ic: "📷", k: "Ảnh slide, ghi chép", who: dispName(h) + " · " + C[x.c].n, t: (x.t || "Link") + (s ? " · buổi " + s.slot.day.toLowerCase() + " " + fmtShort(s.at) : ""), at: x.at, href: "#mon-" + x.c, own: h === h0 });
+    }
+    for (const id in (p.tips || {})) {
+      const x = p.tips[id];
+      if (x && x.at && x.t && C[x.c]) out.push({ id: "k_" + id, ic: x.k === "code" ? "💻" : "📝", k: x.k === "code" ? "Code, notebook" : (TIPK[x.k] || "Kinh nghiệm"), who: dispName(h) + " · " + C[x.c].n, t: x.t, at: x.at, href: "#mon-" + x.c, own: h === h0 });
+    }
+  });
   NEWS.forEach(x => out.push({ id: "b_" + x.id, ic: "📰", k: "Bảng tin", who: dispName(x.h), t: x.t || "(ảnh)", at: x.at, href: "#tin-" + x.id, own: x.h === h0, pop: true, src: x }));
   allPolls().forEach(p => out.push({ id: "p_" + p.id, ic: "🗳️", k: "Bình chọn", who: p.own ? dispName(p.own) : "Admin lớp", t: p.q, at: p.at || 0, href: "#binh-chon", own: p.own === h0 }));
   livePosts().forEach(x => out.push({ id: "r_" + x.id, ic: (PK[x.k] || PK.khac)[0], k: "Rủ nhau", who: dispName(x.h), t: x.t + (x.when ? " · " + relTime(x.when) : ""), at: x.at || 0, href: "#ru-nhau", own: x.h === h0 }));
@@ -1145,7 +1191,7 @@ function maybePopup() {
 /* Thành viên tự đăng thông báo của trường, quy chế, mẫu đơn, ảnh chụp văn bản. Ảnh nén lại và lưu trong bài.
    File PDF, Word thì tải lên Drive rồi dán link: Firebase miễn phí không còn chỗ lưu file. */
 function feedItems() {
-  const ns = STATE.notices.map(n => ({ id: n.id, admin: true, t: n.text || "", at: n.at || 0, by: n.h || "" }));
+  const ns = STATE.notices.map(n => ({ id: n.id, admin: true, t: n.text || "", at: n.at || 0, by: n.h || ADMIN_HASH }));
   const pin = x => STATE.pins[pinKey(x)] || 0;
   /* Tin ghim lên đầu (ghim sau nằm trên), còn lại mới nhất ở trên */
   return ns.concat(NEWS).sort((a, b) => (pin(b) - pin(a)) || b.at - a.at);
@@ -1198,7 +1244,7 @@ function shrinkPhoto(file, budget) {
     img.onload = () => {
       URL.revokeObjectURL(url);
       const W = img.naturalWidth, H = img.naturalHeight;
-      for (const side of [1600, 1280, 1024, 800]) {
+      for (const side of [1600, 1280, 1024, 800, 640, 480]) {
         const k = Math.min(1, side / Math.max(W, H));
         const cv = document.createElement("canvas"); cv.width = Math.round(W * k); cv.height = Math.round(H * k);
         const ctx = cv.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height); ctx.drawImage(img, 0, 0, cv.width, cv.height);
@@ -1511,10 +1557,7 @@ function matListHTML(items) {
       + (canManage(it.own) ? '<span class="row" style="gap:2px;flex-wrap:nowrap"><button type="button" class="x" data-edit-mat="' + ref + '" aria-label="Sửa tài liệu">' + ICON.pen + '</button><button type="button" class="x" data-del-mat="' + ref + '" aria-label="Xóa tài liệu">×</button></span>' : "") + "</li>";
   }).join("") + "</ul>";
 }
-function saveMat(c, own, id, item, msg) {
-  if (!own) return patch({ materials: { [c]: item === DEL ? (STATE.materials[c] || []).filter(x => x.id !== id) : (STATE.materials[c] || []).map(x => x.id === id ? Object.assign({}, x, item) : x) } }, msg);
-  return pwrite(own, { mats: { [id]: item } }, msg);
-}
+const saveMat = (c, own, id, item, msg) => saveItem("mats", oldMatIds(), own, id, item, msg);
 function notesCount(k) {
   let n = 0;
   activeProfiles().forEach(([h, p]) => { for (const id in (p.notes || {})) { const x = p.notes[id]; if (x && x.c === k && safeUrl(x.u)) n++; } });
@@ -1599,7 +1642,7 @@ function courseHTML(k, list, next) {
   const up = uploadUrl();
   html += '<div class="spread"><h3>Ảnh slide & ghi chép theo buổi</h3>' + (up ? '<a class="btn sm" href="' + esc(up) + '" target="_blank" rel="noopener">Thư mục Drive của lớp</a>' : "") + "</div>"
     + (withNotes.length ? '<ul class="rooms">' + withNotes.map(s => "<li><b>" + s.slot.day + " " + fmt(s.at) + " · " + s.slot.part.toLowerCase() + ":</b> "
-      + notesOf(s.key).map(n => '<a href="' + esc(safeUrl(n.u)) + '" target="_blank" rel="noopener">' + esc(n.t || "Link") + "</a>").join(", ")
+      + notesOf(s.key).map(n => '<a href="' + esc(safeUrl(n.u)) + '" target="_blank" rel="noopener">' + esc(n.t || "Link") + '</a> <span class="muted small">(' + esc(dispName(n.h)) + (n.at ? ", " + fmt(new Date(n.at)) : "") + ")</span>").join(", ")
       + (snappers(s.key).length ? ' <span class="muted">(chụp: ' + snappers(s.key).map(h => esc(dispName(h))).join(", ") + ")</span>" : "")
       + ' <button type="button" class="link-btn small" data-notes="' + s.key + '">Thêm</button></li>').join("") + "</ul>"
       : '<p class="muted" style="margin:0">Chưa có. Bấm "Ảnh slide, ghi chép" trên thẻ buổi học bên dưới để thêm link.</p>');
@@ -2115,6 +2158,7 @@ function bindMain(tab) {
   const billOf = s => { const [o, id] = s.split("|"); return findBill(o, id); };
   each("[data-bill-new]", () => openBillEditor("", ""));
   each("[data-bill-edit]", b => { const [o, id] = b.dataset.billEdit.split("|"); openBillEditor(o, id); });
+  each("[data-qr-zoom]", b => { const q = P(b.dataset.qrZoom).qr; if (AV_OK.test(q || "")) openLightbox(q, "Mã QR chuyển khoản của " + dispName(b.dataset.qrZoom)); });
   each("[data-bill-pay]", b => { const x = billOf(b.dataset.billPay); if (x) openBillPay(x); });
   each("[data-bill-sent]", b => {
     const x = billOf(b.dataset.billSent); if (!x) return;
