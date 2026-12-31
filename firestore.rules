@@ -1,7 +1,7 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Lịch, tài liệu, thông báo, thành viên, nhóm Zalo, lịch thi, điểm danh.
+    // Lịch, tài liệu, thông báo, thành viên, nhóm Zalo, lịch thi, điểm danh, bình chọn.
     // Ai cũng đọc được. Chỉ tài khoản admin (đăng nhập Firebase bằng email + mật khẩu) được ghi.
     match /khdl/{doc} {
       allow read: if true;
@@ -9,12 +9,14 @@ service cloud.firestore {
                    && request.auth.token.email == "qui8292548012@hv.qnu.edu.vn";
     }
 
-    // Hồ sơ: mỗi thành viên tự sửa tên gọi, ảnh đại diện (JPEG nhỏ) và số Zalo. Không cần mật khẩu.
+    // Hồ sơ của từng thành viên, tự ghi, không cần mật khẩu:
+    // tên gọi, ảnh, số Zalo, sinh nhật, môn tự chọn, báo vắng, phiếu bình chọn,
+    // lời rủ, tham gia, ảnh slide/ghi chép, nhận chụp slide, đề cũ/kinh nghiệm.
     match /profiles/{h} {
       allow read: if true;
       allow delete: if h.size() == 64;
       allow create, update: if h.size() == 64
-        && request.resource.data.keys().hasOnly(["n", "img", "zalo", "at"])
+        && request.resource.data.keys().hasOnly(["n", "img", "zalo", "bd", "at", "tc", "abs", "votes", "posts", "joins", "notes", "snap", "tips"])
         && (!("n" in request.resource.data)
             || (request.resource.data.n is string && request.resource.data.n.size() <= 40))
         && (!("img" in request.resource.data)
@@ -22,15 +24,11 @@ service cloud.firestore {
                 && request.resource.data.img.size() < 60000
                 && request.resource.data.img.matches("data:image/jpeg;base64,[A-Za-z0-9+/=]+")))
         && (!("zalo" in request.resource.data)
-            || (request.resource.data.zalo is string && request.resource.data.zalo.matches("[0-9]{9,11}")));
-    }
-
-    // Báo vắng: mỗi buổi học một tài liệu, mỗi thành viên tự thêm hoặc bỏ dòng của mình.
-    match /absences/{key} {
-      allow read: if true;
-      allow delete: if key.matches("d[0-9]{8}s[0-5]");
-      allow create, update: if key.matches("d[0-9]{8}s[0-5]")
-        && request.resource.data.size() <= 80;
+            || (request.resource.data.zalo is string && request.resource.data.zalo.matches("[0-9]{9,11}")))
+        && (!("bd" in request.resource.data)
+            || (request.resource.data.bd is string && request.resource.data.bd.matches("[01][0-9]-[0-3][0-9]")))
+        && (!("tc" in request.resource.data)
+            || (request.resource.data.tc is list && request.resource.data.tc.size() <= 5));
     }
 
     // Ảnh đại diện kiểu cũ (bản trước). Chỉ còn đọc và xóa.

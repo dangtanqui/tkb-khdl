@@ -60,6 +60,8 @@ Trên GitHub, mở **Settings → Pages**, chọn **Branch: main**, thư mục *
 - **Lịch thi, hạn nộp:** tab **Lịch thi & hạn nộp**, hoặc trong trang riêng của môn. Cả lớp thấy đếm ngược ở tab "2 tuần tới".
 - **Điểm danh:** nút **Điểm danh** hiện trên thẻ buổi học từ 3 giờ trước giờ học. Người đã tự báo vắng được bỏ tích sẵn.
 - **Nhóm Zalo:** tab **Thành viên → Thêm nhóm Zalo**.
+- **Bình chọn, đăng ký đề tài, chia nhóm:** tab **Bình chọn → Tạo bình chọn**. Đặt "Tối đa mỗi lựa chọn" (ví dụ 3) để giới hạn số người mỗi đề tài hoặc mỗi nhóm; ai chọn trước giữ chỗ trước.
+- **Sinh nhật:** tab **Quản lý → Tính năng**, bật hoặc tắt.
 - **Thông báo mới:** chuông góc trên có số đỏ. Lần đầu mở trang sau khi có thông báo mới, thông báo sẽ tự bật lên.
 - **Xem như thành viên:** nút ở góc trên, để xem trang đúng như các bạn trong lớp thấy. Bấm **Trở về admin** để sửa tiếp.
 - **Khôi phục:** mở lại buổi đã đổi rồi bấm **Khôi phục lịch gốc**.
@@ -70,7 +72,9 @@ Khi trường ra thời khóa biểu chính thức cho HK2, HK3, HK4, hãy sửa
 
 Cách nhanh: admin vào tab **Thành viên**, nhập email trường và tên gọi. Người đó đăng nhập được ngay, không cần sửa code. Admin có nút **Xóa khỏi lớp**. Người bị xóa sẽ tự bị đăng xuất.
 
-Mỗi người tự sửa **hồ sơ** của mình (tên gọi, ảnh đại diện, số Zalo) bằng cách bấm vào ảnh của mình ở góc trên. Chưa có ảnh thì hiện 2 chữ cái đầu của tên. Mỗi người cũng tự **báo vắng** trên thẻ buổi học.
+Mỗi người tự sửa **hồ sơ** của mình (tên gọi, ảnh đại diện, số Zalo) bằng cách bấm vào ảnh của mình ở góc trên. Chưa có ảnh thì hiện 2 chữ cái đầu của tên. Mỗi người cũng tự **báo vắng** trên thẻ buổi học, thêm **ảnh slide/ghi chép** theo buổi, chia sẻ **đề cũ và kinh nghiệm** trong trang môn, **rủ nhau** (ăn trưa, đặt nước, đi chung xe…) và chọn môn tự chọn (cả lớp thấy ai chọn gì).
+
+Tất cả phần này lưu trong `profiles/{mã băm email}`, mỗi người một tài liệu, để mỗi lần mở trang chỉ đọc khoảng 15 tài liệu và gói Firebase miễn phí luôn đủ.
 
 Danh sách lớp lưu dưới dạng mã băm SHA-256 của email, để email của các bạn không bị lộ. Muốn thêm thẳng vào danh sách gốc trong code, mở Console của trình duyệt (F12) và chạy:
 
