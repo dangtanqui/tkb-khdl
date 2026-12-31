@@ -62,6 +62,7 @@ Trên GitHub, mở **Settings → Pages**, chọn **Branch: main**, thư mục *
 - **Điểm danh:** nút **Điểm danh** hiện trên thẻ buổi học từ 3 giờ trước giờ học. Người đã tự báo vắng được bỏ tích sẵn.
 - **Nhóm Zalo:** tab **Thành viên → Thêm nhóm Zalo**.
 - **Bình chọn, đăng ký đề tài, chia nhóm:** tab **Bình chọn → Tạo bình chọn** (thành viên cũng tạo được). Đặt "Tối đa mỗi lựa chọn" (ví dụ 3) để giới hạn số người mỗi đề tài hoặc mỗi nhóm; ai chọn trước giữ chỗ trước.
+- **Thư mục Drive chung của lớp** (nơi cả lớp tải ảnh slide, file lên): tab **Quản lý → Thư mục Drive chung của lớp**. Nhớ chia sẻ thư mục cho cả lớp quyền Người chỉnh sửa.
 - **Số Zalo của các bạn:** tab **Thành viên → Nhập số Zalo cho các bạn**, điền cả lớp trong một lần.
 - **Sinh nhật:** tab **Quản lý → Tính năng**, bật hoặc tắt.
 - **Thông báo:** tab **Quản lý → Đăng thông báo**. Thông báo hiện ở chuông, ở Bảng tin, và bật lên 1 lần khi mỗi bạn mở trang.

@@ -61,6 +61,7 @@ function normZalo(v) {
   if (z.startsWith("84") && z.length >= 11) z = "0" + z.slice(2);
   return z;
 }
+const DEF_UPLOAD = "https://drive.google.com/drive/folders/1HciLvO-E84HkgV18veUVq0ZRsNv4tyr4";
 const ICON = {
   bell: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
   x: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
@@ -96,9 +97,14 @@ function normState(s) {
     events: Array.isArray(s.events) ? s.events : [],
     att: s.att || {},
     polls: Array.isArray(s.polls) ? s.polls : [],
-    features: s.features || {}
+    features: s.features || {},
+    /* Thư mục Drive chung để cả lớp tải ảnh slide, file lên. Admin sửa ở tab Quản lý. */
+    upload: typeof s.upload === "string" ? s.upload : DEF_UPLOAD
   };
 }
+/* Bỏ đoạn /u/1/ (số thứ tự tài khoản Google trên máy admin), để link mở được trên máy người khác */
+const cleanDrive = u => String(u || "").trim().replace(/(drive\.google\.com\/drive)\/u\/\d+\//, "$1/");
+const uploadUrl = () => safeUrl(cleanDrive(STATE.upload));
 function deepMerge(t, p) {
   for (const k in p) {
     if (k === "__proto__" || k === "constructor" || k === "prototype") continue;
@@ -1001,7 +1007,8 @@ function openNewsEditor(id) {
     + '<fieldset class="nw-links"><legend class="eyebrow">Link file (PDF, Word… trên Google Drive), không bắt buộc</legend>'
     + links.map((l, i) => '<div class="grid-form"><input type="text" id="nw-lt' + i + '" maxlength="80" value="' + esc(l.t || "") + '" placeholder="Tên file, ví dụ: Mẫu đơn.doc" aria-label="Tên link ' + (i + 1) + '"><input type="url" id="nw-lu' + i + '" value="' + esc(l.u || "") + '" placeholder="https://drive.google.com/..." aria-label="Link ' + (i + 1) + '"></div>').join("") + "</fieldset>"
     + '<label class="f" for="nw-c">Môn liên quan<select id="nw-c"><option value="">Không</option>' + courseOptions(old.c || "", false) + "</select></label>"
-    + '<p class="sub" style="margin:0">Trang không lưu được file PDF, Word (Firebase miễn phí không có chỗ chứa file). Hãy tải file lên Google Drive, chọn "Bất kỳ ai có đường liên kết", rồi dán link vào đây.</p>'
+    + '<p class="sub" style="margin:0">Trang không lưu được file PDF, Word (Firebase miễn phí không có chỗ chứa file). Hãy tải file lên '
+    + (uploadUrl() ? '<a href="' + esc(uploadUrl()) + '" target="_blank" rel="noopener">thư mục Drive của lớp</a>' : "Google Drive") + ", mở file, bấm Chia sẻ → Sao chép đường liên kết, rồi dán link vào đây.</p>"
     + '<div class="row"><button class="primary" type="submit" id="nw-go">' + (id ? "Lưu" : "Đăng") + '</button><button type="button" id="nw-close">Hủy</button></div></form>';
   dlg.showModal();
   const drawPrev = () => {
@@ -1281,11 +1288,17 @@ function matListHTML(k, admin) {
     + "<small>" + (it.at ? "Thêm ngày " + fmt(new Date(it.at)) : "") + "</small></span>"
     + (admin ? '<span class="row" style="gap:2px;flex-wrap:nowrap"><button type="button" class="x" data-edit-mat="' + k + "|" + esc(it.id) + '" aria-label="Sửa tài liệu">' + ICON.pen + '</button><button type="button" class="x" data-del-mat="' + k + "|" + esc(it.id) + '" aria-label="Xóa tài liệu">×</button></span>' : "") + "</li>").join("") + "</ul>";
 }
-function matCard(k, admin) {
+function notesCount(k) {
+  let n = 0;
+  activeProfiles().forEach(([h, p]) => { for (const id in (p.notes || {})) { const x = p.notes[id]; if (x && x.c === k && safeUrl(x.u)) n++; } });
+  return n;
+}
+function matCard(k, admin, inCourse) {
   const items = STATE.materials[k] || [];
-  const L = courseLink(k), drive = safeUrl(L.drive);
+  const L = courseLink(k), drive = safeUrl(L.drive), nn = inCourse ? 0 : notesCount(k);
   return '<div class="mat" id="mat-' + k + '" tabindex="-1" style="--h:' + C[k].h + '"><a class="mat-t" href="#mon-' + k + '">' + esc(C[k].n) + "</a>"
-    + '<div class="mat-links">' + (drive ? '<a href="' + esc(drive) + '" target="_blank" rel="noopener">Thư mục Drive</a>' : "") + courseOnlineHTML(k) + "</div>"
+    + '<div class="mat-links">' + (drive ? '<a href="' + esc(drive) + '" target="_blank" rel="noopener">Thư mục Drive</a>' : "") + courseOnlineHTML(k)
+    + (nn ? '<a href="#mon-' + k + '">📷 ' + nn + " link ảnh slide, ghi chép</a>" : "") + "</div>"
     + (items.length ? matListHTML(k, admin) : !drive ? '<span class="muted" style="font-size:.85rem">Chưa có tài liệu.</span>' : "")
     + (admin ? '<form class="add" data-add-mat="' + k + '"><input type="text" id="mt-' + k + '" placeholder="Tên tài liệu" aria-label="Tên tài liệu"><input type="url" id="mu-' + k + '" placeholder="Link https://..." aria-label="Link tài liệu" required><button type="submit">Thêm</button></form>'
       + '<details class="mat-admin"><summary>Link thư mục Drive và link học online của môn</summary><form class="panel" data-clink="' + k + '">'
@@ -1354,16 +1367,21 @@ function courseHTML(k, list, next) {
     + "</div></div>";
   html += '<h3>Lịch thi & hạn nộp</h3>' + (evs.length ? '<div class="evs">' + evs.map(evItem).join("") + "</div>" : '<p class="muted">Chưa có.</p>')
     + (admin ? '<div><button type="button" data-ev-new="' + k + '">+ Thêm lịch thi hoặc hạn nộp cho môn này</button></div>' : "");
-  html += "<h3>Tài liệu</h3>" + '<div class="mats one">' + matCard(k, admin) + "</div>";
+  html += "<h3>Tài liệu</h3>" + '<div class="mats one">' + matCard(k, admin, true) + "</div>";
+  /* Ảnh slide, ghi chép thêm ở thẻ buổi học cũng gom về đây theo từng buổi */
+  const up = uploadUrl();
+  html += '<div class="spread"><h3>Ảnh slide & ghi chép theo buổi</h3>' + (up ? '<a class="btn sm" href="' + esc(up) + '" target="_blank" rel="noopener">Thư mục Drive của lớp</a>' : "") + "</div>"
+    + (withNotes.length ? '<ul class="rooms">' + withNotes.map(s => "<li><b>" + s.slot.day + " " + fmt(s.at) + " · " + s.slot.part.toLowerCase() + ":</b> "
+      + notesOf(s.key).map(n => '<a href="' + esc(safeUrl(n.u)) + '" target="_blank" rel="noopener">' + esc(n.t || "Link") + "</a>").join(", ")
+      + (snappers(s.key).length ? ' <span class="muted">(chụp: ' + snappers(s.key).map(h => esc(dispName(h))).join(", ") + ")</span>" : "")
+      + ' <button type="button" class="link-btn small" data-notes="' + s.key + '">Thêm</button></li>').join("") + "</ul>"
+      : '<p class="muted" style="margin:0">Chưa có. Bấm "Ảnh slide, ghi chép" trên thẻ buổi học bên dưới để thêm link.</p>');
   html += '<div class="spread"><h3>Đề cũ & kinh nghiệm</h3><button type="button" data-tip-new="' + k + '">+ Chia sẻ</button></div>'
     + '<p class="sub" style="margin:0">Đề thi khóa trước, cách giảng viên chấm, mẹo học. Ai cũng thêm được.</p>'
     + (tips.length ? '<div class="tips">' + tips.map(x => tipCard(x, admin)).join("") + "</div>" : "");
   html += '<div class="spread"><h3>Code & notebook</h3><button type="button" data-code-new="' + k + '">+ Chia sẻ code</button></div>'
     + '<p class="sub" style="margin:0">Link Colab, GitHub, Kaggle của bài thực hành, bài tập. Nhớ để quyền "Bất kỳ ai có đường liên kết đều xem được".</p>'
     + (codes.length ? '<div class="tips">' + codes.map(x => tipCard(x, admin)).join("") + "</div>" : "");
-  if (withNotes.length) html += "<h3>Ảnh slide & ghi chép theo buổi</h3>" + '<ul class="rooms">' + withNotes.map(s => "<li><b>" + s.slot.day + " " + fmt(s.at) + " · " + s.slot.part.toLowerCase() + ":</b> "
-    + notesOf(s.key).map(n => '<a href="' + esc(safeUrl(n.u)) + '" target="_blank" rel="noopener">' + esc(n.t || "Link") + "</a>").join(", ")
-    + (snappers(s.key).length ? ' <span class="muted">(chụp: ' + snappers(s.key).map(h => esc(dispName(h))).join(", ") + ")</span>" : "") + "</li>").join("") + "</ul>";
   html += "<h3>Các buổi học</h3>" + (ss.length ? '<div class="slist">' + ss.map(s => sessCard(s, next)).join("") + "</div>" : '<p class="muted">Chưa có lịch.</p>');
   return html;
 }
@@ -1390,7 +1408,7 @@ function openTipEditor(k, code) {
 function openNotes(key) {
   const s = sessionByKey(key); if (!s || !s.c) return;
   const dlg = $("#dlg"), h = me();
-  const drive = safeUrl(courseLink(s.c).drive);
+  const drive = safeUrl(courseLink(s.c).drive), up = uploadUrl();
   const draw = () => {
     const ns = notesOf(key), sn = snappers(key), iSnap = sn.includes(h);
     dlg.innerHTML = '<form method="dialog" id="f-notes"><div class="spread"><div><div class="eyebrow">' + s.slot.day + " " + fmt(s.at) + " · " + s.slot.part + "</div><h3>Ảnh slide & ghi chép: " + esc(C[s.c].n) + '</h3></div><button type="button" class="x big" id="nt-x" aria-label="Đóng">' + ICON.x + "</button></div>"
@@ -1401,8 +1419,10 @@ function openNotes(key) {
       + '<div class="grid-form"><label class="f" for="nt-t">Tên<input type="text" id="nt-t" maxlength="80" placeholder="Ví dụ: Ảnh slide chương 3"></label>'
       + '<label class="f" for="nt-u">Link<input type="url" id="nt-u" placeholder="https://photos.app.goo.gl/..."></label></div>'
       + '<div class="row"><button type="submit" class="primary">Thêm link</button></div>'
-      + '<p class="sub" style="margin:0">Cách nhanh: chụp slide bằng điện thoại → tạo album Google Photos (hoặc thư mục Drive) → Chia sẻ → Sao chép đường liên kết → dán vào đây. Ảnh gửi trong Zalo thì dễ trôi, link ở đây thì ai vắng cũng tìm lại được theo đúng buổi.'
-      + (drive ? ' Có thể tải ảnh lên <a href="' + esc(drive) + '" target="_blank" rel="noopener">thư mục Drive của môn</a> nếu admin cho quyền.' : "") + "</p></form>";
+      + (up ? '<div class="up-box"><a class="btn sm primary" href="' + esc(up) + '" target="_blank" rel="noopener">Mở thư mục Drive của lớp để tải ảnh lên</a>'
+        + '<span class="small muted">Tải ảnh vào thư mục con theo môn và ngày (ví dụ "' + esc(C[s.c].n) + " " + fmtShort(s.at).replace("/", "-") + '"), rồi chép link thư mục con dán vào ô Link ở trên.</span></div>' : "")
+      + '<p class="sub" style="margin:0">Hoặc: tạo album Google Photos → Chia sẻ → Sao chép đường liên kết → dán vào đây. Ảnh gửi trong Zalo thì dễ trôi, link ở đây thì ai vắng cũng tìm lại được theo đúng buổi, và hiện ở trang của môn.'
+      + (drive && drive !== up ? ' Môn này còn có <a href="' + esc(drive) + '" target="_blank" rel="noopener">thư mục Drive riêng</a>.' : "") + "</p></form>";
     $("#nt-x").addEventListener("click", () => dlg.close());
     $("#nt-snap").addEventListener("click", async () => { await pmine({ snap: { [key]: iSnap ? DEL : Date.now() } }); draw(); });
     $$("[data-nt-del]", dlg).forEach(b => b.addEventListener("click", async () => { const [o, id] = b.dataset.ntDel.split("|"); await pwrite(o, { notes: { [id]: DEL } }, "Đã xóa"); draw(); }));
@@ -1701,6 +1721,11 @@ function adminHTML() {
     + '<label class="f" for="ex-link" data-for-mode="on" hidden>Link online của môn<input type="url" id="ex-link" placeholder="https://meet.google.com/..."></label>'
     + '<label class="f" for="ex-note">Ghi chú<input type="text" id="ex-note" placeholder="Học bù buổi 09/01"></label>'
     + '</div><div><button class="primary" type="submit">Thêm buổi</button></div></form></div>'
+    + '<div class="card"><form id="f-upload" class="panel"><h3>Thư mục Drive chung của lớp</h3>'
+    + '<p class="sub" style="margin:0">Nơi cả lớp tải ảnh slide, file PDF, Word lên. Nút mở thư mục này hiện ở hộp "Ảnh slide, ghi chép", trang môn học và hộp đăng tin. '
+    + 'Nhớ chia sẻ thư mục cho cả lớp quyền <b>Người chỉnh sửa</b> (hoặc "Bất kỳ ai có đường liên kết" là Người chỉnh sửa), không thì các bạn không tải lên được. Để trống là ẩn nút.</p>'
+    + '<label class="f" for="up-u">Link thư mục<input type="url" id="up-u" value="' + esc(STATE.upload) + '" placeholder="https://drive.google.com/drive/folders/..."></label>'
+    + '<div class="row"><button class="primary" type="submit">Lưu</button>' + (uploadUrl() ? '<a href="' + esc(uploadUrl()) + '" target="_blank" rel="noopener">Mở thử</a>' : "") + "</div></form></div>"
     + '<div class="card"><h3>Tính năng</h3>'
     + '<label class="row" for="ft-bday"><input type="checkbox" id="ft-bday"' + (bdayOn() ? " checked" : "") + '> <span><b>Sinh nhật thành viên</b><br><span class="muted small">Bật thì mỗi người thêm được ngày sinh vào hồ sơ, và tab "2 tuần tới" nhắc sinh nhật trong 7 ngày tới. Tắt thì ẩn hết (dữ liệu vẫn giữ).</span></span></label></div>'
     + '<div class="card"><h3>Việc khác</h3><ul class="rooms">'
@@ -1888,6 +1913,13 @@ function bindMain(tab) {
     const again = $("#" + b.id); if (again) again.focus();
   }));
   on("#tc-share", "click", () => { syncPicks(); toast("Đã tính lựa chọn của bạn vào bình chọn của lớp"); });
+  on("#f-upload", "submit", e => {
+    e.preventDefault();
+    const v = cleanDrive($("#up-u").value);
+    if (v && !safeUrl(v)) { toast("Link phải bắt đầu bằng https://"); return; }
+    $("#up-u").blur();
+    patch({ upload: v }, v ? "Đã lưu thư mục Drive của lớp" : "Đã ẩn nút thư mục Drive");
+  });
   on("#ft-bday", "change", e => patch({ features: { bday: e.target.checked } }, e.target.checked ? "Đã bật sinh nhật" : "Đã tắt sinh nhật"));
   on("#f-notice", "submit", e => {
     e.preventDefault();
