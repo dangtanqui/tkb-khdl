@@ -1,24 +1,42 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Ai cũng đọc được lịch, tài liệu, thông báo và danh sách lớp (đã băm).
-    // Chỉ tài khoản admin (đăng nhập Firebase bằng email + mật khẩu) được ghi.
+    // Lịch, tài liệu, thông báo, thành viên, nhóm Zalo, lịch thi, điểm danh.
+    // Ai cũng đọc được. Chỉ tài khoản admin (đăng nhập Firebase bằng email + mật khẩu) được ghi.
     match /khdl/{doc} {
       allow read: if true;
       allow write: if request.auth != null
                    && request.auth.token.email == "qui8292548012@hv.qnu.edu.vn";
     }
 
-    // Ảnh đại diện: mỗi thành viên tự đổi ảnh của mình, không cần mật khẩu.
-    // Chỉ nhận ảnh JPEG nhỏ (trang tự thu ảnh về 160x160 trước khi lưu).
-    match /avatars/{h} {
+    // Hồ sơ: mỗi thành viên tự sửa tên gọi, ảnh đại diện (JPEG nhỏ) và số Zalo. Không cần mật khẩu.
+    match /profiles/{h} {
       allow read: if true;
       allow delete: if h.size() == 64;
       allow create, update: if h.size() == 64
-        && request.resource.data.keys().hasOnly(["img", "at"])
-        && request.resource.data.img is string
-        && request.resource.data.img.size() < 60000
-        && request.resource.data.img.matches("data:image/jpeg;base64,[A-Za-z0-9+/=]+");
+        && request.resource.data.keys().hasOnly(["n", "img", "zalo", "at"])
+        && (!("n" in request.resource.data)
+            || (request.resource.data.n is string && request.resource.data.n.size() <= 40))
+        && (!("img" in request.resource.data)
+            || (request.resource.data.img is string
+                && request.resource.data.img.size() < 60000
+                && request.resource.data.img.matches("data:image/jpeg;base64,[A-Za-z0-9+/=]+")))
+        && (!("zalo" in request.resource.data)
+            || (request.resource.data.zalo is string && request.resource.data.zalo.matches("[0-9]{9,11}")));
+    }
+
+    // Báo vắng: mỗi buổi học một tài liệu, mỗi thành viên tự thêm hoặc bỏ dòng của mình.
+    match /absences/{key} {
+      allow read: if true;
+      allow delete: if key.matches("d[0-9]{8}s[0-5]");
+      allow create, update: if key.matches("d[0-9]{8}s[0-5]")
+        && request.resource.data.size() <= 80;
+    }
+
+    // Ảnh đại diện kiểu cũ (bản trước). Chỉ còn đọc và xóa.
+    match /avatars/{h} {
+      allow read: if true;
+      allow delete: if h.size() == 64;
     }
   }
 }

@@ -11,12 +11,16 @@ const pd = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y,
 const ymd = dt => dt.getFullYear() + "-" + p2(dt.getMonth() + 1) + "-" + p2(dt.getDate());
 const fmt = dt => p2(dt.getDate()) + "/" + p2(dt.getMonth() + 1) + "/" + dt.getFullYear();
 const fmtShort = dt => p2(dt.getDate()) + "/" + p2(dt.getMonth() + 1);
-const fmtTime = ms => { const d = new Date(ms); return fmt(d) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes()); };
+const hm = dt => p2(dt.getHours()) + ":" + p2(dt.getMinutes());
+const fmtTime = ms => { const d = new Date(ms); return fmt(d) + " " + hm(d); };
+const DOW = ["Chủ nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
 const addD = (dt, n) => new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + n);
+const dayStart = dt => new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
 const keyOf = (fri, i) => "d" + fri.replace(/-/g, "") + "s" + i;
 const STARS = n => "★".repeat(n) + "☆".repeat(5 - n);
 const safeUrl = u => /^https?:\/\//i.test(String(u || "").trim()) ? String(u).trim() : "";
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const TC = k => ({ thuctap: 6, dean: 9 })[k] || 3;
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
@@ -33,17 +37,19 @@ function toast(msg) {
 }
 const ICON = {
   bell: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
-  x: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+  x: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  pen: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>'
 };
 
 /* ================= data layer ================= */
-/* STATE = dữ liệu chung do admin nhập. Chế độ Firebase: đồng bộ cho cả lớp. Chế độ thử: chỉ lưu trên máy này.
-   overrides: đổi lịch từng buổi · materials: link tài liệu lẻ của từng môn · clinks: link Drive và link online của từng môn
-   notices: thông báo · members: thành viên admin thêm, đổi tên hoặc xóa (khóa là mã băm email) */
+/* Dữ liệu chung có 2 loại:
+   1. khdl/state — chỉ admin ghi: overrides (đổi lịch từng buổi), materials (tài liệu của từng môn), clinks (link Drive + link online của môn),
+      notices, members (thêm/xóa thành viên), groups (nhóm Zalo), events (lịch thi, hạn nộp), att (điểm danh).
+   2. Mỗi thành viên tự ghi, không cần mật khẩu: profiles/{mã băm} (tên gọi, ảnh, số Zalo), absences/{buổi} (báo vắng). */
 const DEL = { __del: 1 };
 let STATE = normState({});
-let AV = {}; /* ảnh đại diện: mã băm email -> ảnh (data URL), mỗi người tự đổi ảnh của mình */
-const DB = { mode: "demo", ref: null, avRef: null, auth: null, error: "", loaded: false };
+let PROF = {}, ABS = {}, AVL = {}; /* hồ sơ, báo vắng, ảnh kiểu cũ */
+const DB = { mode: "demo", fs: null, ref: null, auth: null, error: "", loaded: false };
 
 function normState(s) {
   return {
@@ -51,13 +57,17 @@ function normState(s) {
     materials: s.materials || {},
     clinks: s.clinks || {},
     notices: Array.isArray(s.notices) ? s.notices : [],
-    members: s.members || {}
+    members: s.members || {},
+    groups: Array.isArray(s.groups) ? s.groups : [],
+    events: Array.isArray(s.events) ? s.events : [],
+    att: s.att || {}
   };
 }
 function deepMerge(t, p) {
   for (const k in p) {
     if (k === "__proto__" || k === "constructor" || k === "prototype") continue;
     const v = p[k];
+    if (v === undefined) continue;
     if (v && v.__del) delete t[k];
     else if (v && typeof v === "object" && !Array.isArray(v)) {
       if (!t[k] || typeof t[k] !== "object" || Array.isArray(t[k])) t[k] = {};
@@ -70,62 +80,68 @@ function toFs(p) {
   const o = {};
   for (const k in p) {
     const v = p[k];
+    if (v === undefined) continue;
     o[k] = v && v.__del ? firebase.firestore.FieldValue.delete()
       : v && typeof v === "object" && !Array.isArray(v) ? toFs(v) : v;
   }
   return o;
 }
+const saveErr = e => { console.error(e); toast(e && e.code === "permission-denied" ? "Không lưu được: không có quyền. Admin kiểm tra lại Firestore Rules." : "Không lưu được. Kiểm tra mạng rồi thử lại."); };
+/* Ghi phần admin */
 async function patch(p, okMsg) {
   try {
     if (DB.mode === "firebase") await DB.ref.set(toFs(p), { merge: true });
     else { deepMerge(STATE, p); store.set("khdl-demo-state", STATE); render(); }
     if (okMsg) toast(okMsg);
     return true;
-  } catch (e) {
-    console.error(e);
-    toast(e && e.code === "permission-denied" ? "Không lưu được: bạn chưa đăng nhập admin." : "Không lưu được. Kiểm tra mạng rồi thử lại.");
-    return false;
-  }
+  } catch (e) { saveErr(e); return false; }
 }
-const AV_OK = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
-async function saveAvatar(h, img) {
+/* Ghi phần của từng thành viên (hồ sơ, báo vắng) */
+async function pwrite(coll, id, data, okMsg) {
   try {
-    if (DB.mode === "firebase") {
-      if (img) await DB.avRef.doc(h).set({ img, at: Date.now() });
-      else await DB.avRef.doc(h).delete();
-    } else {
-      if (img) AV[h] = img; else delete AV[h];
-      store.set("khdl-demo-avatars", AV); render();
+    if (DB.mode === "firebase") await DB.fs.collection(coll).doc(id).set(toFs(data), { merge: true });
+    else {
+      const all = store.get("khdl-demo-" + coll, {});
+      all[id] = deepMerge(all[id] || {}, data);
+      store.set("khdl-demo-" + coll, all); loadDemoColls(); render();
     }
-    toast(img ? "Đã đổi ảnh đại diện" : "Đã dùng lại chữ cái đầu");
-  } catch (e) { console.error(e); toast("Không lưu được ảnh. Thử lại sau."); }
+    if (okMsg) toast(okMsg);
+    return true;
+  } catch (e) { saveErr(e); return false; }
 }
+function loadDemoColls() { PROF = store.get("khdl-demo-profiles", {}); ABS = store.get("khdl-demo-absences", {}); AVL = store.get("khdl-demo-avatars", {}); }
 
-/* ================= members ================= */
+/* ================= members & profiles ================= */
 /* Danh sách lớp = danh sách gốc trong data.js, cộng người admin thêm, trừ người admin xóa */
 function memberName(h) {
   const m = STATE.members[h];
   if (m && m.off) return "";
   return (m && m.n) || ROSTER[h] || "";
 }
+/* Tên hiển thị: tên tự đặt trong hồ sơ, nếu chưa có thì tên trong danh sách lớp */
+const dispName = h => (PROF[h] && PROF[h].n) || memberName(h);
 function allMembers() {
   const hs = new Set(Object.keys(ROSTER).concat(Object.keys(STATE.members)));
   return Array.from(hs).filter(h => memberName(h))
-    .map(h => ({ h, n: memberName(h), base: !!ROSTER[h] }))
+    .map(h => ({ h, n: dispName(h) }))
     .sort((a, b) => a.n.localeCompare(b.n, "vi"));
 }
+const AV_OK = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
+const avatarImg = h => { const v = (PROF[h] && PROF[h].img) || AVL[h] || ""; return AV_OK.test(v) ? v : ""; };
 const initials = n => Array.from(String(n || "?").replace(/\s+/g, "")).slice(0, 2).join("").toLocaleUpperCase("vi");
 function avatarHTML(h, n, size) {
-  const img = AV[h] && AV_OK.test(AV[h]) ? AV[h] : "";
+  const img = avatarImg(h);
   const hue = parseInt(String(h).slice(0, 4), 16) % 360 || 210;
   return '<span class="av" style="--s:' + (size || 32) + "px;--h:" + hue + '">'
     + (img ? '<img src="' + esc(img) + '" alt="">' : esc(initials(n))) + "</span>";
 }
+const zaloOf = h => { const z = PROF[h] && PROF[h].zalo; return /^[0-9]{9,11}$/.test(z || "") ? z : ""; };
 
 /* ================= session ================= */
 /* realAdmin: đã đăng nhập admin thật · preview: admin đang bấm "xem như thành viên" */
 const session = { user: store.get("khdl-user", null), realAdmin: false, preview: false };
 const isAdmin = () => session.realAdmin && !session.preview;
+const me = () => session.user && session.user.h;
 let markReady;
 const ready = new Promise(r => (markReady = r));
 
@@ -138,9 +154,10 @@ function initData() {
         firebase.initializeApp(cfg);
         DB.mode = "firebase";
         DB.auth = firebase.auth();
-        const fs = firebase.firestore();
+        const fs = DB.fs = firebase.firestore();
+        /* Lưu dữ liệu trên máy để mở lại khi mạng yếu vẫn xem được lịch */
+        fs.enablePersistence({ synchronizeTabs: true }).catch(() => {});
         DB.ref = fs.collection("khdl").doc("state");
-        DB.avRef = fs.collection("avatars");
         DB.ref.onSnapshot(snap => {
           STATE = normState(snap.exists ? snap.data() : {}); DB.error = ""; DB.loaded = true; markReady(); renderSoon();
         }, err => {
@@ -150,10 +167,12 @@ function initData() {
             : "Không tải được dữ liệu chung (" + err.code + ").";
           renderSoon();
         });
-        DB.avRef.onSnapshot(qs => {
-          const m = {}; qs.forEach(d => { const v = d.data(); if (v && typeof v.img === "string") m[d.id] = v.img; });
-          AV = m; renderSoon();
-        }, err => console.error(err));
+        const watch = (coll, set) => fs.collection(coll).onSnapshot(qs => {
+          const m = {}; qs.forEach(d => { m[d.id] = d.data(); }); set(m); renderSoon();
+        }, err => console.error(coll, err));
+        watch("profiles", m => (PROF = m));
+        watch("absences", m => (ABS = m));
+        watch("avatars", m => { const o = {}; for (const k in m) if (m[k] && typeof m[k].img === "string") o[k] = m[k].img; AVL = o; });
         DB.auth.onAuthStateChanged(async u => {
           session.realAdmin = !!(u && u.email && (await sha256(u.email.toLowerCase())) === ADMIN_HASH);
           renderSoon();
@@ -163,7 +182,7 @@ function initData() {
     }
   }
   STATE = normState(store.get("khdl-demo-state", {}));
-  AV = store.get("khdl-demo-avatars", {});
+  loadDemoColls();
   DB.loaded = true; markReady();
   session.realAdmin = !!store.get("khdl-demo-admin", false) && !!session.user && session.user.h === ADMIN_HASH;
 }
@@ -174,6 +193,7 @@ const ordered = () => picks.slice().sort((a, b) => C[a].rank - C[b].rank);
 const resolveC = key => /^TC\d$/.test(key) ? (ordered()[+key[2] - 1] || null) : key;
 const norm = cell => cell == null ? null : typeof cell === "string" ? { c: cell } : cell;
 const semCourses = sem => sem.elective ? ordered() : sem.id === "hk4" ? ["thuctap", "dean"] : sem.courses;
+const semOfCourse = k => SEM.find(s => s.elective ? !!(C[k] && C[k].grp) : semCourses(s).includes(k)) || SEM[0];
 const courseLink = k => (k && STATE.clinks[k]) || {};
 
 /* ================= schedule model ================= */
@@ -237,6 +257,11 @@ function allSessions() {
   }));
   return out.sort((a, b) => a.at - b.at);
 }
+function sessionByKey(key) {
+  const m = key.match(/^d(\d{4})(\d{2})(\d{2})s(\d)$/); if (!m) return null;
+  const fri = m[1] + "-" + m[2] + "-" + m[3];
+  return cellAt(findRowByFri(fri), +m[4]);
+}
 function allBands() {
   const out = [];
   SEM.forEach(sem => (sem.rows || []).forEach(r => { if (r.type === "band") out.push(r); }));
@@ -266,6 +291,82 @@ function onlineHTML(s, big) {
     ? '<a class="btn' + (big ? " primary" : " sm on-btn") + '" href="' + esc(s.link) + '" target="_blank" rel="noopener">Vào lớp online</a>'
     : '<span class="muted nolink">Chưa có link online</span>';
 }
+/* Link học online của môn, hoặc dòng "chưa có" */
+function courseOnlineHTML(k) {
+  const u = safeUrl(courseLink(k).meet);
+  return u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">Link học online</a>' : '<span class="muted nolink">Chưa có link online</span>';
+}
+
+/* ================= attendance ================= */
+/* Báo vắng: thành viên tự báo trước buổi học. Điểm danh: admin (lớp trưởng) ghi lại trong buổi học. */
+const absList = key => { const a = ABS[key] || {}; return Object.keys(a).filter(h => a[h] && memberName(h)); };
+const rollOf = key => STATE.att[key] || null;
+const wasAbsent = (key, h) => { const r = rollOf(key); return !!(r && r.abs && r.abs[h]); };
+function attStats(h, course) {
+  let n = 0, a = 0;
+  for (const key in STATE.att) {
+    const s = sessionByKey(key);
+    if (!s || !s.c || (course && s.c !== course)) continue;
+    n++; if (wasAbsent(key, h)) a++;
+  }
+  return { n, a };
+}
+function attHTML(s) {
+  if (!isClass(s)) return "";
+  const h = me(), out = [];
+  const roll = rollOf(s.key);
+  if (roll) {
+    const total = allMembers().length, absN = Object.keys(roll.abs || {}).length;
+    out.push(wasAbsent(s.key, h) ? '<span class="tag cancel">Bạn vắng</span>' : '<span class="tag offl">Bạn có mặt</span>');
+    if (isAdmin()) out.push('<span class="muted">Điểm danh: ' + (total - absN) + "/" + total + " có mặt</span>");
+  } else if (!s.past) {
+    const ab = absList(s.key);
+    if (ab.length) out.push('<span class="muted">Báo vắng: ' + ab.map(x => esc(dispName(x))).join(", ") + "</span>");
+    out.push(ab.includes(h)
+      ? '<span class="tag cancel">Bạn đã báo vắng</span><button type="button" class="link-btn" data-unabs="' + s.key + '">Hủy báo vắng</button>'
+      : '<button type="button" class="link-btn" data-abs="' + s.key + '">Mình vắng buổi này</button>');
+  }
+  /* Nút điểm danh hiện từ 3 giờ trước buổi học trở đi */
+  if (isAdmin() && s.at.getTime() - Date.now() < 3 * 3600e3) out.push('<button type="button" class="link-btn" data-roll="' + s.key + '">' + (roll ? "Sửa điểm danh" : "Điểm danh") + "</button>");
+  return out.length ? '<div class="att">' + out.join("") + "</div>" : "";
+}
+
+/* ================= events (lịch thi, hạn nộp) ================= */
+const KIND = { thi: "Thi", bt: "Bài tập", ck: "Bài cuối kỳ", bc: "Báo cáo / tiểu luận", khac: "Khác" };
+const myDone = () => store.get("khdl-ev-done", {});
+function untilText(ms) {
+  const now = new Date(), due = new Date(ms);
+  if (ms < now.getTime()) return { t: "Đã qua", cls: "past" };
+  const days = Math.round((dayStart(due) - dayStart(now)) / 864e5);
+  if (days === 0) return { t: "Hôm nay", cls: "urgent" };
+  if (days === 1) return { t: "Ngày mai", cls: "urgent" };
+  return { t: "Còn " + days + " ngày", cls: days <= 3 ? "urgent" : days <= 7 ? "soon" : "" };
+}
+function eventsSorted(filter) {
+  return STATE.events.filter(e => e && e.due && (!filter || filter(e))).sort((a, b) => a.due - b.due);
+}
+function evItem(e) {
+  const u = untilText(e.due), done = !!myDone()[e.id], d = new Date(e.due);
+  const c = C[e.c];
+  return '<div class="ev ' + u.cls + (done ? " mine-done" : "") + '" style="--h:' + (c ? c.h : 210) + '">'
+    + '<div class="ev-cd">' + esc(u.t) + "</div>"
+    + '<div class="ev-b"><div class="st"><span class="tag kind">' + esc(KIND[e.k] || "Khác") + "</span>"
+    + (c ? '<a href="#mon-' + e.c + '">' + esc(c.n) + "</a>" : "<span>Chung cả lớp</span>") + "</div>"
+    + "<b>" + esc(e.t) + "</b>"
+    + '<div class="st">' + (e.k === "thi" ? "Thi lúc " : "Hạn ") + DOW[d.getDay()].toLowerCase() + " " + fmt(d) + " · " + hm(d) + "</div>"
+    + (e.note ? '<div class="note">' + esc(e.note) + "</div>" : "")
+    + '<div class="acts">'
+    + (safeUrl(e.u) ? '<a href="' + esc(safeUrl(e.u)) + '" target="_blank" rel="noopener">' + (e.k === "thi" ? "Xem chi tiết" : "Link nộp bài / đề bài") + "</a>" : "")
+    + (e.k !== "thi" && u.cls !== "past" ? '<label class="row chk"><input type="checkbox" data-evdone="' + esc(e.id) + '"' + (done ? " checked" : "") + "> Mình đã nộp</label>" : "")
+    + (isAdmin() ? '<button type="button" class="link-btn" data-ev-edit="' + esc(e.id) + '">Sửa</button><button type="button" class="link-btn danger" data-ev-del="' + esc(e.id) + '">Xóa</button>' : "")
+    + "</div></div></div>";
+}
+/* Kỳ thi trong lịch học kỳ (dải "Thi kết thúc học phần") cũng được đếm ngược */
+function examBandsSoon(days) {
+  const now = dayStart(new Date());
+  return allBands().filter(b => b.kind === "exam").map(b => ({ b, d: Math.round((pd(b.from) - now) / 864e5) }))
+    .filter(x => x.d >= 0 && x.d <= days);
+}
 
 /* ================= notices ================= */
 const seenAt = () => store.get("khdl-notice-seen", 0);
@@ -277,16 +378,19 @@ let popupDone = false;
 const TABS = [
   { id: "tuan", n: "2 tuần tới" },
   { id: "hk1", n: "Học kỳ 1" }, { id: "hk2", n: "Học kỳ 2" }, { id: "hk3", n: "Học kỳ 3" }, { id: "hk4", n: "Học kỳ 4" },
-  { id: "tai-lieu", n: "Tài liệu" },
+  { id: "tai-lieu", n: "Môn học & tài liệu" },
+  { id: "han-nop", n: "Lịch thi & hạn nộp" },
   { id: "thanh-vien", n: "Thành viên" },
   { id: "so-do", n: "Sơ đồ trường" },
   { id: "quan-ly", n: "Quản lý", admin: true }
 ];
-function currentTab() {
-  const h = (location.hash || "").slice(1);
+function route() {
+  const h = decodeURIComponent((location.hash || "").slice(1));
+  if (h.startsWith("mon-") && C[h.slice(4)]) return { tab: "mon", k: h.slice(4) };
   const t = TABS.find(x => x.id === h && (!x.admin || isAdmin()));
-  return t ? t.id : "tuan";
+  return { tab: t ? t.id : "tuan" };
 }
+const currentTab = () => route().tab;
 
 /* ================= render ================= */
 let pending = false;
@@ -303,13 +407,15 @@ function render() {
   if (!session.user) { if (!$("#login-form")) { app.innerHTML = loginHTML(); bindLogin(); } return; }
   /* Người bị admin xóa khỏi danh sách lớp thì tự đăng xuất */
   if (DB.loaded && !memberName(session.user.h)) { logout(); return; }
-  const tab = currentTab();
+  const r = route(), tab = r.tab;
   const list = allSessions();
   const next = nextSession(list);
-  let html = topHTML() + nextHTML(next) + tabsHTML(tab);
+  let html = topHTML() + nextHTML(next) + tabsHTML(tab === "mon" ? "tai-lieu" : tab);
   html += '<section class="panel" id="panel">';
   if (tab === "tuan") html += agendaHTML(list, next);
   else if (tab === "tai-lieu") html += materialsHTML();
+  else if (tab === "mon") html += courseHTML(r.k, list, next);
+  else if (tab === "han-nop") html += eventsHTML();
   else if (tab === "thanh-vien") html += membersHTML();
   else if (tab === "so-do") html += mapHTML();
   else if (tab === "quan-ly") html += adminHTML();
@@ -380,17 +486,17 @@ async function logout() {
 
 /* ---------- chrome ---------- */
 function topHTML() {
-  const me = session.user, n = memberName(me.h) || me.name;
+  const h = me(), n = dispName(h) || session.user.name;
   const unseen = unseenCount();
   let roleBtn = "";
   if (session.realAdmin && !session.preview) roleBtn = '<button type="button" id="preview-on" title="Xem trang giống như các bạn trong lớp đang thấy">Xem như thành viên</button>';
   else if (session.realAdmin && session.preview) roleBtn = '<span class="tag self">Đang xem như thành viên</span><button type="button" class="primary" id="preview-off">Trở về admin</button>';
-  else if (me.h === ADMIN_HASH) roleBtn = '<button type="button" class="link-btn" id="to-admin">Đăng nhập admin</button>';
+  else if (h === ADMIN_HASH) roleBtn = '<button type="button" class="link-btn" id="to-admin">Đăng nhập admin</button>';
   return '<header class="top"><div><div class="eyebrow">Cao học Khoa học Dữ liệu · ĐH Quy Nhơn · 8460108</div><h1>Lịch học của lớp</h1></div>'
     + '<div class="who">'
     + '<button type="button" class="bell" id="bell" aria-label="Thông báo' + (unseen ? ", " + unseen + " chưa đọc" : "") + '">' + ICON.bell
     + (unseen ? '<span class="badge">' + unseen + "</span>" : "") + "</button>"
-    + '<button type="button" class="me" id="me-av" title="Đổi ảnh đại diện">' + avatarHTML(me.h, n, 32) + "<span>" + esc(n) + "</span></button>"
+    + '<button type="button" class="me" id="me-av" title="Sửa hồ sơ của bạn">' + avatarHTML(h, n, 32) + "<span>" + esc(n) + "</span></button>"
     + (isAdmin() ? '<span class="tag admin">Admin</span>' : "")
     + roleBtn
     + '<button type="button" id="logout">Đăng xuất</button></div></header>'
@@ -400,7 +506,7 @@ function topHTML() {
 function nextHTML(n) {
   if (!n) return '<div class="next"><span class="eyebrow">Buổi học tiếp theo</span><span>Không còn buổi học nào trên lớp. Giờ là giai đoạn thực tập và đề án.</span></div>';
   const live = n.at <= new Date();
-  return '<div class="next"><span class="eyebrow">' + (live ? "Đang diễn ra" : "Buổi học tiếp theo") + "</span><b>" + esc(C[n.c].n) + "</b>"
+  return '<div class="next"><span class="eyebrow">' + (live ? "Đang diễn ra" : "Buổi học tiếp theo") + '</span><a class="nb" href="#mon-' + n.c + '">' + esc(C[n.c].n) + "</a>"
     + "<span>" + n.slot.day + " " + fmt(n.at) + " · " + n.slot.part.toLowerCase() + " " + n.slot.time + "</span>"
     + '<span class="tag ' + MODE_TAG[n.mode] + '">' + MODE_LABEL[n.mode] + "</span>"
     + (n.mode === "off" ? "<span>" + whereHTML(n) + "</span>" : "")
@@ -413,7 +519,10 @@ function tabsHTML(tab) {
     .map(t => '<a href="#' + t.id + '"' + (t.id === tab ? ' aria-current="page"' : "") + ">" + t.n + "</a>").join("") + "</nav>";
 }
 function footHTML() {
-  return '<div class="notes"><p>HK1 theo thời khóa biểu chính thức. HK2–HK4 là lịch dự kiến, xếp theo kế hoạch đào tạo (Quyết định 2016/QĐ-ĐHQN) và nhịp học của HK1. Thay đổi lịch do admin cập nhật theo thông báo của giảng viên.</p>'
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone;
+  const install = installEvt ? '<p><button type="button" id="install">Cài lên màn hình chính</button> để mở nhanh như một ứng dụng, xem được lịch cả khi mạng yếu.</p>'
+    : ios ? "<p>Trên iPhone: bấm nút Chia sẻ của Safari rồi chọn <b>Thêm vào MH chính</b> để mở trang như một ứng dụng.</p>" : "";
+  return '<div class="notes">' + install + '<p>HK1 theo thời khóa biểu chính thức. HK2–HK4 là lịch dự kiến, xếp theo kế hoạch đào tạo (Quyết định 2016/QĐ-ĐHQN) và nhịp học của HK1. Thay đổi lịch do admin cập nhật theo thông báo của giảng viên.</p>'
     + "<p>Môn tự chọn bạn tích ở HK3 chỉ lưu trên trình duyệt của bạn. Độ khó ★ là đánh giá tham khảo.</p></div>";
 }
 
@@ -456,20 +565,28 @@ function weekendStart(today) {
 }
 function sessCard(s, next) {
   const isNext = next && next.key === s.key;
-  const L = courseLink(s.c);
-  const nMat = s.c ? (STATE.materials[s.c] || []).length + (safeUrl(L.drive) ? 1 : 0) : 0;
-  const mat = nMat ? '<a href="#tai-lieu" data-goto-mat="' + s.c + '">Tài liệu</a>' : "";
   const edit = isAdmin() && s.c ? '<button type="button" class="link-btn" data-edit="' + s.key + '">Sửa</button>' : "";
   const on = onlineHTML(s, false);
-  const name = s.c ? C[s.c].n : s.hol;
+  const mat = s.c ? '<a href="#tai-lieu" data-goto-mat="' + s.c + '">Tài liệu</a>' : "";
+  const name = s.c ? '<a class="sn-a" href="#mon-' + s.c + '">' + esc(C[s.c].n) + "</a>" : esc(s.hol);
   return '<div class="sess ' + s.mode + (s.c ? "" : " holi") + (s.past ? " done" : "") + (isNext ? " is-next" : "") + '" style="--h:' + (s.c ? C[s.c].h : 45) + '">'
     + '<div class="st"><span>' + s.slot.day + " " + fmtShort(s.at) + " · " + s.slot.part + " " + s.slot.time + "</span>"
     + (s.done ? doneTag : '<span class="tag ' + MODE_TAG[s.mode] + '">' + MODE_LABEL[s.mode] + "</span>")
     + (s.changed && !s.past ? '<span class="tag chg">Đã đổi</span>' : "") + "</div>"
-    + '<div class="sn">' + esc(name) + "</div>"
+    + '<div class="sn">' + name + "</div>"
     + (s.mode === "off" && !s.past ? '<div class="st">' + whereHTML(s) + "</div>" : "")
     + (s.note && !s.past ? '<div class="note">' + esc(s.note) + "</div>" : "")
+    + attHTML(s)
     + ((on || mat || edit) ? '<div class="acts">' + on + mat + edit + "</div>" : "") + "</div>";
+}
+function upcomingHTML() {
+  const now = Date.now();
+  const evs = eventsSorted(e => e.due >= now && e.due - now <= 21 * 864e5);
+  const exams = examBandsSoon(45);
+  if (!evs.length && !exams.length) return "";
+  return '<div class="spread"><h3>Sắp đến hạn</h3><a href="#han-nop">Xem tất cả lịch thi và hạn nộp</a></div>'
+    + exams.map(x => '<div class="ev exam' + (x.d <= 7 ? " urgent" : "") + '"><div class="ev-cd">' + (x.d === 0 ? "Hôm nay" : "Còn " + x.d + " ngày") + '</div><div class="ev-b"><b>' + esc(x.b.text) + '</b><div class="st">' + fmt(pd(x.b.from)) + " – " + fmt(pd(x.b.to)) + "</div></div></div>").join("")
+    + '<div class="evs">' + evs.map(evItem).join("") + "</div>";
 }
 function agendaHTML(list, next) {
   const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -501,7 +618,7 @@ function agendaHTML(list, next) {
   }).join("");
   const later = next && next.at >= addD(weeks[1].fri, 3)
     ? '<p class="sub">Buổi học kế tiếp sau 2 tuần này: <b>' + esc(C[next.c].n) + "</b>, " + next.slot.day.toLowerCase() + " " + fmt(next.at) + ".</p>" : "";
-  return '<h2>Lịch 2 tuần tới</h2>' + noticesHTML(3, false) + '<div class="weeks">' + cols + "</div>" + later;
+  return '<h2>Lịch 2 tuần tới</h2>' + noticesHTML(3, false) + upcomingHTML() + '<div class="weeks">' + cols + "</div>" + later;
 }
 
 /* ---------- semester ---------- */
@@ -527,9 +644,9 @@ function legendHTML(sem, rows) {
     const cls = mine.filter(isClass), n = cls.length, o = mine.filter(s => s.mode === "on").length;
     const d = cls.filter(s => s.done).length;
     const finished = n > 0 && d === n;
-    const meta = [c.gv || (sem.status === "off" ? "" : "Giảng viên: chờ thông báo"), (d && !finished ? "đã học " + d + "/" : "") + n + " buổi" + (o ? " (" + o + " online)" : ""), "3 TC", "Độ khó " + STARS(c.dif)].filter(Boolean).join(" · ");
-    return '<div class="lg' + (finished ? " done" : "") + '" style="--h:' + c.h + '"><span class="dot"></span><span class="n">' + tcOf(k) + esc(c.n) + (finished ? ' <span class="tag done">✓ Đã học xong</span>' : "") + '</span><span class="m">' + esc(meta) + (c.desc ? "<br>" + esc(c.desc) : "")
-      + '<br><a href="#tai-lieu" data-goto-mat="' + k + '">Tài liệu và link học</a></span></div>';
+    const meta = [c.gv || (sem.status === "off" ? "" : "Giảng viên: chờ thông báo"), (d && !finished ? "đã học " + d + "/" : "") + n + " buổi" + (o ? " (" + o + " online)" : ""), TC(k) + " TC", "Độ khó " + STARS(c.dif)].filter(Boolean).join(" · ");
+    return '<div class="lg' + (finished ? " done" : "") + '" style="--h:' + c.h + '"><span class="dot"></span><span class="n">' + tcOf(k) + '<a href="#mon-' + k + '">' + esc(c.n) + "</a>" + (finished ? ' <span class="tag done">✓ Đã học xong</span>' : "") + '</span><span class="m">' + esc(meta) + (c.desc ? "<br>" + esc(c.desc) : "")
+      + '<span class="lg-links"><a href="#tai-lieu" data-goto-mat="' + k + '">Tài liệu</a>' + courseOnlineHTML(k) + "</span></span></div>";
   }).join("") + "</div>";
 }
 function tableHTML(sem, rows, next) {
@@ -554,7 +671,7 @@ function tableHTML(sem, rows, next) {
       const isNext = next && next.key === key;
       const tags = s.done ? doneTag
         : (s.mode !== "off" ? '<span class="tag ' + MODE_TAG[s.mode] + '">' + MODE_LABEL[s.mode] + "</span> " : "") + (s.changed && !s.past ? '<span class="tag chg">Đã đổi</span>' : "");
-      return '<td class="cell ' + (s.mode === "cancel" ? "cancel" : "") + (s.past ? " done" : "") + (isNext ? " next-slot" : "") + edc + '" style="--h:' + co.h + '"' + ed + ">"
+      return '<td class="cell ' + (s.mode === "cancel" || s.mode === "self" ? s.mode : "") + (s.past ? " done" : "") + (isNext ? " next-slot" : "") + edc + '" style="--h:' + co.h + '"' + ed + ">"
         + '<div class="cn">' + esc(co.n) + "</div>"
         + (s.tc ? '<div class="cm">' + s.tc + "</div>" : "")
         + (tags ? '<div class="cm">' + tags + "</div>" : "")
@@ -586,47 +703,122 @@ function pickerHTML() {
 /* ---------- materials ---------- */
 function materialsHTML() {
   const admin = isAdmin();
-  let html = '<h2>Tài liệu và link học</h2>';
-  html += '<p class="sub">Mỗi môn có một thư mục Google Drive và một link học online. Bấm vào tên tài liệu để xem hoặc tải về.'
-    + (admin ? " Admin: bấm <b>Sửa link của môn</b> trong từng thẻ để dán link Drive và link Meet." : "") + "</p>";
-  if (admin) html += addMatFormHTML();
+  let html = '<h2>Môn học & tài liệu</h2>';
+  html += '<p class="sub">Bấm vào tên môn để xem trang riêng của môn: buổi học, lịch thi, hạn nộp và tài liệu.'
+    + (admin ? " Admin: thêm tài liệu ở cuối mỗi thẻ, bấm ✎ để sửa tên hoặc link của tài liệu đã thêm." : "") + "</p>";
   SEM.forEach(sem => {
     const keys = semCourses(sem);
     const extra = sem.elective ? Object.keys(STATE.materials).concat(Object.keys(STATE.clinks)).filter((k, i, a) => a.indexOf(k) === i && C[k] && C[k].grp && !keys.includes(k)) : [];
     const all = keys.concat(extra);
     if (!all.length) return;
-    html += "<h3>" + sem.k + '</h3><div class="mats">' + all.map(k => matCard(k, sem, admin)).join("") + "</div>";
+    html += "<h3>" + sem.k + (sem.elective ? ' <span class="muted" style="font-weight:400;font-size:.85rem">(các môn tự chọn bạn đã tích)</span>' : "") + '</h3><div class="mats">' + all.map(k => matCard(k, admin)).join("") + "</div>";
   });
   return html;
 }
-function matCard(k, sem, admin) {
+function matListHTML(k, admin) {
   const items = STATE.materials[k] || [];
-  const L = courseLink(k), drive = safeUrl(L.drive), meet = safeUrl(L.meet);
-  if (!items.length && !drive && !meet && !admin && sem.status !== "off" && !sem.elective) return "";
-  return '<div class="mat" id="mat-' + k + '" tabindex="-1" style="--h:' + C[k].h + '"><b>' + esc(C[k].n) + "</b>"
-    + ((drive || meet) ? '<div class="row">'
-      + (drive ? '<a class="btn primary sm" href="' + esc(drive) + '" target="_blank" rel="noopener">Thư mục Drive của môn</a>' : "")
-      + (meet ? '<a class="btn sm on-btn" href="' + esc(meet) + '" target="_blank" rel="noopener">Link học online</a>' : "") + "</div>" : "")
-    + (items.length ? "<ul>" + items.map(it => "<li><span><a href=\"" + esc(safeUrl(it.u)) + '" target="_blank" rel="noopener">' + esc(it.t || it.u) + "</a>"
-      + "<small>" + (it.at ? "Thêm ngày " + fmt(new Date(it.at)) : "") + "</small></span>"
-      + (admin ? '<button type="button" class="x" data-del-mat="' + k + "|" + esc(it.id) + '" aria-label="Xóa tài liệu">×</button>' : "") + "</li>").join("") + "</ul>"
-      : !drive ? '<span class="muted" style="font-size:.85rem">Chưa có tài liệu.</span>' : "")
-    + (admin ? '<details class="mat-admin"><summary>Sửa link của môn</summary><form class="panel" data-clink="' + k + '">'
+  if (!items.length) return "";
+  return "<ul>" + items.map(it => "<li><span><a href=\"" + esc(safeUrl(it.u)) + '" target="_blank" rel="noopener">' + esc(it.t || it.u) + "</a>"
+    + "<small>" + (it.at ? "Thêm ngày " + fmt(new Date(it.at)) : "") + "</small></span>"
+    + (admin ? '<span class="row" style="gap:2px;flex-wrap:nowrap"><button type="button" class="x" data-edit-mat="' + k + "|" + esc(it.id) + '" aria-label="Sửa tài liệu">' + ICON.pen + '</button><button type="button" class="x" data-del-mat="' + k + "|" + esc(it.id) + '" aria-label="Xóa tài liệu">×</button></span>' : "") + "</li>").join("") + "</ul>";
+}
+function matCard(k, admin) {
+  const items = STATE.materials[k] || [];
+  const L = courseLink(k), drive = safeUrl(L.drive);
+  return '<div class="mat" id="mat-' + k + '" tabindex="-1" style="--h:' + C[k].h + '"><a class="mat-t" href="#mon-' + k + '">' + esc(C[k].n) + "</a>"
+    + '<div class="mat-links">' + (drive ? '<a href="' + esc(drive) + '" target="_blank" rel="noopener">Thư mục Drive</a>' : "") + courseOnlineHTML(k) + "</div>"
+    + (items.length ? matListHTML(k, admin) : !drive ? '<span class="muted" style="font-size:.85rem">Chưa có tài liệu.</span>' : "")
+    + (admin ? '<form class="add" data-add-mat="' + k + '"><input type="text" id="mt-' + k + '" placeholder="Tên tài liệu" aria-label="Tên tài liệu"><input type="url" id="mu-' + k + '" placeholder="Link https://..." aria-label="Link tài liệu" required><button type="submit">Thêm</button></form>'
+      + '<details class="mat-admin"><summary>Link thư mục Drive và link học online của môn</summary><form class="panel" data-clink="' + k + '">'
       + '<label class="f" for="cd-' + k + '">Thư mục Google Drive của môn<input type="url" id="cd-' + k + '" value="' + esc(L.drive || "") + '" placeholder="https://drive.google.com/drive/folders/..."></label>'
-      + '<label class="f" for="cm-' + k + '">Link học online (Google Meet) của môn<input type="url" id="cm-' + k + '" value="' + esc(L.meet || "") + '" placeholder="https://meet.google.com/..."></label>'
-      + '<div><button type="submit" class="primary">Lưu link</button></div></form>'
-      + '<form class="add" data-add-mat="' + k + '"><input type="text" id="mt-' + k + '" placeholder="Tên tài liệu lẻ" aria-label="Tên tài liệu"><input type="url" id="mu-' + k + '" placeholder="https://..." aria-label="Link tài liệu" required><button type="submit">Thêm</button></form></details>' : "")
+      + '<label class="f" for="cm-' + k + '">Link học online (Google Meet, Zoom…) dùng cho mọi buổi online<input type="url" id="cm-' + k + '" value="' + esc(L.meet || "") + '" placeholder="https://meet.google.com/..."></label>'
+      + '<div><button type="submit" class="primary">Lưu</button></div></form></details>' : "")
     + "</div>";
 }
-/* Form thêm nhanh tài liệu lẻ: chọn môn, dán tên và link */
-function addMatFormHTML() {
-  return '<div class="card"><form id="f-mat" class="panel"><h3>Thêm tài liệu lẻ cho môn học</h3><div class="grid-form">'
-    + '<label class="f" for="fm-c">Môn<select id="fm-c">' + courseOptions(currentCourse(), false) + "</select></label>"
-    + '<label class="f" for="fm-t">Tên tài liệu<input type="text" id="fm-t" placeholder="Ví dụ: Slide chương 1"></label>'
-    + '<label class="f" for="fm-u">Link<input type="url" id="fm-u" placeholder="https://drive.google.com/..." required></label>'
-    + '</div><div><button class="primary" type="submit">Thêm tài liệu</button></div></form></div>';
+function openMatEditor(k, id) {
+  const it = (STATE.materials[k] || []).find(x => x.id === id); if (!it) return;
+  const dlg = $("#dlg");
+  dlg.innerHTML = '<form method="dialog" id="f-medit"><div><div class="eyebrow">' + esc(C[k].n) + "</div><h3>Sửa tài liệu</h3></div>"
+    + '<label class="f" for="me-t">Tên hiển thị<input type="text" id="me-t" value="' + esc(it.t || "") + '"></label>'
+    + '<label class="f" for="me-u">Link<input type="url" id="me-u" value="' + esc(it.u || "") + '" required></label>'
+    + '<div class="row"><button class="primary" type="submit">Lưu</button><button type="button" id="me-close">Hủy</button></div></form>';
+  dlg.showModal();
+  $("#me-close").addEventListener("click", () => dlg.close());
+  $("#f-medit").addEventListener("submit", e => {
+    e.preventDefault();
+    const u = safeUrl($("#me-u").value), t = $("#me-t").value.trim();
+    if (!u) { toast("Link phải bắt đầu bằng https://"); return; }
+    dlg.close();
+    patch({ materials: { [k]: (STATE.materials[k] || []).map(x => x.id === id ? Object.assign({}, x, { t: t || u, u }) : x) } }, "Đã sửa tài liệu");
+  });
 }
-function currentCourse() { const n = nextSession(); return n ? n.c : ""; }
+
+/* ---------- course page ---------- */
+function courseHTML(k, list, next) {
+  const c = C[k], sem = semOfCourse(k), L = courseLink(k), admin = isAdmin();
+  const ss = list.filter(s => s.c === k);
+  const cls = ss.filter(isClass), done = cls.filter(s => s.done).length;
+  const st = attStats(me(), k);
+  const evs = eventsSorted(e => e.c === k);
+  let html = '<p><a href="#tai-lieu">← Môn học & tài liệu</a></p>'
+    + '<div class="course-h card" style="--h:' + c.h + '"><h2>' + esc(c.n) + "</h2>"
+    + '<div class="sub">' + [sem.k, TC(k) + " tín chỉ", "Độ khó " + STARS(c.dif), c.gv || ""].filter(Boolean).map(esc).join(" · ") + "</div>"
+    + (c.desc ? "<p>" + esc(c.desc) + "</p>" : "")
+    + '<div class="row">' + (safeUrl(L.drive) ? '<a class="btn primary" href="' + esc(safeUrl(L.drive)) + '" target="_blank" rel="noopener">Thư mục Drive</a>' : "")
+    + (safeUrl(L.meet) ? '<a class="btn on-btn" href="' + esc(safeUrl(L.meet)) + '" target="_blank" rel="noopener">Link học online</a>' : '<span class="muted nolink">Chưa có link online</span>') + "</div>"
+    + '<div class="stats">'
+    + (cls.length ? "<div><b>" + done + "/" + cls.length + "</b><span>buổi đã học</span></div>" : "")
+    + (st.n ? "<div><b>" + st.a + "/" + st.n + "</b><span>buổi bạn vắng (đã điểm danh)</span></div>" : "")
+    + (evs.filter(e => e.due >= Date.now()).length ? "<div><b>" + evs.filter(e => e.due >= Date.now()).length + "</b><span>hạn sắp tới</span></div>" : "")
+    + "</div></div>";
+  html += '<h3>Lịch thi & hạn nộp</h3>' + (evs.length ? '<div class="evs">' + evs.map(evItem).join("") + "</div>" : '<p class="muted">Chưa có.</p>')
+    + (admin ? '<div><button type="button" data-ev-new="' + k + '">+ Thêm lịch thi hoặc hạn nộp cho môn này</button></div>' : "");
+  html += "<h3>Tài liệu</h3>" + '<div class="mats one">' + matCard(k, admin) + "</div>";
+  html += "<h3>Các buổi học</h3>" + (ss.length ? '<div class="slist">' + ss.map(s => sessCard(s, next)).join("") + "</div>" : '<p class="muted">Chưa có lịch.</p>');
+  return html;
+}
+
+/* ---------- events page ---------- */
+function eventsHTML() {
+  const now = Date.now();
+  const up = eventsSorted(e => e.due >= now), past = eventsSorted(e => e.due < now).reverse();
+  const exams = examBandsSoon(400);
+  let html = '<div class="spread"><h2>Lịch thi & hạn nộp</h2>' + (isAdmin() ? '<button type="button" class="primary" data-ev-new="">+ Thêm lịch thi hoặc hạn nộp</button>' : "") + "</div>"
+    + '<p class="sub">Tích <b>Mình đã nộp</b> để đánh dấu bài đã xong. Dấu tích chỉ lưu trên máy của bạn.</p>';
+  if (exams.length) html += exams.map(x => '<div class="ev exam' + (x.d <= 7 ? " urgent" : "") + '"><div class="ev-cd">' + (x.d === 0 ? "Hôm nay" : "Còn " + x.d + " ngày") + '</div><div class="ev-b"><b>' + esc(x.b.text) + '</b><div class="st">' + fmt(pd(x.b.from)) + " – " + fmt(pd(x.b.to)) + "</div></div></div>").join("");
+  html += up.length ? '<div class="evs">' + up.map(evItem).join("") + "</div>" : '<p class="muted">Chưa có hạn nào sắp tới.</p>';
+  if (past.length) html += '<details class="past-evs"><summary>Đã qua (' + past.length + ")</summary><div class=\"evs\">" + past.map(evItem).join("") + "</div></details>";
+  return html;
+}
+function toLocalInput(ms) { const d = new Date(ms); return ymd(d) + "T" + hm(d); }
+function openEventEditor(id, course) {
+  const e = STATE.events.find(x => x.id === id) || { k: "bt", c: course || "" };
+  const dlg = $("#dlg");
+  const def = e.due ? toLocalInput(e.due) : ymd(addD(new Date(), 7)) + "T23:59";
+  dlg.innerHTML = '<form method="dialog" id="f-ev"><h3>' + (id ? "Sửa" : "Thêm") + " lịch thi hoặc hạn nộp</h3>"
+    + '<div class="grid-form">'
+    + '<label class="f" for="ev-k">Loại<select id="ev-k">' + Object.keys(KIND).map(k => '<option value="' + k + '"' + (k === e.k ? " selected" : "") + ">" + KIND[k] + "</option>").join("") + "</select></label>"
+    + '<label class="f" for="ev-c">Môn<select id="ev-c"><option value="">Chung cả lớp</option>' + courseOptions(e.c || "", false) + "</select></label></div>"
+    + '<label class="f" for="ev-t">Tiêu đề<input type="text" id="ev-t" value="' + esc(e.t || "") + '" placeholder="Ví dụ: Bài tập chương 2, Tiểu luận cuối kỳ" required></label>'
+    + '<label class="f" for="ev-due">Hạn (hoặc giờ thi)<input type="datetime-local" id="ev-due" value="' + esc(def) + '" required></label>'
+    + '<label class="f" for="ev-u">Link nộp bài hoặc đề bài (không bắt buộc)<input type="url" id="ev-u" value="' + esc(e.u || "") + '" placeholder="https://..."></label>'
+    + '<label class="f" for="ev-note">Ghi chú<input type="text" id="ev-note" value="' + esc(e.note || "") + '" placeholder="Ví dụ: Nộp bản PDF, nhóm 3 người"></label>'
+    + '<div class="row"><button class="primary" type="submit">Lưu</button><button type="button" id="ev-close">Hủy</button></div></form>';
+  dlg.showModal();
+  $("#ev-close").addEventListener("click", () => dlg.close());
+  $("#f-ev").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const t = $("#ev-t").value.trim(), dv = $("#ev-due").value, u = $("#ev-u").value.trim();
+    if (!t) { toast("Nhập tiêu đề."); return; }
+    if (!dv) { toast("Chọn hạn."); return; }
+    if (u && !safeUrl(u)) { toast("Link phải bắt đầu bằng https://"); return; }
+    const [dp, tp] = dv.split("T"), [hh, mm] = (tp || "23:59").split(":").map(Number);
+    const due = new Date(pd(dp).setHours(hh, mm, 0, 0)).getTime();
+    const item = { id: id || uid(), k: $("#ev-k").value, c: $("#ev-c").value, t, due, u: safeUrl(u), note: $("#ev-note").value.trim() };
+    dlg.close();
+    patch({ events: id ? STATE.events.map(x => x.id === id ? item : x) : STATE.events.concat([item]) }, id ? "Đã sửa" : "Đã thêm. Cả lớp sẽ thấy đếm ngược.");
+  });
+}
 
 /* ---------- campus map ---------- */
 function mapHTML() {
@@ -657,41 +849,57 @@ function openLightbox(src, alt) {
 }
 
 /* ---------- members ---------- */
+const zaloUrl = z => "https://zalo.me/" + z;
 function membersHTML() {
-  const admin = isAdmin(), me = session.user.h;
+  const admin = isAdmin(), h0 = me();
   const list = allMembers();
-  let html = '<div class="spread"><h2>Thành viên lớp</h2><span class="muted">' + list.length + " người</span></div>"
-    + '<p class="sub">Bấm vào ảnh của bạn (ở đây hoặc góc trên) để đổi ảnh đại diện. Chưa có ảnh thì hiện 2 chữ cái đầu của tên.</p>';
+  const groups = STATE.groups;
+  let html = '<h2>Nhóm Zalo của lớp</h2>'
+    + (groups.length ? '<div class="groups">' + groups.map(g => '<div class="group"><b>' + esc(g.n) + "</b>" + (g.d ? '<span class="muted">' + esc(g.d) + "</span>" : "")
+      + '<div class="row"><a class="btn sm zalo" href="' + esc(safeUrl(g.u)) + '" target="_blank" rel="noopener">Vào nhóm</a>'
+      + (admin ? '<button type="button" class="link-btn" data-grp-edit="' + esc(g.id) + '">Sửa</button><button type="button" class="link-btn danger" data-grp-del="' + esc(g.id) + '">Xóa</button>' : "") + "</div></div>").join("") + "</div>"
+      : '<p class="muted">Chưa có nhóm nào.</p>')
+    + (admin ? '<div><button type="button" data-grp-new>+ Thêm nhóm Zalo</button></div>' : "");
+  html += '<div class="spread"><h2>Thành viên lớp</h2><span class="muted">' + list.length + " người</span></div>"
+    + '<p class="sub">Bấm <b>Sửa hồ sơ</b> ở thẻ của bạn (hoặc ảnh của bạn ở góc trên) để đổi tên gọi, ảnh đại diện và thêm số Zalo.</p>';
   if (admin) html += '<div class="card"><form id="f-member" class="panel"><h3>Thêm thành viên</h3>'
     + '<p class="sub" style="margin:0">Người mới đăng nhập được ngay. Trang chỉ lưu mã băm của email, không lưu email.</p><div class="grid-form">'
     + '<label class="f" for="mb-email">Email trường<input type="email" id="mb-email" placeholder="ten82925480xx@hv.qnu.edu.vn" required></label>'
     + '<label class="f" for="mb-name">Tên gọi<input type="text" id="mb-name" placeholder="Ví dụ: Minh" required></label>'
     + '</div><div><button class="primary" type="submit">Thêm thành viên</button></div></form></div>';
   html += '<div class="people">' + list.map(m => {
-    const self = m.h === me;
+    const self = m.h === h0, z = zaloOf(m.h);
+    const st = admin ? attStats(m.h) : null;
     return '<div class="person">'
-      + (self ? '<button type="button" class="av-btn" data-avatar title="Đổi ảnh đại diện">' + avatarHTML(m.h, m.n, 48) + "</button>" : avatarHTML(m.h, m.n, 48))
+      + (self ? '<button type="button" class="av-btn" data-profile title="Sửa hồ sơ">' + avatarHTML(m.h, m.n, 48) + "</button>" : avatarHTML(m.h, m.n, 48))
       + '<div class="pn"><b>' + esc(m.n) + "</b>"
       + (self ? ' <span class="tag offl">Bạn</span>' : "") + (m.h === ADMIN_HASH ? ' <span class="tag admin">Admin</span>' : "")
-      + (admin ? '<div class="row pa"><button type="button" class="link-btn" data-edit-member="' + m.h + '">Sửa tên</button>'
-        + (m.h !== ADMIN_HASH ? '<button type="button" class="link-btn danger" data-del-member="' + m.h + '">Xóa</button>' : "") + "</div>" : "")
+      + (z ? '<div class="zl"><a class="btn sm zalo" href="' + esc(zaloUrl(z)) + '" target="_blank" rel="noopener">Zalo</a><span class="muted">' + esc(z) + "</span></div>" : "")
+      + (st && st.n ? '<div class="muted small">Vắng ' + st.a + "/" + st.n + " buổi đã điểm danh</div>" : "")
+      + '<div class="row pa">' + (self ? '<button type="button" class="link-btn" data-profile>Sửa hồ sơ</button>' : "")
+      + (admin && m.h !== ADMIN_HASH ? '<button type="button" class="link-btn danger" data-del-member="' + m.h + '">Xóa khỏi lớp</button>' : "") + "</div>"
       + "</div></div>";
   }).join("") + "</div>";
   return html;
 }
-function openMemberEditor(h) {
-  const dlg = $("#dlg"), n = memberName(h);
-  dlg.innerHTML = '<form method="dialog" id="f-mname"><h3>Sửa tên thành viên</h3>'
-    + '<div class="row">' + avatarHTML(h, n, 48) + '<label class="f" for="mn-name" style="flex:1">Tên gọi<input type="text" id="mn-name" value="' + esc(n) + '" required></label></div>'
-    + '<p class="sub" style="margin:0">Muốn đổi email: xóa người này rồi thêm lại bằng email mới.</p>'
-    + '<div class="row"><button class="primary" type="submit">Lưu</button><button type="button" id="mn-close">Hủy</button></div></form>';
+function openGroupEditor(id) {
+  const g = STATE.groups.find(x => x.id === id) || {};
+  const dlg = $("#dlg");
+  dlg.innerHTML = '<form method="dialog" id="f-grp"><h3>' + (id ? "Sửa" : "Thêm") + " nhóm Zalo</h3>"
+    + '<label class="f" for="gp-n">Tên nhóm<input type="text" id="gp-n" value="' + esc(g.n || "") + '" placeholder="Ví dụ: Lớp KHDL K29" required></label>'
+    + '<label class="f" for="gp-u">Link mời vào nhóm<input type="url" id="gp-u" value="' + esc(g.u || "") + '" placeholder="https://zalo.me/g/..." required></label>'
+    + '<label class="f" for="gp-d">Mô tả ngắn (không bắt buộc)<input type="text" id="gp-d" value="' + esc(g.d || "") + '" placeholder="Ví dụ: Nhóm chính của lớp, có cả giáo vụ"></label>'
+    + '<p class="sub" style="margin:0">Lấy link: mở nhóm trên Zalo → Tùy chọn → Link tham gia nhóm → Sao chép.</p>'
+    + '<div class="row"><button class="primary" type="submit">Lưu</button><button type="button" id="gp-close">Hủy</button></div></form>';
   dlg.showModal();
-  $("#mn-close").addEventListener("click", () => dlg.close());
-  $("#f-mname").addEventListener("submit", e => {
+  $("#gp-close").addEventListener("click", () => dlg.close());
+  $("#f-grp").addEventListener("submit", e => {
     e.preventDefault();
-    const v = $("#mn-name").value.trim(); if (!v) { toast("Nhập tên gọi."); return; }
+    const n = $("#gp-n").value.trim(), u = safeUrl($("#gp-u").value);
+    if (!n || !u) { toast("Nhập tên nhóm và link bắt đầu bằng https://"); return; }
+    const item = { id: id || uid(), n, u, d: $("#gp-d").value.trim() };
     dlg.close();
-    patch({ members: { [h]: { n: v } } }, "Đã đổi tên thành " + v);
+    patch({ groups: id ? STATE.groups.map(x => x.id === id ? item : x) : STATE.groups.concat([item]) }, "Đã lưu nhóm Zalo");
   });
 }
 /* Ảnh đại diện: cắt vuông giữa ảnh, thu về 160×160, nén JPEG cho nhẹ */
@@ -711,31 +919,90 @@ function shrinkImage(file) {
     img.src = url;
   });
 }
-function openAvatar() {
-  const dlg = $("#dlg"), h = session.user.h, n = memberName(h) || session.user.name;
-  let picked = null;
-  dlg.innerHTML = '<form method="dialog" id="f-av"><h3>Ảnh đại diện</h3>'
+/* Hồ sơ: mỗi người tự sửa tên gọi, ảnh và số Zalo của mình */
+function openProfile() {
+  const dlg = $("#dlg"), h = me(), p = PROF[h] || {};
+  const n = dispName(h);
+  let img; /* undefined = giữ nguyên, null = bỏ ảnh, chuỗi = ảnh mới */
+  dlg.innerHTML = '<form method="dialog" id="f-prof"><h3>Hồ sơ của bạn</h3>'
     + '<div class="row"><span id="av-prev">' + avatarHTML(h, n, 80) + "</span>"
-    + '<label class="f" for="av-file" style="flex:1">Chọn ảnh từ máy hoặc điện thoại<input type="file" id="av-file" accept="image/*"></label></div>'
-    + '<p class="sub" style="margin:0">Ảnh được cắt vuông và thu nhỏ trước khi lưu. Cả lớp sẽ thấy ảnh này.</p>'
-    + '<div class="row"><button class="primary" type="submit" id="av-save" disabled>Lưu ảnh</button>'
-    + (AV[h] ? '<button type="button" id="av-clear">Dùng chữ cái đầu</button>' : "")
-    + '<button type="button" id="av-close">Đóng</button></div></form>';
+    + '<div class="panel" style="flex:1;gap:6px"><label class="f" for="av-file">Ảnh đại diện<input type="file" id="av-file" accept="image/*"></label>'
+    + (avatarImg(h) ? '<div><button type="button" class="link-btn" id="av-clear">Bỏ ảnh, dùng chữ cái đầu</button></div>' : "") + "</div></div>"
+    + '<label class="f" for="pf-n">Tên gọi<input type="text" id="pf-n" maxlength="40" value="' + esc(n) + '" required></label>'
+    + '<label class="f" for="pf-z">Số Zalo (không bắt buộc)<input type="tel" id="pf-z" inputmode="numeric" maxlength="14" value="' + esc(p.zalo || "") + '" placeholder="09xxxxxxxx"></label>'
+    + '<p class="sub" style="margin:0">Cả lớp sẽ thấy tên, ảnh và số Zalo để nhắn cho nhau. Trang không có mật khẩu nên người ngoài rành kỹ thuật cũng có thể đọc được. Chỉ điền số Zalo nếu bạn thấy ổn.</p>'
+    + '<div class="row"><button class="primary" type="submit">Lưu</button><button type="button" id="pf-close">Đóng</button></div></form>';
   dlg.showModal();
-  $("#av-close").addEventListener("click", () => dlg.close());
+  $("#pf-close").addEventListener("click", () => dlg.close());
   const clr = $("#av-clear");
-  if (clr) clr.addEventListener("click", () => { dlg.close(); saveAvatar(h, null); });
+  if (clr) clr.addEventListener("click", () => { img = null; $("#av-prev").innerHTML = '<span class="av" style="--s:80px;--h:210">' + esc(initials($("#pf-n").value)) + "</span>"; clr.hidden = true; });
   $("#av-file").addEventListener("change", async e => {
     const f = e.target.files && e.target.files[0]; if (!f) return;
     try {
-      picked = await shrinkImage(f);
-      $("#av-prev").innerHTML = '<span class="av" style="--s:80px"><img src="' + esc(picked) + '" alt=""></span>';
-      $("#av-save").disabled = false;
+      img = await shrinkImage(f);
+      $("#av-prev").innerHTML = '<span class="av" style="--s:80px"><img src="' + esc(img) + '" alt=""></span>';
     } catch (ex) { toast("Không đọc được ảnh này. Thử ảnh JPG hoặc PNG khác."); }
   });
-  $("#f-av").addEventListener("submit", e => {
-    e.preventDefault(); if (!picked) return;
-    dlg.close(); saveAvatar(h, picked);
+  $("#f-prof").addEventListener("submit", async e => {
+    e.preventDefault();
+    const nn = $("#pf-n").value.trim().slice(0, 40);
+    let z = $("#pf-z").value.replace(/[^0-9]/g, "");
+    if (z.startsWith("84") && z.length >= 11) z = "0" + z.slice(2);
+    if (z && !/^[0-9]{9,11}$/.test(z)) { toast("Số Zalo chưa đúng. Ví dụ: 0912345678"); return; }
+    if (!nn) { toast("Nhập tên gọi."); return; }
+    const data = { n: nn === memberName(h) ? DEL : nn, zalo: z || DEL, at: Date.now() };
+    if (img !== undefined) data.img = img || DEL;
+    dlg.close();
+    const ok = await pwrite("profiles", h, data, "Đã lưu hồ sơ");
+    /* Ảnh kiểu cũ (bản trước) thì xóa đi khi đã đổi ảnh mới */
+    if (ok && img !== undefined && AVL[h]) {
+      if (DB.mode === "firebase") DB.fs.collection("avatars").doc(h).delete().catch(() => {});
+      else { delete AVL[h]; store.set("khdl-demo-avatars", AVL); render(); }
+    }
+  });
+}
+
+/* ---------- attendance dialogs ---------- */
+function openAbsence(key) {
+  const s = sessionByKey(key); if (!s) return;
+  const dlg = $("#dlg");
+  dlg.innerHTML = '<form method="dialog" id="f-abs"><div><div class="eyebrow">' + s.slot.day + " " + fmt(s.at) + " · " + s.slot.part + "</div><h3>Báo vắng: " + esc(C[s.c].n) + "</h3></div>"
+    + '<label class="f" for="ab-r">Lý do (không bắt buộc, cả lớp thấy)<input type="text" id="ab-r" maxlength="80" placeholder="Ví dụ: Đi công tác"></label>'
+    + '<p class="sub" style="margin:0">Lớp trưởng sẽ thấy bạn đã báo vắng khi điểm danh.</p>'
+    + '<div class="row"><button class="primary" type="submit">Báo vắng</button><button type="button" id="ab-close">Hủy</button></div></form>';
+  dlg.showModal();
+  $("#ab-close").addEventListener("click", () => dlg.close());
+  $("#f-abs").addEventListener("submit", e => {
+    e.preventDefault(); dlg.close();
+    pwrite("absences", key, { [me()]: { r: $("#ab-r").value.trim().slice(0, 80), at: Date.now() } }, "Đã báo vắng");
+  });
+}
+function openRoll(key) {
+  const s = sessionByKey(key); if (!s) return;
+  const roll = rollOf(key), reported = ABS[key] || {};
+  const list = allMembers();
+  const absent = h => roll ? !!(roll.abs && roll.abs[h]) : !!reported[h];
+  const dlg = $("#dlg");
+  dlg.innerHTML = '<form method="dialog" id="f-roll"><div><div class="eyebrow">' + s.slot.day + " " + fmt(s.at) + " · " + s.slot.part + "</div><h3>Điểm danh: " + esc(C[s.c].n) + "</h3></div>"
+    + '<p class="sub" style="margin:0">Bỏ tích người vắng. ' + (roll ? "Đang sửa điểm danh đã lưu." : "Người đã tự báo vắng được bỏ tích sẵn.") + ' <span id="rl-count"></span></p>'
+    + '<div class="roll">' + list.map(m => '<label class="roll-i" for="rl-' + m.h.slice(0, 12) + '"><input type="checkbox" id="rl-' + m.h.slice(0, 12) + '" data-h="' + m.h + '"' + (absent(m.h) ? "" : " checked") + ">"
+      + avatarHTML(m.h, m.n, 28) + "<span>" + esc(m.n) + (reported[m.h] ? '<small>Đã báo vắng' + (reported[m.h].r ? ": " + esc(reported[m.h].r) : "") + "</small>" : "") + "</span></label>").join("") + "</div>"
+    + '<div class="row"><button class="primary" type="submit">Lưu điểm danh</button><button type="button" id="rl-all">Tích tất cả</button>'
+    + (roll ? '<button type="button" id="rl-clear" class="danger">Xóa điểm danh</button>' : "") + '<button type="button" id="rl-close">Hủy</button></div></form>';
+  dlg.showModal();
+  const count = () => { const b = $$("#f-roll input[data-h]"); $("#rl-count").textContent = "Có mặt " + b.filter(x => x.checked).length + "/" + b.length + "."; };
+  count();
+  $$("#f-roll input[data-h]").forEach(x => x.addEventListener("change", count));
+  $("#rl-all").addEventListener("click", () => { $$("#f-roll input[data-h]").forEach(x => (x.checked = true)); count(); });
+  $("#rl-close").addEventListener("click", () => dlg.close());
+  const clr = $("#rl-clear");
+  if (clr) clr.addEventListener("click", () => { dlg.close(); patch({ att: { [key]: DEL } }, "Đã xóa điểm danh"); });
+  $("#f-roll").addEventListener("submit", e => {
+    e.preventDefault();
+    const abs = {};
+    $$("#f-roll input[data-h]").forEach(x => { abs[x.dataset.h] = x.checked ? DEL : 1; });
+    dlg.close();
+    patch({ att: { [key]: { abs, at: Date.now() } } }, "Đã lưu điểm danh");
   });
 }
 
@@ -753,7 +1020,6 @@ function adminHTML() {
     + '<label class="f" for="nt-text">Nội dung. Cả lớp sẽ thấy thông báo bật lên khi mở trang, và chuông có số đỏ.<textarea id="nt-text" placeholder="Ví dụ: Cô báo chiều thứ 7 (09/01) học online, chủ nhật nghỉ."></textarea></label>'
     + '<div><button class="primary" type="submit">Đăng thông báo</button></div></form></div>'
     + noticesHTML(99, true)
-    + addMatFormHTML()
     + '<div class="card"><form id="f-extra" class="panel"><h3>Thêm buổi học bù</h3>'
     + '<p class="sub" style="margin:0">Chỉ hỗ trợ các buổi trong lịch cuối tuần: tối thứ 6, sáng, chiều, tối thứ 7, sáng, chiều chủ nhật.</p><div class="grid-form">'
     + '<label class="f" for="ex-date">Ngày<input type="date" id="ex-date" required></label>'
@@ -766,8 +1032,10 @@ function adminHTML() {
     + '</div><div><button class="primary" type="submit">Thêm buổi</button></div></form></div>'
     + '<div class="card"><h3>Việc khác</h3><ul class="rooms">'
     + '<li><b>Đổi lịch từng buổi:</b> vào tab học kỳ rồi bấm vào ô, hoặc bấm Sửa ở tab "2 tuần tới".</li>'
-    + '<li><b>Link Drive và link Meet của từng môn:</b> tab Tài liệu → Sửa link của môn.</li>'
-    + '<li><b>Thêm, sửa, xóa thành viên:</b> tab Thành viên.</li>'
+    + '<li><b>Điểm danh:</b> nút Điểm danh hiện trên thẻ buổi học từ 3 giờ trước giờ học.</li>'
+    + '<li><b>Tài liệu, link Drive, link online:</b> tab Môn học & tài liệu.</li>'
+    + '<li><b>Lịch thi, hạn nộp:</b> tab Lịch thi & hạn nộp.</li>'
+    + '<li><b>Thành viên, nhóm Zalo:</b> tab Thành viên.</li>'
     + '<li><b>Xem trang như các bạn thấy:</b> nút "Xem như thành viên" ở góc trên.</li></ul></div>';
 }
 
@@ -847,34 +1115,38 @@ function showForMode(scope, md) {
 /* ---------- bindings ---------- */
 function bindMain(tab) {
   const on = (sel, ev, fn) => { const el = $(sel); if (el) el.addEventListener(ev, fn); };
+  const each = (sel, fn) => $$(sel).forEach(el => el.addEventListener("click", () => fn(el)));
   on("#logout", "click", logout);
   on("#bell", "click", openNotices);
-  on("#me-av", "click", openAvatar);
+  on("#me-av", "click", openProfile);
+  on("#install", "click", async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; render(); });
   on("#preview-on", "click", () => { session.preview = true; if (currentTab() !== (location.hash || "").slice(1)) location.hash = "tuan"; render(); toast("Đang xem như thành viên. Bấm \"Trở về admin\" để sửa lịch."); });
   on("#preview-off", "click", () => { session.preview = false; render(); });
   on("#to-admin", "click", () => { store.del("khdl-user"); session.user = null; $("#app").innerHTML = ""; render(); });
   on("#map-open", "click", () => openLightbox("so_do_lop_hoc.jpg", "Sơ đồ các tòa giảng đường ĐH Quy Nhơn"));
-  $$("[data-avatar]").forEach(b => b.addEventListener("click", openAvatar));
+  each("[data-profile]", openProfile);
   $$("[data-edit]").forEach(el => {
     const go = () => openEditor(el.dataset.edit);
     el.addEventListener("click", go);
     if (el.tagName === "TD") el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
   });
-  $$("[data-del-notice]").forEach(b => b.addEventListener("click", () => {
-    patch({ notices: STATE.notices.filter(n => n.id !== b.dataset.delNotice) }, "Đã xóa thông báo");
-  }));
-  $$("[data-del-mat]").forEach(b => b.addEventListener("click", () => {
+  each("[data-abs]", b => openAbsence(b.dataset.abs));
+  each("[data-unabs]", b => pwrite("absences", b.dataset.unabs, { [me()]: DEL }, "Đã hủy báo vắng"));
+  each("[data-roll]", b => openRoll(b.dataset.roll));
+  each("[data-del-notice]", b => patch({ notices: STATE.notices.filter(n => n.id !== b.dataset.delNotice) }, "Đã xóa thông báo"));
+  each("[data-del-mat]", b => {
     const [k, id] = b.dataset.delMat.split("|");
+    if (!confirm("Xóa tài liệu này?")) return;
     patch({ materials: { [k]: (STATE.materials[k] || []).filter(it => it.id !== id) } }, "Đã xóa tài liệu");
-  }));
-  const addMat = (k, t, u) => patch({ materials: { [k]: (STATE.materials[k] || []).concat([{ id: uid(), t: t || u, u, at: Date.now() }]) } }, "Đã thêm tài liệu cho " + C[k].n);
+  });
+  each("[data-edit-mat]", b => { const [k, id] = b.dataset.editMat.split("|"); openMatEditor(k, id); });
   $$("[data-add-mat]").forEach(f => f.addEventListener("submit", e => {
     e.preventDefault();
     const k = f.dataset.addMat;
     const u = safeUrl($("#mu-" + k).value), t = $("#mt-" + k).value.trim();
     if (!u) { toast("Dán link bắt đầu bằng https://"); return; }
     $("#mu-" + k).blur(); $("#mt-" + k).blur();
-    addMat(k, t, u);
+    patch({ materials: { [k]: (STATE.materials[k] || []).concat([{ id: uid(), t: t || u, u, at: Date.now() }]) } }, "Đã thêm tài liệu cho " + C[k].n);
   }));
   $$("[data-clink]").forEach(f => f.addEventListener("submit", e => {
     e.preventDefault();
@@ -883,14 +1155,16 @@ function bindMain(tab) {
     $("#cd-" + k).blur(); $("#cm-" + k).blur();
     patch({ clinks: { [k]: { drive: d || DEL, meet: m || DEL } } }, "Đã lưu link của " + C[k].n);
   }));
-  on("#f-mat", "submit", e => {
-    e.preventDefault();
-    const k = $("#fm-c").value, u = safeUrl($("#fm-u").value), t = $("#fm-t").value.trim();
-    if (!u) { toast("Dán link bắt đầu bằng https://"); return; }
-    $("#fm-u").value = ""; $("#fm-t").value = "";
-    $("#fm-u").blur(); $("#fm-t").blur();
-    addMat(k, t, u);
-  });
+  each("[data-ev-new]", b => openEventEditor("", b.dataset.evNew));
+  each("[data-ev-edit]", b => openEventEditor(b.dataset.evEdit));
+  each("[data-ev-del]", b => { if (confirm("Xóa mục này?")) patch({ events: STATE.events.filter(x => x.id !== b.dataset.evDel) }, "Đã xóa"); });
+  $$("[data-evdone]").forEach(x => x.addEventListener("change", () => {
+    const d = myDone(); if (x.checked) d[x.dataset.evdone] = 1; else delete d[x.dataset.evdone];
+    store.set("khdl-ev-done", d); render();
+  }));
+  each("[data-grp-new]", () => openGroupEditor(""));
+  each("[data-grp-edit]", b => openGroupEditor(b.dataset.grpEdit));
+  each("[data-grp-del]", b => { if (confirm("Xóa nhóm này khỏi danh sách?")) patch({ groups: STATE.groups.filter(x => x.id !== b.dataset.grpDel) }, "Đã xóa nhóm"); });
   $$(".opts input").forEach(inp => inp.addEventListener("change", e => {
     const k = e.target.dataset.k;
     if (e.target.checked) { if (picks.length < 5 && !picks.includes(k)) picks.push(k); } else picks = picks.filter(x => x !== k);
@@ -946,14 +1220,12 @@ function bindMain(tab) {
     $("#mb-email").blur(); $("#mb-name").blur();
     patch({ members: { [h]: { n, at: Date.now(), off: DEL } } }, "Đã thêm " + n + ". Bạn ấy đăng nhập được ngay.");
   });
-  $$("[data-edit-member]").forEach(b => b.addEventListener("click", () => openMemberEditor(b.dataset.editMember)));
-  $$("[data-del-member]").forEach(b => b.addEventListener("click", () => {
-    const h = b.dataset.delMember, n = memberName(h);
+  each("[data-del-member]", b => {
+    const h = b.dataset.delMember, n = dispName(h);
     if (!confirm("Xóa " + n + " khỏi danh sách lớp? Người này sẽ không đăng nhập được nữa.")) return;
     /* Người trong danh sách gốc thì đánh dấu đã xóa, người admin thêm thì xóa hẳn */
     patch({ members: { [h]: ROSTER[h] ? { off: 1 } : DEL } }, "Đã xóa " + n);
-    if (AV[h]) saveAvatar(h, null);
-  }));
+  });
   $$("[data-goto-mat]").forEach(a => a.addEventListener("click", () => { gotoMat = a.dataset.gotoMat; }));
   if (tab === "tai-lieu" && gotoMat) {
     const el = $("#mat-" + gotoMat); gotoMat = "";
@@ -962,11 +1234,15 @@ function bindMain(tab) {
 }
 
 /* ================= boot ================= */
-window.addEventListener("hashchange", () => render());
+let installEvt = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; renderSoon(); });
+window.addEventListener("appinstalled", () => { installEvt = null; toast("Đã cài lên màn hình chính"); renderSoon(); });
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(e => console.error(e));
+window.addEventListener("hashchange", () => { render(); if (currentTab() !== "tai-lieu") window.scrollTo(0, 0); });
 $("#dlg").addEventListener("close", () => setTimeout(flushPending, 0));
-/* Mỗi phút kiểm tra: khi buổi học tiếp theo đổi (vừa học xong, hoặc vừa bắt đầu) thì vẽ lại để viền xanh và màu xám cập nhật */
+/* Mỗi phút kiểm tra: khi buổi học tiếp theo đổi (vừa học xong, hoặc vừa bắt đầu) hoặc sang ngày mới thì vẽ lại */
 let lastSig = "";
-const sig = () => { const n = nextSession(); return n ? n.key + (n.at <= new Date() ? "L" : "") : "none"; };
+const sig = () => { const n = nextSession(); return ymd(new Date()) + (n ? n.key + (n.at <= new Date() ? "L" : "") : "none"); };
 setInterval(() => { if (!session.user) return; const s = sig(); if (s !== lastSig) { lastSig = s; renderSoon(); } }, 60 * 1000);
 initData();
 render();

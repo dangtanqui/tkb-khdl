@@ -69,7 +69,10 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:
 .next{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 16px;display:flex;gap:6px 12px;align-items:baseline;flex-wrap:wrap}
 .next b{font-family:var(--f-display);font-weight:600}
 
-.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+@media (max-width:640px){.tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}}
+.link-btn.danger{color:var(--bad)}
+.acts{align-items:center}
 .tabs a{flex:0 0 auto;text-decoration:none;color:var(--ink);font-weight:600;font-size:.9rem;padding:7px 14px;border-radius:99px;border:1px solid var(--line);background:var(--surface);white-space:nowrap}
 .tabs a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 
@@ -103,6 +106,14 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:
 .sess.cancel{opacity:.75}
 .sess.cancel .sn{text-decoration:line-through}
 .sess.holi .sn{text-decoration:none}
+/* tự nghiên cứu: không có buổi học, gạch ngang như nghỉ */
+.sess.self{opacity:.75}
+.sess.self .sn,td.cell.self .cn{text-decoration:line-through}
+td.cell.self{background:var(--bg);color:var(--muted)}
+.sn-a,.nb{color:inherit;text-decoration:none}
+.sn-a:hover,.nb:hover{text-decoration:underline}
+.nb{font-family:var(--f-display);font-weight:600}
+.att{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center;font-size:.8rem}
 .sess.is-next{box-shadow:0 0 0 2px var(--accent)}
 .sess .st{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .sess .sn{font-weight:600}
@@ -180,6 +191,55 @@ td.empty.editable:hover::after{content:"+ Thêm buổi";font-size:.74rem;color:v
 .mat .add{display:grid;grid-template-columns:1fr 1fr auto;gap:6px}
 @media (max-width:420px){.mat .add{grid-template-columns:1fr}}
 .mat:focus{outline:2px solid var(--accent);outline-offset:2px}
+.mat-t{font-weight:700;color:var(--ink);text-decoration:none}
+.mat-t:hover{color:var(--accent);text-decoration:underline}
+.mat-links,.lg-links{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:.85rem}
+.lg-links{margin-top:4px}
+.mats.one{grid-template-columns:minmax(0,560px)}
+.small{font-size:.8rem}
+
+/* trang môn học */
+.course-h{border-top:5px solid hsl(var(--h) 60% var(--chip-l));display:flex;flex-direction:column;gap:10px}
+.course-h p{margin:0;max-width:75ch}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stats div{background:var(--bg);border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;min-width:120px}
+.stats b{font-family:var(--f-display);font-size:1.2rem;font-variant-numeric:tabular-nums}
+.stats span{font-size:.78rem;color:var(--muted)}
+.slist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+
+/* lịch thi, hạn nộp */
+.evs{display:flex;flex-direction:column;gap:8px}
+.ev{background:var(--surface);border:1px solid var(--line);border-left:5px solid hsl(var(--h,210) 60% var(--chip-l));border-radius:8px;padding:10px 12px;display:flex;gap:14px;align-items:flex-start}
+.ev-cd{flex:0 0 92px;font-family:var(--f-display);font-weight:700;font-size:.95rem;font-variant-numeric:tabular-nums;color:var(--accent)}
+.ev-b{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.ev .st{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:.82rem;color:var(--muted)}
+.ev .note{font-size:.85rem;color:var(--warn)}
+.ev .acts{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:.84rem;align-items:center}
+.ev.soon .ev-cd{color:var(--warn)}
+.ev.urgent{border-color:var(--bad)}
+.ev.urgent .ev-cd{color:var(--bad)}
+.ev.exam{border-left-color:var(--band-exam-ink);background:var(--band-exam);color:var(--band-exam-ink)}
+.ev.exam .st{color:inherit}
+.ev.past,.ev.mine-done{opacity:.6}
+.ev.mine-done b{text-decoration:line-through}
+.tag.kind{color:var(--accent)}
+.chk{gap:6px;font-size:.84rem;cursor:pointer}
+.past-evs summary{cursor:pointer;color:var(--muted);font-weight:600;margin-bottom:8px}
+@media (max-width:480px){.ev{flex-direction:column;gap:4px}.ev-cd{flex:none}}
+
+/* zalo */
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.group{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.btn.zalo{background:#0068ff;border-color:#0068ff;color:#fff}
+.zl{display:flex;gap:8px;align-items:center;margin-top:4px;font-size:.82rem}
+
+/* điểm danh */
+.roll{display:flex;flex-direction:column;gap:2px;max-height:50vh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:4px}
+.roll-i{display:flex;gap:10px;align-items:center;padding:6px 8px;border-radius:6px;cursor:pointer}
+.roll-i:hover{background:var(--bg)}
+.roll-i input{accent-color:var(--ok);width:18px;height:18px}
+.roll-i:has(input:not(:checked)){background:var(--bad-bg);color:var(--bad)}
+.roll-i small{display:block;font-size:.75rem;opacity:.85}
 .mat-admin summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:.86rem}
 .mat-admin[open]{display:flex;flex-direction:column;gap:10px;border-top:1px dashed var(--line);padding-top:8px}
 .btn.sm,button.sm{font-size:.8rem;padding:4px 10px}

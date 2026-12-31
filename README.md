@@ -16,6 +16,7 @@ Trang lịch học dùng chung cho lớp cao học Khoa học Dữ liệu, ĐH Q
 | `js/config.js` | Cấu hình Firebase |
 | `firestore.rules` | Quyền đọc và ghi dữ liệu |
 | `so_do_lop_hoc.jpg` | Sơ đồ các tòa giảng đường, hiện ở tab "Sơ đồ trường" |
+| `manifest.webmanifest`, `sw.js`, `icons/` | Cài trang lên điện thoại như ứng dụng (PWA) |
 
 ## 1. Xem thử trên máy
 
@@ -54,19 +55,22 @@ Trên GitHub, mở **Settings → Pages**, chọn **Branch: main**, thư mục *
 - **Đổi một buổi** (online, nghỉ, đổi phòng, ghi chú): vào tab học kỳ rồi bấm vào ô của buổi đó, hoặc bấm **Sửa** ở tab "2 tuần tới". Tích **Áp dụng cho cả cuối tuần** để báo cả cuối tuần nghỉ hoặc học online.
 - **Học bù:** bấm vào một ô trống trong lịch, hoặc vào tab **Quản lý → Thêm buổi học bù**.
 - **Thông báo:** tab **Quản lý → Đăng thông báo**. 3 thông báo mới nhất hiện ở đầu tab "2 tuần tới".
-- **Link của từng môn:** tab **Tài liệu → Sửa link của môn**. Mỗi môn có 1 thư mục Google Drive và 1 link học online (Meet). Link online cũng sửa được ngay trong hộp sửa buổi học. Đổi ở đâu thì mọi buổi online của môn đó đều dùng link mới.
-- **Tài liệu lẻ:** **Quản lý → Thêm tài liệu lẻ cho môn học**, hoặc thêm trong thẻ của từng môn.
+- **Tài liệu:** tab **Môn học & tài liệu**. Thêm tài liệu ở cuối thẻ mỗi môn. Bấm ✎ để sửa tên hoặc link, bấm × để xóa.
+- **Link Drive và link học online của môn:** trong thẻ môn, mở **Link thư mục Drive và link học online của môn**. Link online cũng sửa được trong hộp sửa buổi học. Mọi buổi online của môn dùng chung một link.
+- **Lịch thi, hạn nộp:** tab **Lịch thi & hạn nộp**, hoặc trong trang riêng của môn. Cả lớp thấy đếm ngược ở tab "2 tuần tới".
+- **Điểm danh:** nút **Điểm danh** hiện trên thẻ buổi học từ 3 giờ trước giờ học. Người đã tự báo vắng được bỏ tích sẵn.
+- **Nhóm Zalo:** tab **Thành viên → Thêm nhóm Zalo**.
 - **Thông báo mới:** chuông góc trên có số đỏ. Lần đầu mở trang sau khi có thông báo mới, thông báo sẽ tự bật lên.
-- **Xem như thành viên:** nút ở góc trên, để xem trang đúng như các bạn trong lớp thấy. Bấm **Trở về admin** để sửa tiếp. Link thư mục Drive chung và link Google Meet mặc định cho các buổi online thì nhập ở tab **Quản lý**.
+- **Xem như thành viên:** nút ở góc trên, để xem trang đúng như các bạn trong lớp thấy. Bấm **Trở về admin** để sửa tiếp.
 - **Khôi phục:** mở lại buổi đã đổi rồi bấm **Khôi phục lịch gốc**.
 
 Khi trường ra thời khóa biểu chính thức cho HK2, HK3, HK4, hãy sửa các dòng `rows` trong `js/data.js`.
 
 ## 5. Thêm người vào danh sách lớp
 
-Cách nhanh: admin vào tab **Thành viên**, nhập email trường và tên gọi. Người đó đăng nhập được ngay, không cần sửa code. Mỗi thẻ thành viên có nút **Sửa tên** và **Xóa**. Người bị xóa sẽ tự bị đăng xuất.
+Cách nhanh: admin vào tab **Thành viên**, nhập email trường và tên gọi. Người đó đăng nhập được ngay, không cần sửa code. Admin có nút **Xóa khỏi lớp**. Người bị xóa sẽ tự bị đăng xuất.
 
-Mỗi người tự đổi ảnh đại diện bằng cách bấm vào ảnh của mình. Chưa có ảnh thì hiện 2 chữ cái đầu của tên.
+Mỗi người tự sửa **hồ sơ** của mình (tên gọi, ảnh đại diện, số Zalo) bằng cách bấm vào ảnh của mình ở góc trên. Chưa có ảnh thì hiện 2 chữ cái đầu của tên. Mỗi người cũng tự **báo vắng** trên thẻ buổi học.
 
 Danh sách lớp lưu dưới dạng mã băm SHA-256 của email, để email của các bạn không bị lộ. Muốn thêm thẳng vào danh sách gốc trong code, mở Console của trình duyệt (F12) và chạy:
 
@@ -81,5 +85,10 @@ Sau đó thêm một dòng `"mã_băm": "Tên",` vào `ROSTER` trong `js/data.js
 
 - **Quyền sửa lịch được bảo vệ thật.** Chỉ tài khoản admin đăng nhập Firebase mới ghi được dữ liệu, vì `firestore.rules` kiểm tra điều này trên máy chủ. Mật khẩu admin không nằm trong mã nguồn.
 - **Màn hình nhập email của thành viên chỉ để lọc nhẹ.** Đây là trang tĩnh, người rành kỹ thuật có thể đọc mã nguồn và bỏ qua bước này. Đừng đưa lên trang thông tin cần giữ kín. Link tài liệu nên để quyền Drive là "Người có đường liên kết".
-- **Ảnh đại diện** không cần mật khẩu để lưu, vì thành viên không có mật khẩu. Người rành kỹ thuật có thể đổi ảnh của người khác. Với một lớp nhỏ thì chấp nhận được. `firestore.rules` chỉ cho lưu ảnh JPEG nhỏ.
+- **Hồ sơ và báo vắng** không cần mật khẩu để lưu, vì thành viên không có mật khẩu. Người rành kỹ thuật có thể sửa hồ sơ hoặc báo vắng thay người khác. `firestore.rules` chỉ cho lưu đúng các trường cần thiết (ảnh JPEG nhỏ, số Zalo 9–11 chữ số, tên tối đa 40 ký tự). Điểm danh của admin thì được bảo vệ thật.
+- **Số Zalo** đọc được bởi bất kỳ ai biết cách đọc dữ liệu Firestore của trang, không chỉ người trong lớp. Trang đã ghi rõ điều này trong hộp sửa hồ sơ để mỗi người tự quyết định có điền hay không.
+
+## 7. Cài lên điện thoại
+
+Trang là PWA: trên Android hoặc máy tính (Chrome, Edge), cuối trang có nút **Cài lên màn hình chính**. Trên iPhone: Safari → Chia sẻ → **Thêm vào MH chính**. Sau khi cài, trang mở như ứng dụng và vẫn xem được lịch đã tải khi mạng yếu.
 - Mật khẩu `123456` rất dễ đoán. Nếu sau này muốn đổi, vào Firebase → Authentication → Users.
