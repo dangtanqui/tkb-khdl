@@ -12,12 +12,20 @@ service cloud.firestore {
     // Hồ sơ của từng thành viên, tự ghi, không cần mật khẩu:
     // tên gọi, ảnh, số Zalo, sinh nhật, môn tự chọn, báo vắng, phiếu bình chọn, bình chọn tự tạo,
     // lời rủ, tham gia, ảnh slide/ghi chép, nhận chụp slide, đề cũ/kinh nghiệm/code,
-    // thông báo đã đọc, lần đóng hộp tin mới, đã đọc chat, bài đã nộp.
+    // thông báo đã đọc, lần đóng hộp tin mới, đã đọc chat, bài đã nộp,
+    // khoản thu tự tạo, đã chuyển tiền, mã QR và số tài khoản nhận tiền,
+    // tài liệu tự thêm, lịch thi/hạn nộp tự thêm, cập nhật buổi học.
     match /profiles/{h} {
       allow read: if true;
       allow delete: if h.size() == 64;
       allow create, update: if h.size() == 64
-        && request.resource.data.keys().hasOnly(["n", "img", "zalo", "bd", "at", "tc", "abs", "votes", "polls", "posts", "joins", "notes", "snap", "tips", "rd", "pop", "cr", "evd"])
+        && request.resource.data.keys().hasOnly(["n", "img", "zalo", "bd", "at", "tc", "abs", "votes", "polls", "posts", "joins", "notes", "snap", "tips", "rd", "pop", "cr", "evd", "bills", "paid", "qr", "acct", "mats", "evs", "ovr"])
+        && (!("qr" in request.resource.data)
+            || (request.resource.data.qr is string
+                && request.resource.data.qr.size() < 130000
+                && request.resource.data.qr.matches("data:image/jpeg;base64,[A-Za-z0-9+/=]+")))
+        && (!("acct" in request.resource.data)
+            || (request.resource.data.acct is string && request.resource.data.acct.size() <= 200))
         && (!("n" in request.resource.data)
             || (request.resource.data.n is string && request.resource.data.n.size() <= 40))
         && (!("img" in request.resource.data)

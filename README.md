@@ -66,8 +66,10 @@ Trên GitHub, mở **Settings → Pages**, chọn **Branch: main**, thư mục *
 - **Số Zalo của các bạn:** tab **Thành viên → Nhập số Zalo cho các bạn**, điền cả lớp trong một lần.
 - **Sinh nhật:** tab **Quản lý → Tính năng**, bật hoặc tắt.
 - **Thông báo:** tab **Quản lý → Đăng thông báo**. Thông báo hiện ở chuông, ở Bảng tin, và bật lên 1 lần khi mỗi bạn mở trang.
-- **Chuông:** gom thông báo, bài bảng tin, bình chọn, lời rủ, hạn nộp mới trong 30 ngày. Mỗi mục có nút đánh dấu đã đọc hoặc chưa đọc.
-- **Bảng tin, chat:** admin thấy nút **Xóa** ở mọi bài và mọi tin nhắn để dọn nội dung không phù hợp.
+- **Chuông:** gom thông báo, bài bảng tin, bình chọn, lời rủ, khoản thu, hạn nộp, tài liệu mới, đổi lịch trong 30 ngày. Mỗi mục có nút đánh dấu đã đọc hoặc chưa đọc.
+- **Bảng tin:** tin mới có viền xanh. Rời trang Bảng tin (sang tab khác, F5, đóng trang) thì các tin vừa xem tự thành đã đọc; đang xem thì vẫn giữ viền để biết tin nào mới. Mỗi tin cũng có nút đánh dấu đã đọc / chưa đọc.
+- **Bảng tin, chat:** admin thấy nút **Xóa** ở mọi bài và mọi tin nhắn để dọn nội dung không phù hợp, và nút **Ghim lên đầu** ở mọi bài Bảng tin (quy chế, mẫu đơn, lịch thi…).
+- **Đồ mình tạo:** bình chọn, lời rủ, bài bảng tin, khoản thu… lưu theo người tạo, nên đăng nhập admin hay "Xem như thành viên" đều sửa, xóa được. Riêng thông báo, lịch thi, ghim tin cần đã đăng nhập admin bằng mật khẩu (kể cả khi đang "Xem như thành viên").
 - **Xem như thành viên:** nút ở góc trên, để xem trang đúng như các bạn trong lớp thấy. Bấm **Trở về admin** để sửa tiếp.
 - **Khôi phục:** mở lại buổi đã đổi rồi bấm **Khôi phục lịch gốc**.
 
@@ -80,16 +82,19 @@ Cách nhanh: admin vào tab **Thành viên**, nhập email trường và tên g�
 Mỗi người tự sửa **hồ sơ** của mình (tên gọi, ảnh đại diện, số Zalo) bằng cách bấm vào ảnh của mình ở góc trên. Chưa có ảnh thì hiện 2 chữ cái đầu của tên. Mỗi người cũng tự:
 
 - **báo vắng** trên thẻ buổi học, thêm **ảnh slide/ghi chép** theo buổi;
+- **cập nhật buổi học sắp tới** (bấm Sửa trên thẻ buổi học: online, nghỉ, phòng, ghi chú lời cô dặn). Cả lớp thấy "Cập nhật bởi …", admin bấm **Khôi phục lịch gốc** để bỏ. Thay đổi mới nhất (của admin hay thành viên) được dùng;
+- **thêm tài liệu** cho từng môn (nên tải lên thư mục Drive chung của lớp), **thêm lịch thi, hạn nộp**;
 - chia sẻ **đề cũ, kinh nghiệm** và **code, notebook** (Colab, GitHub, Kaggle) trong trang môn;
 - **đăng tin** lên Bảng tin (chữ, tối đa 4 ảnh, link file Drive), **chat** với cả lớp;
-- **tạo bình chọn**, **rủ nhau** (ăn trưa, đặt nước, đi chung xe…), chọn môn tự chọn (cả lớp thấy ai chọn gì).
+- **tạo bình chọn**, **rủ nhau** (ăn trưa, đặt nước, đi chung xe…), chọn môn tự chọn (cả lớp thấy ai chọn gì);
+- **chia tiền**: tạo khoản thu (quỹ lớp, đặt nước…), kèm mã QR và số tài khoản. Người đóng bấm "Mình đã chuyển", người thu bấm "Xác nhận đã nhận".
 
 ## Dữ liệu lưu ở đâu
 
 | Nơi lưu | Nội dung |
 |---|---|
-| `khdl/state` (chỉ admin ghi) | Đổi lịch, tài liệu, link môn, thông báo, thành viên, nhóm Zalo, lịch thi, điểm danh, bình chọn của admin, bật/tắt tính năng |
-| `profiles/{mã băm email}` (mỗi người một tài liệu) | Hồ sơ, Zalo, sinh nhật, môn tự chọn, báo vắng, phiếu bình chọn, bình chọn tự tạo, lời rủ, ghi chép, đề cũ, code, thông báo đã đọc, đã đọc chat, bài đã nộp |
+| `khdl/state` (chỉ admin ghi) | Đổi lịch, tài liệu, link môn, thông báo, tin ghim, thư mục Drive chung, thành viên, nhóm Zalo, lịch thi, điểm danh, bật/tắt tính năng |
+| `profiles/{mã băm email}` (mỗi người một tài liệu) | Hồ sơ, Zalo, sinh nhật, môn tự chọn, báo vắng, phiếu bình chọn, bình chọn tự tạo, lời rủ, ghi chép, đề cũ, code, khoản thu, đã chuyển tiền, mã QR và số tài khoản, tài liệu, lịch thi/hạn nộp và cập nhật buổi học do thành viên thêm, thông báo đã đọc, đã đọc chat, bài đã nộp |
 | `news/{id}` | Bài bảng tin (ảnh nén lưu trong bài). Trang chỉ tải 40 bài mới nhất |
 | `chat/{id}` | Tin nhắn. Trang chỉ tải 80 tin mới nhất |
 | Trình duyệt của từng máy | Chỉ còn: đang đăng nhập email nào, email lần trước (để điền sẵn), đã bấm "Để sau" ở banner cài ứng dụng. Mấy thứ này thuộc về từng máy nên để trên máy là đúng |
