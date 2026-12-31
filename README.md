@@ -54,14 +54,19 @@ Trên GitHub, mở **Settings → Pages**, chọn **Branch: main**, thư mục *
 - **Đổi một buổi** (online, nghỉ, đổi phòng, ghi chú): vào tab học kỳ rồi bấm vào ô của buổi đó, hoặc bấm **Sửa** ở tab "2 tuần tới". Tích **Áp dụng cho cả cuối tuần** để báo cả cuối tuần nghỉ hoặc học online.
 - **Học bù:** bấm vào một ô trống trong lịch, hoặc vào tab **Quản lý → Thêm buổi học bù**.
 - **Thông báo:** tab **Quản lý → Đăng thông báo**. 3 thông báo mới nhất hiện ở đầu tab "2 tuần tới".
-- **Tài liệu:** tab **Tài liệu** hoặc **Quản lý → Thêm tài liệu cho môn học**: chọn môn, nhập tên, dán link Google Drive. Mỗi môn thêm được nhiều link. Link thư mục Drive chung và link Google Meet mặc định cho các buổi online thì nhập ở tab **Quản lý**.
+- **Link của từng môn:** tab **Tài liệu → Sửa link của môn**. Mỗi môn có 1 thư mục Google Drive và 1 link học online (Meet). Link online cũng sửa được ngay trong hộp sửa buổi học. Đổi ở đâu thì mọi buổi online của môn đó đều dùng link mới.
+- **Tài liệu lẻ:** **Quản lý → Thêm tài liệu lẻ cho môn học**, hoặc thêm trong thẻ của từng môn.
+- **Thông báo mới:** chuông góc trên có số đỏ. Lần đầu mở trang sau khi có thông báo mới, thông báo sẽ tự bật lên.
+- **Xem như thành viên:** nút ở góc trên, để xem trang đúng như các bạn trong lớp thấy. Bấm **Trở về admin** để sửa tiếp. Link thư mục Drive chung và link Google Meet mặc định cho các buổi online thì nhập ở tab **Quản lý**.
 - **Khôi phục:** mở lại buổi đã đổi rồi bấm **Khôi phục lịch gốc**.
 
 Khi trường ra thời khóa biểu chính thức cho HK2, HK3, HK4, hãy sửa các dòng `rows` trong `js/data.js`.
 
 ## 5. Thêm người vào danh sách lớp
 
-Cách nhanh: admin vào tab **Quản lý → Thêm thành viên**, nhập email trường và tên gọi. Người đó đăng nhập được ngay, không cần sửa code. Xóa bằng nút × trong danh sách bên dưới.
+Cách nhanh: admin vào tab **Thành viên**, nhập email trường và tên gọi. Người đó đăng nhập được ngay, không cần sửa code. Mỗi thẻ thành viên có nút **Sửa tên** và **Xóa**. Người bị xóa sẽ tự bị đăng xuất.
+
+Mỗi người tự đổi ảnh đại diện bằng cách bấm vào ảnh của mình. Chưa có ảnh thì hiện 2 chữ cái đầu của tên.
 
 Danh sách lớp lưu dưới dạng mã băm SHA-256 của email, để email của các bạn không bị lộ. Muốn thêm thẳng vào danh sách gốc trong code, mở Console của trình duyệt (F12) và chạy:
 
@@ -76,4 +81,5 @@ Sau đó thêm một dòng `"mã_băm": "Tên",` vào `ROSTER` trong `js/data.js
 
 - **Quyền sửa lịch được bảo vệ thật.** Chỉ tài khoản admin đăng nhập Firebase mới ghi được dữ liệu, vì `firestore.rules` kiểm tra điều này trên máy chủ. Mật khẩu admin không nằm trong mã nguồn.
 - **Màn hình nhập email của thành viên chỉ để lọc nhẹ.** Đây là trang tĩnh, người rành kỹ thuật có thể đọc mã nguồn và bỏ qua bước này. Đừng đưa lên trang thông tin cần giữ kín. Link tài liệu nên để quyền Drive là "Người có đường liên kết".
+- **Ảnh đại diện** không cần mật khẩu để lưu, vì thành viên không có mật khẩu. Người rành kỹ thuật có thể đổi ảnh của người khác. Với một lớp nhỏ thì chấp nhận được. `firestore.rules` chỉ cho lưu ảnh JPEG nhỏ.
 - Mật khẩu `123456` rất dễ đoán. Nếu sau này muốn đổi, vào Firebase → Authentication → Users.

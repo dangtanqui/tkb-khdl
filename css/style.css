@@ -77,14 +77,27 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:
 
 /* notices */
 .notices{display:flex;flex-direction:column;gap:8px}
-.notice{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
-.notice p{margin:0;white-space:pre-wrap}
+.notice{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:8px;padding:10px 14px;display:flex;gap:12px;align-items:flex-start}
+.notice>div{flex:1;min-width:0}
+.notice .ni{color:var(--warn);flex:0 0 auto;margin-top:2px}
+.notice.fresh{background:var(--band-hol);color:var(--band-hol-ink)}
+.notice.fresh time{color:inherit;opacity:.8}
+.notice p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .notice time{font-size:.78rem;color:var(--muted)}
 
-/* agenda */
-.weeks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-@media (max-width:760px){.weeks{grid-template-columns:1fr}}
-.week{display:flex;flex-direction:column;gap:8px;min-width:0}
+/* agenda: 2 cột dùng chung hàng (subgrid) để cùng buổi luôn ngang nhau */
+.weeks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;row-gap:8px}
+.week{display:grid;grid-row:span var(--n);grid-template-rows:subgrid;min-width:0}
+.wh{display:flex;flex-direction:column;gap:8px;align-self:end}
+.wfill{display:flex;flex-direction:column}
+.wfill>*{flex:1}
+.sess-ph{border:1px dashed var(--line);border-radius:8px;padding:10px 12px;color:var(--muted);font-size:.82rem;display:flex;align-items:center}
+@supports not (grid-template-rows:subgrid){.week{display:flex;flex-direction:column;gap:8px;grid-row:auto}}
+@media (max-width:760px){
+  .weeks{grid-template-columns:1fr;row-gap:22px}
+  .week{display:flex;flex-direction:column;gap:8px;grid-row:auto}
+  .sess-ph{display:none}
+}
 .week h3 small{font-family:var(--f-body);font-weight:400;color:var(--muted);font-size:.85rem;margin-left:6px}
 .sess{background:var(--surface);border:1px solid var(--line);border-left:5px solid hsl(var(--h) 60% var(--chip-l));border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
 .sess.cancel{opacity:.75}
@@ -167,6 +180,43 @@ td.empty.editable:hover::after{content:"+ Thêm buổi";font-size:.74rem;color:v
 .mat .add{display:grid;grid-template-columns:1fr 1fr auto;gap:6px}
 @media (max-width:420px){.mat .add{grid-template-columns:1fr}}
 .mat:focus{outline:2px solid var(--accent);outline-offset:2px}
+.mat-admin summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:.86rem}
+.mat-admin[open]{display:flex;flex-direction:column;gap:10px;border-top:1px dashed var(--line);padding-top:8px}
+.btn.sm,button.sm{font-size:.8rem;padding:4px 10px}
+.btn.on-btn{color:var(--on);background:var(--on-bg);border-color:transparent}
+.nolink{font-size:.8rem;font-style:italic}
+.hint-s{font-weight:400;font-size:.76rem}
+
+/* thông báo: chuông + hộp bật lên */
+.bell{position:relative;padding:7px 9px}
+.badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--bad);color:#fff;font-size:.7rem;line-height:18px;text-align:center;font-weight:700}
+.dlg-body{display:flex;flex-direction:column;gap:12px}
+.x.big{padding:4px}
+
+/* ảnh đại diện + thành viên */
+.av{width:var(--s);height:var(--s);flex:0 0 var(--s);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;
+  background:hsl(var(--h,210) 55% 46%);color:#fff;font-weight:700;font-size:calc(var(--s) * .38);letter-spacing:.02em;font-family:var(--f-display)}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.me{padding:3px 12px 3px 3px;border-radius:99px;gap:8px}
+.av-btn{padding:0;border:0;background:none;border-radius:50%}
+.av-btn:hover .av{box-shadow:0 0 0 2px var(--accent)}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.person{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;gap:12px;align-items:center;min-width:0}
+.pn{min-width:0}
+.pa{margin-top:4px;gap:14px;font-size:.84rem}
+
+/* sơ đồ phóng to trong cùng tab */
+.mapbox{display:block;position:relative;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;max-width:820px;width:100%;cursor:zoom-in;background:none}
+.zoom-hint{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.65);color:#fff;font-size:.8rem;padding:4px 10px;border-radius:99px}
+dialog.lightbox{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:rgba(8,12,18,.94);color:#fff}
+dialog.lightbox[open]{display:flex;flex-direction:column}
+.lb-bar{display:flex;gap:10px;align-items:center;padding:10px max(16px,env(safe-area-inset-left,0px));flex-wrap:wrap}
+.lb-bar span{flex:1;font-weight:600;min-width:0}
+.lb-bar button:not(.primary){background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+.lb-img{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;padding:0 8px 8px}
+.lb-img img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.lb-img.zoom{display:block}
+.lb-img.zoom img{max-width:none;max-height:none;width:2048px}
 
 /* buổi và môn đã học: xám, gạch ngang mờ */
 .tag.done{color:var(--muted);background:var(--bg);border-color:var(--line);text-decoration:none}
