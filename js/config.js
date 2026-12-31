@@ -1,4 +1,5 @@
-const firebaseConfig = {
+/* Cấu hình Firebase. Để null thì trang chạy ở chế độ thử (dữ liệu chỉ lưu trên máy). */
+window.FIREBASE_CONFIG = {
   apiKey: "AIzaSyDKU2uoHD4BVohOpYlmUXRP39IQ0EnhwhY",
   authDomain: "tkb-khdl.firebaseapp.com",
   projectId: "tkb-khdl",

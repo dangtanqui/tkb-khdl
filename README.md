@@ -15,6 +15,7 @@ Trang lịch học dùng chung cho lớp cao học Khoa học Dữ liệu, ĐH Q
 | `js/app.js` | Logic: đăng nhập, lịch, tài liệu, quản lý |
 | `js/config.js` | Cấu hình Firebase |
 | `firestore.rules` | Quyền đọc và ghi dữ liệu |
+| `so_do_lop_hoc.jpg` | Sơ đồ các tòa giảng đường, hiện ở tab "Sơ đồ trường" |
 
 ## 1. Xem thử trên máy
 
@@ -29,7 +30,7 @@ Mở `index.html` bằng trình duyệt. Khi chưa cấu hình Firebase, trang c
 5. **Authentication → Users → Add user**:
    - Email: `qui8292548012@hv.qnu.edu.vn`
    - Mật khẩu: `123456`
-6. Bấm bánh răng **Project settings**. Ở mục **Your apps**, bấm biểu tượng web `</>` để đăng ký app. Firebase sẽ hiện một đoạn `firebaseConfig`. Chép đoạn đó vào `js/config.js`, thay cho `window.FIREBASE_CONFIG = null;`.
+6. Bấm bánh răng **Project settings**. Ở mục **Your apps**, bấm biểu tượng web `</>` để đăng ký app. Firebase sẽ hiện một đoạn `firebaseConfig`. Chép phần `{ apiKey: ..., appId: ... }` vào `js/config.js`, sau `window.FIREBASE_CONFIG =`. Lưu ý: phải là `window.FIREBASE_CONFIG = {...}`, không phải `const firebaseConfig = {...}` như Firebase hiện ra, nếu không trang sẽ vẫn ở chế độ thử.
 7. Sau khi có link GitHub Pages (bước 3 bên dưới), vào **Authentication → Settings → Authorized domains**, thêm `<username>.github.io`.
 
 Gói miễn phí của Firebase dư sức cho một lớp vài chục người.
@@ -53,14 +54,16 @@ Trên GitHub, mở **Settings → Pages**, chọn **Branch: main**, thư mục *
 - **Đổi một buổi** (online, nghỉ, đổi phòng, ghi chú): vào tab học kỳ rồi bấm vào ô của buổi đó, hoặc bấm **Sửa** ở tab "2 tuần tới". Tích **Áp dụng cho cả cuối tuần** để báo cả cuối tuần nghỉ hoặc học online.
 - **Học bù:** bấm vào một ô trống trong lịch, hoặc vào tab **Quản lý → Thêm buổi học bù**.
 - **Thông báo:** tab **Quản lý → Đăng thông báo**. 3 thông báo mới nhất hiện ở đầu tab "2 tuần tới".
-- **Tài liệu:** tab **Tài liệu**. Dán link Google Drive vào ô dưới mỗi môn. Link thư mục Drive chung và link Google Meet mặc định cho các buổi online thì nhập ở tab **Quản lý**.
+- **Tài liệu:** tab **Tài liệu** hoặc **Quản lý → Thêm tài liệu cho môn học**: chọn môn, nhập tên, dán link Google Drive. Mỗi môn thêm được nhiều link. Link thư mục Drive chung và link Google Meet mặc định cho các buổi online thì nhập ở tab **Quản lý**.
 - **Khôi phục:** mở lại buổi đã đổi rồi bấm **Khôi phục lịch gốc**.
 
 Khi trường ra thời khóa biểu chính thức cho HK2, HK3, HK4, hãy sửa các dòng `rows` trong `js/data.js`.
 
 ## 5. Thêm người vào danh sách lớp
 
-Danh sách lớp lưu dưới dạng mã băm SHA-256 của email, để email của các bạn không bị lộ trong mã nguồn công khai. Muốn thêm người, mở Console của trình duyệt (F12) và chạy:
+Cách nhanh: admin vào tab **Quản lý → Thêm thành viên**, nhập email trường và tên gọi. Người đó đăng nhập được ngay, không cần sửa code. Xóa bằng nút × trong danh sách bên dưới.
+
+Danh sách lớp lưu dưới dạng mã băm SHA-256 của email, để email của các bạn không bị lộ. Muốn thêm thẳng vào danh sách gốc trong code, mở Console của trình duyệt (F12) và chạy:
 
 ```js
 crypto.subtle.digest("SHA-256", new TextEncoder().encode("email@hv.qnu.edu.vn".toLowerCase()))
