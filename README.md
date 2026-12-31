@@ -4,6 +4,7 @@ Trang lịch học dùng chung cho lớp cao học Khoa học Dữ liệu, ĐH Q
 
 - **Thành viên:** đăng nhập bằng email trường, không cần mật khẩu. Vào để xem lịch 2 tuần tới, lịch từng học kỳ, thông báo đổi lịch và tài liệu.
 - **Admin:** đăng nhập bằng email admin và mật khẩu. Admin đổi buổi học sang online hoặc nghỉ, thêm buổi học bù, đăng thông báo và thêm link tài liệu. Cả lớp thấy thay đổi ngay.
+- **Cả lớp:** bảng tin, chat, bình chọn, rủ nhau, báo vắng, chia sẻ đề cũ và code.
 
 ## Cấu trúc
 
@@ -60,9 +61,12 @@ Trên GitHub, mở **Settings → Pages**, chọn **Branch: main**, thư mục *
 - **Lịch thi, hạn nộp:** tab **Lịch thi & hạn nộp**, hoặc trong trang riêng của môn. Cả lớp thấy đếm ngược ở tab "2 tuần tới".
 - **Điểm danh:** nút **Điểm danh** hiện trên thẻ buổi học từ 3 giờ trước giờ học. Người đã tự báo vắng được bỏ tích sẵn.
 - **Nhóm Zalo:** tab **Thành viên → Thêm nhóm Zalo**.
-- **Bình chọn, đăng ký đề tài, chia nhóm:** tab **Bình chọn → Tạo bình chọn**. Đặt "Tối đa mỗi lựa chọn" (ví dụ 3) để giới hạn số người mỗi đề tài hoặc mỗi nhóm; ai chọn trước giữ chỗ trước.
+- **Bình chọn, đăng ký đề tài, chia nhóm:** tab **Bình chọn → Tạo bình chọn** (thành viên cũng tạo được). Đặt "Tối đa mỗi lựa chọn" (ví dụ 3) để giới hạn số người mỗi đề tài hoặc mỗi nhóm; ai chọn trước giữ chỗ trước.
+- **Số Zalo của các bạn:** tab **Thành viên → Nhập số Zalo cho các bạn**, điền cả lớp trong một lần.
 - **Sinh nhật:** tab **Quản lý → Tính năng**, bật hoặc tắt.
-- **Thông báo mới:** chuông góc trên có số đỏ. Lần đầu mở trang sau khi có thông báo mới, thông báo sẽ tự bật lên.
+- **Thông báo:** tab **Quản lý → Đăng thông báo**. Thông báo hiện ở chuông, ở Bảng tin, và bật lên 1 lần khi mỗi bạn mở trang.
+- **Chuông:** gom thông báo, bài bảng tin, bình chọn, lời rủ, hạn nộp mới trong 30 ngày. Mỗi mục có nút đánh dấu đã đọc hoặc chưa đọc.
+- **Bảng tin, chat:** admin thấy nút **Xóa** ở mọi bài và mọi tin nhắn để dọn nội dung không phù hợp.
 - **Xem như thành viên:** nút ở góc trên, để xem trang đúng như các bạn trong lớp thấy. Bấm **Trở về admin** để sửa tiếp.
 - **Khôi phục:** mở lại buổi đã đổi rồi bấm **Khôi phục lịch gốc**.
 
@@ -72,9 +76,26 @@ Khi trường ra thời khóa biểu chính thức cho HK2, HK3, HK4, hãy sửa
 
 Cách nhanh: admin vào tab **Thành viên**, nhập email trường và tên gọi. Người đó đăng nhập được ngay, không cần sửa code. Admin có nút **Xóa khỏi lớp**. Người bị xóa sẽ tự bị đăng xuất.
 
-Mỗi người tự sửa **hồ sơ** của mình (tên gọi, ảnh đại diện, số Zalo) bằng cách bấm vào ảnh của mình ở góc trên. Chưa có ảnh thì hiện 2 chữ cái đầu của tên. Mỗi người cũng tự **báo vắng** trên thẻ buổi học, thêm **ảnh slide/ghi chép** theo buổi, chia sẻ **đề cũ và kinh nghiệm** trong trang môn, **rủ nhau** (ăn trưa, đặt nước, đi chung xe…) và chọn môn tự chọn (cả lớp thấy ai chọn gì).
+Mỗi người tự sửa **hồ sơ** của mình (tên gọi, ảnh đại diện, số Zalo) bằng cách bấm vào ảnh của mình ở góc trên. Chưa có ảnh thì hiện 2 chữ cái đầu của tên. Mỗi người cũng tự:
 
-Tất cả phần này lưu trong `profiles/{mã băm email}`, mỗi người một tài liệu, để mỗi lần mở trang chỉ đọc khoảng 15 tài liệu và gói Firebase miễn phí luôn đủ.
+- **báo vắng** trên thẻ buổi học, thêm **ảnh slide/ghi chép** theo buổi;
+- chia sẻ **đề cũ, kinh nghiệm** và **code, notebook** (Colab, GitHub, Kaggle) trong trang môn;
+- **đăng tin** lên Bảng tin (chữ, tối đa 4 ảnh, link file Drive), **chat** với cả lớp;
+- **tạo bình chọn**, **rủ nhau** (ăn trưa, đặt nước, đi chung xe…), chọn môn tự chọn (cả lớp thấy ai chọn gì).
+
+## Dữ liệu lưu ở đâu
+
+| Nơi lưu | Nội dung |
+|---|---|
+| `khdl/state` (chỉ admin ghi) | Đổi lịch, tài liệu, link môn, thông báo, thành viên, nhóm Zalo, lịch thi, điểm danh, bình chọn của admin, bật/tắt tính năng |
+| `profiles/{mã băm email}` (mỗi người một tài liệu) | Hồ sơ, Zalo, sinh nhật, môn tự chọn, báo vắng, phiếu bình chọn, bình chọn tự tạo, lời rủ, ghi chép, đề cũ, code, thông báo đã đọc, đã đọc chat, bài đã nộp |
+| `news/{id}` | Bài bảng tin (ảnh nén lưu trong bài). Trang chỉ tải 40 bài mới nhất |
+| `chat/{id}` | Tin nhắn. Trang chỉ tải 80 tin mới nhất |
+| Trình duyệt của từng máy | Chỉ còn: đang đăng nhập email nào, email lần trước (để điền sẵn), đã bấm "Để sau" ở banner cài ứng dụng. Mấy thứ này thuộc về từng máy nên để trên máy là đúng |
+
+Gom phần của mỗi người vào một tài liệu để mỗi lần mở trang chỉ đọc khoảng 15 hồ sơ, cộng bảng tin và chat, gói Firebase miễn phí (50.000 lượt đọc mỗi ngày) vẫn dư cho một lớp.
+
+**Vì sao không lưu file PDF, Word:** Firebase Storage không còn miễn phí cho dự án mới. Ảnh thì trang nén lại và lưu thẳng trong bài; file thì tải lên Google Drive rồi dán link.
 
 Danh sách lớp lưu dưới dạng mã băm SHA-256 của email, để email của các bạn không bị lộ. Muốn thêm thẳng vào danh sách gốc trong code, mở Console của trình duyệt (F12) và chạy:
 
@@ -89,10 +110,12 @@ Sau đó thêm một dòng `"mã_băm": "Tên",` vào `ROSTER` trong `js/data.js
 
 - **Quyền sửa lịch được bảo vệ thật.** Chỉ tài khoản admin đăng nhập Firebase mới ghi được dữ liệu, vì `firestore.rules` kiểm tra điều này trên máy chủ. Mật khẩu admin không nằm trong mã nguồn.
 - **Màn hình nhập email của thành viên chỉ để lọc nhẹ.** Đây là trang tĩnh, người rành kỹ thuật có thể đọc mã nguồn và bỏ qua bước này. Đừng đưa lên trang thông tin cần giữ kín. Link tài liệu nên để quyền Drive là "Người có đường liên kết".
-- **Hồ sơ và báo vắng** không cần mật khẩu để lưu, vì thành viên không có mật khẩu. Người rành kỹ thuật có thể sửa hồ sơ hoặc báo vắng thay người khác. `firestore.rules` chỉ cho lưu đúng các trường cần thiết (ảnh JPEG nhỏ, số Zalo 9–11 chữ số, tên tối đa 40 ký tự). Điểm danh của admin thì được bảo vệ thật.
+- **Hồ sơ, báo vắng, bảng tin, chat** không cần mật khẩu để lưu, vì thành viên không có mật khẩu. Người rành kỹ thuật có thể sửa hoặc xóa thay người khác. `firestore.rules` chỉ cho lưu đúng các trường cần thiết (ảnh JPEG nhỏ, số Zalo 9–11 chữ số, tên tối đa 40 ký tự, tin nhắn tối đa 1.000 ký tự). Điểm danh, lịch và thông báo của admin thì được bảo vệ thật.
+- **Bảng tin và chat** đọc được bởi bất kỳ ai biết cách đọc dữ liệu Firestore. Đừng đăng giấy tờ có số CCCD, số tài khoản hay thông tin riêng tư.
 - **Số Zalo** đọc được bởi bất kỳ ai biết cách đọc dữ liệu Firestore của trang, không chỉ người trong lớp. Trang đã ghi rõ điều này trong hộp sửa hồ sơ để mỗi người tự quyết định có điền hay không.
 
 ## 7. Cài lên điện thoại
 
-Trang là PWA: trên Android hoặc máy tính (Chrome, Edge), cuối trang có nút **Cài lên màn hình chính**. Trên iPhone: Safari → Chia sẻ → **Thêm vào MH chính**. Sau khi cài, trang mở như ứng dụng và vẫn xem được lịch đã tải khi mạng yếu.
-- Mật khẩu `123456` rất dễ đoán. Nếu sau này muốn đổi, vào Firebase → Authentication → Users.
+Trang là PWA: trên Android hoặc máy tính (Chrome, Edge), đầu trang có banner **Cài lên màn hình chính**. Trên iPhone: Safari → Chia sẻ → **Thêm vào MH chính**. Sau khi cài, trang mở như ứng dụng và vẫn xem được lịch đã tải khi mạng yếu.
+
+Mật khẩu admin `123456` rất dễ đoán. Nếu sau này muốn đổi, vào Firebase → Authentication → Users.

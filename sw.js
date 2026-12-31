@@ -2,7 +2,7 @@
    File của trang: lấy bản mới từ mạng trước, mất mạng thì dùng bản đã lưu.
    Thư viện Firebase và font: dùng bản đã lưu, cập nhật ngầm.
    Dữ liệu lịch (Firestore) không đi qua đây: Firebase tự lưu trên máy. */
-const CACHE = "khdl-v1";
+const CACHE = "khdl-v2";
 const SHELL = ["./", "index.html", "css/style.css", "js/config.js", "js/data.js", "js/app.js",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 
