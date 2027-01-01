@@ -12,6 +12,8 @@ service cloud.firestore {
 
     // Lịch, tài liệu, thông báo, thành viên, nhóm Zalo, lịch thi, điểm danh, bình chọn.
     // Ai cũng đọc được. Chỉ tài khoản admin (đăng nhập Firebase bằng email + mật khẩu) được ghi.
+    function adminHash() { return "f06c4b5be3bd346049c1a67ec7fcb439251147cb70ad432d5de83b49b55c9ded"; }
+
     match /khdl/{doc} {
       allow read: if true;
       allow write: if isAdmin();
@@ -22,12 +24,13 @@ service cloud.firestore {
     // lời rủ, tham gia, ảnh slide/ghi chép, nhận chụp slide, đề cũ/kinh nghiệm/code,
     // thông báo đã đọc, lần đóng hộp tin mới, đã đọc chat, bài đã nộp,
     // khoản thu tự tạo, đã chuyển tiền, mã QR và số tài khoản nhận tiền,
-    // tài liệu tự thêm, lịch thi/hạn nộp tự thêm, cập nhật buổi học và học bù, thông báo (ntc), đã trực nhật (dty).
+    // tài liệu tự thêm, lịch thi/hạn nộp tự thêm, cập nhật buổi học và học bù, thông báo (ntc), đã trực nhật (dty),
+    // câu hỏi (qs), câu trả lời (ans), tóm tắt buổi học (sums), ghép nhóm (grp), mượn đồ (lend), người trực nhật do thành viên thêm (dua).
     match /profiles/{h} {
       allow read: if true;
       allow delete: if h.size() == 64;
       allow create, update: if h.size() == 64
-        && request.resource.data.keys().hasOnly(["n", "img", "zalo", "bd", "at", "tc", "abs", "votes", "polls", "posts", "joins", "notes", "snap", "tips", "rd", "pop", "cr", "evd", "bills", "paid", "qr", "acct", "mats", "evs", "ovr", "ntc", "dty"])
+        && request.resource.data.keys().hasOnly(["n", "img", "zalo", "bd", "at", "tc", "abs", "votes", "polls", "posts", "joins", "notes", "snap", "tips", "rd", "pop", "cr", "evd", "bills", "paid", "qr", "acct", "mats", "evs", "ovr", "ntc", "dty", "qs", "ans", "sums", "grp", "lend", "dua"])
         && (!("qr" in request.resource.data)
             || (request.resource.data.qr is string && request.resource.data.qr.size() < 130000))
         && (!("acct" in request.resource.data)
@@ -58,7 +61,8 @@ service cloud.firestore {
         && (!("links" in request.resource.data) || (request.resource.data.links is list && request.resource.data.links.size() <= 5));
     }
 
-    // Chat của lớp: mỗi tin nhắn một tài liệu, chỉ thêm hoặc xóa, không sửa.
+    // Chat của lớp: mỗi tin nhắn một tài liệu, thêm, sửa nội dung (t, ed) hoặc xóa.
+    // Không đổi được người gửi và giờ gửi. Tin của admin thì chỉ admin sửa được.
     match /chat/{id} {
       allow read: if true;
       allow delete: if true;
@@ -66,6 +70,11 @@ service cloud.firestore {
         && request.resource.data.h is string && request.resource.data.h.size() == 64
         && request.resource.data.t is string && request.resource.data.t.size() > 0 && request.resource.data.t.size() <= 1000
         && request.resource.data.at is number;
+      allow update: if request.resource.data.keys().hasOnly(["h", "t", "at", "ed"])
+        && request.resource.data.h == resource.data.h && request.resource.data.at == resource.data.at
+        && request.resource.data.t is string && request.resource.data.t.size() > 0 && request.resource.data.t.size() <= 1000
+        && request.resource.data.ed is number
+        && (isAdmin() || resource.data.h != adminHash());
     }
 
     // Sổ quỹ lớp: ai cũng xem và ghi thêm được, CHỈ admin sửa hoặc xóa được.
@@ -126,6 +135,69 @@ service cloud.firestore {
     match /movies/{id} {
       allow read: if isAdmin() || featureOn("movies");
       allow write: if isAdmin();
+    }
+
+    // Lịch sử thao tác: trang tự ghi, chỉ admin đọc, không ai sửa hay xóa được.
+    // Nhãn "adm" chỉ ghi được khi đã đăng nhập admin thật. Giờ ghi không được lệch quá 1 ngày.
+    match /logs/{id} {
+      allow read: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(["h", "a", "t", "at", "adm"])
+        && request.resource.data.h is string && request.resource.data.h.size() == 64
+        && request.resource.data.a in ["in", "out", "add", "edit", "del", "bad"]
+        && request.resource.data.t is string && request.resource.data.t.size() <= 600
+        && request.resource.data.at is number
+        && request.resource.data.at > request.time.toMillis() - 86400000
+        && request.resource.data.at < request.time.toMillis() + 86400000
+        && (!("adm" in request.resource.data) || (request.resource.data.adm == true && isAdmin()));
+    }
+
+    // Góp ý trang web: cả lớp cùng xem và gửi. Trạng thái, câu trả lời (st, rep) và xóa: chỉ admin.
+    match /feedback/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(["h", "k", "t", "dev", "img", "at"])
+        && request.resource.data.h is string && request.resource.data.h.size() == 64
+        && request.resource.data.k in ["bug", "idea", "khac"]
+        && request.resource.data.t is string && request.resource.data.t.size() > 0 && request.resource.data.t.size() <= 3000
+        && request.resource.data.dev is string && request.resource.data.dev.size() <= 200
+        && request.resource.data.at is number
+        && (!("img" in request.resource.data) || (request.resource.data.img is string && request.resource.data.img.size() < 200000
+            && request.resource.data.img.matches("data:image/jpeg;base64,[A-Za-z0-9+/=]+")));
+      allow update, delete: if isAdmin();
+    }
+
+    // Hòm thư ẩn danh: chỉ nhận nội dung và NGÀY gửi (không giờ, không tên). Chỉ admin đọc.
+    match /anon/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if featureOn("anon")
+        && request.resource.data.keys().hasOnly(["t", "at"])
+        && request.resource.data.t is string && request.resource.data.t.size() > 0 && request.resource.data.t.size() <= 2000
+        && request.resource.data.at is int && request.resource.data.at % 86400000 == 0;
+    }
+
+    // Blog: khi chưa bật thì chỉ admin đọc, viết. Bật rồi thì cả lớp viết được, nhưng bài của admin chỉ admin sửa, xóa.
+    match /blog/{id} {
+      function valid(d) {
+        return d.keys().hasOnly(["h", "t", "g", "md", "at", "ed"])
+          && d.h is string && d.h.size() == 64 && d.at is number
+          && d.t is string && d.t.size() > 0 && d.t.size() <= 150
+          && d.g is string && d.g.size() <= 40
+          && d.md is string && d.md.size() > 0 && d.md.size() <= 300000;
+      }
+      allow read: if isAdmin() || featureOn("blog");
+      allow create: if valid(request.resource.data)
+        && (isAdmin() || (featureOn("blog") && request.resource.data.h != adminHash()));
+      allow update: if valid(request.resource.data) && request.resource.data.h == resource.data.h
+        && (isAdmin() || (featureOn("blog") && resource.data.h != adminHash()));
+      allow delete: if isAdmin() || (featureOn("blog") && resource.data.h != adminHash());
+    }
+    match /blogimg/{id} {
+      allow read: if isAdmin() || featureOn("blog");
+      allow create: if (isAdmin() || featureOn("blog"))
+        && request.resource.data.keys().hasOnly(["h", "img", "at"])
+        && request.resource.data.h is string && request.resource.data.h.size() == 64 && request.resource.data.at is number
+        && request.resource.data.img is string && request.resource.data.img.size() < 250000
+        && request.resource.data.img.matches("data:image/jpeg;base64,[A-Za-z0-9+/=]+");
+      allow update, delete: if isAdmin();
     }
 
     // Ảnh đại diện kiểu cũ (bản trước). Chỉ còn đọc và xóa.

@@ -180,5 +180,32 @@
     ["Black Panther III", "2028-12-15", 0]
   ];
 
-  window.KHDL = { SLOTS, C, ELECTIVES, PRESETS, SEM, ROSTER, ADMIN_HASH, MARVEL };
+  /* Phim bộ Marvel Studios: tên, ngày chiếu tập đầu, thứ tự (số lẻ = nằm sau phim lẻ có số đó, theo Disney+), số tập. Cập nhật 01/01/2027. */
+  const MARVEL_TV = [
+    ["WandaVision", "2021-01-15", 23.4, 9],
+    ["The Falcon and the Winter Soldier", "2021-03-19", 24.1, 6],
+    ["Loki · Mùa 1", "2021-06-09", 23.1, 6],
+    ["What If...? · Mùa 1", "2021-08-11", 23.2, 9],
+    ["Hawkeye", "2021-11-24", 28.1, 6],
+    ["Moon Knight", "2022-03-30", 28.2, 6],
+    ["Ms. Marvel", "2022-06-08", 29.3, 6],
+    ["She-Hulk: Attorney at Law", "2022-08-18", 29.2, 9],
+    ["Secret Invasion", "2023-06-21", 32.1, 6],
+    ["Loki · Mùa 2", "2023-10-05", 33.1, 6],
+    ["What If...? · Mùa 2", "2023-12-22", 33.2, 9],
+    ["Echo", "2024-01-09", 29.1, 5],
+    ["Agatha All Along", "2024-09-18", 34.1, 9],
+    ["What If...? · Mùa 3", "2024-12-22", 34.2, 8],
+    ["Your Friendly Neighborhood Spider-Man · Mùa 1", "2025-01-29", 0, 10],
+    ["Daredevil: Born Again · Mùa 1", "2025-03-04", 34.3, 9],
+    ["Ironheart", "2025-06-24", 30.1, 6],
+    ["Eyes of Wakanda", "2025-08-01", 0.5, 4],
+    ["Marvel Zombies", "2025-09-24", 23.3, 4],
+    ["Wonder Man", "2026-01-27", 37.1, 8],
+    ["Daredevil: Born Again · Mùa 2", "2026-03-24", 37.2, 8],
+    ["VisionQuest", "2026-10-13", 37.3, 8],
+    ["Your Friendly Neighborhood Spider-Man · Mùa 2", "2027-01-13", 0, 10]
+  ];
+
+  window.KHDL = { SLOTS, C, ELECTIVES, PRESETS, SEM, ROSTER, ADMIN_HASH, MARVEL, MARVEL_TV };
 })();

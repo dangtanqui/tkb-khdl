@@ -16,6 +16,7 @@ Trang lịch học dùng chung cho lớp cao học Khoa học Dữ liệu, ĐH Q
 | `js/app.js` | Logic: đăng nhập, lịch, tài liệu, quản lý |
 | `js/config.js` | Cấu hình Firebase |
 | `firestore.rules` | Quyền đọc và ghi dữ liệu |
+| `js/vendor/` | Thư viện cho blog, chỉ tải khi mở blog: marked 15.0.12 (MIT), DOMPurify 3.5.3 (Apache-2.0/MPL-2.0) |
 | `so_do_lop_hoc.jpg` | Sơ đồ các tòa giảng đường, hiện ở tab "Sơ đồ trường" |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Cài trang lên điện thoại như ứng dụng (PWA) |
 
@@ -62,8 +63,12 @@ Trên GitHub, mở **Settings → Pages**, chọn **Branch: main**, thư mục *
 - **Điểm danh:** nút **Điểm danh** hiện trên thẻ buổi học từ 3 giờ trước giờ học. Người đã tự báo vắng được bỏ tích sẵn.
 - **Nhóm Zalo:** tab **Thành viên → Thêm nhóm Zalo**.
 - **Sổ quỹ lớp:** tab **Chia tiền → Sổ quỹ lớp**. Ai cũng ghi được khoản thu, khoản chi; chỉ admin sửa, xóa được. Ở mỗi khoản thu, nút **Ghi số đã nhận vào sổ quỹ** chuyển tiền đã thu sang sổ; bấm lại lần nữa là cập nhật, không bị cộng hai lần.
-- **Trực nhật, Album kỷ niệm:** bật ở **Quản lý → Tính năng** (mặc định tắt). Trực nhật: admin bấm **Chia các ngày còn trống**, trang ưu tiên người trực ít nhất và bỏ qua người đã báo vắng. Album: ai cũng thêm ảnh, chỉ admin xóa.
-- **Phim:** tab **Phim**, mặc định chỉ admin thấy. Nút **Danh sách Marvel** thêm sẵn phim MCU (danh sách nằm ở `MARVEL` trong `js/data.js`, ngày chiếu ở Mỹ). Nút **Cho lớp bình chọn** tạo bình chọn từ các phim đã chọn. Muốn cả lớp xem: **Quản lý → Tính năng → Cho cả lớp xem trang Phim**.
+- **Menu:** 5 nhóm, khai báo ở `GROUPS` trong `js/app.js`. Trang mới thì thêm vào `TABS` và một nhóm.
+- **Lịch sử:** tab **Quản lý → Lịch sử**, chỉ admin xem: ai vào trang, ai thêm, sửa (có giá trị trước → sau), xóa gì. Không ai sửa, xóa được lịch sử. Thành viên không có mật khẩu nên tên là email họ đã nhập.
+- **Góp ý:** tab **Quản lý → Góp ý**. Admin đổi trạng thái và trả lời. Hòm thư ẩn danh bật ở **Tính năng**; không lưu tên, chỉ lưu ngày gửi.
+- **Blog:** tab **Học tập → Blog**, viết bằng Markdown hoặc tải file `.md`. Mặc định chỉ admin thấy; bật ở **Tính năng** thì cả lớp đọc và viết.
+- **Trực nhật, Album kỷ niệm:** bật ở **Quản lý → Tính năng** (mặc định tắt). Trực nhật: admin bấm **Chia các ngày còn trống**, trang ưu tiên người trực ít nhất và bỏ qua người đã báo vắng. Thành viên thêm được người trực cho ngày sắp tới; admin bấm **Đổi người** để chốt lại. Album: ai cũng thêm ảnh, chỉ admin xóa.
+- **Phim:** tab **Phim**, mặc định chỉ admin thấy. Bấm vào phim để mở trang riêng. Tóm tắt và giải đáp viết bằng Markdown; link ảnh (`https://….jpg`) tự hiện thành ảnh. Nút **Danh sách Marvel** thêm sẵn phim MCU (danh sách nằm ở `MARVEL` trong `js/data.js`, ngày chiếu ở Mỹ). Nút **Cho lớp bình chọn** tạo bình chọn từ các phim đã chọn. Muốn cả lớp xem: **Quản lý → Tính năng → Cho cả lớp xem trang Phim**.
 - **Bình chọn, đăng ký đề tài, chia nhóm:** tab **Bình chọn → Tạo bình chọn** (thành viên cũng tạo được). Đặt "Tối đa mỗi lựa chọn" (ví dụ 3) để giới hạn số người mỗi đề tài hoặc mỗi nhóm; ai chọn trước giữ chỗ trước.
 - **Thư mục Drive chung của lớp** (nơi cả lớp tải ảnh slide, file lên): tab **Quản lý → Thư mục Drive chung của lớp**. Nhớ chia sẻ thư mục cho cả lớp quyền Người chỉnh sửa.
 - **Số Zalo của các bạn:** tab **Thành viên → Nhập số Zalo cho các bạn**, điền cả lớp trong một lần.
@@ -88,8 +93,9 @@ Mỗi người tự sửa **hồ sơ** của mình (tên gọi, ảnh đại di�
 - **cập nhật buổi học sắp tới** (bấm Sửa trên thẻ buổi học: online, nghỉ, phòng, ghi chú lời cô dặn). Cả lớp thấy "Cập nhật bởi …", admin bấm **Khôi phục lịch gốc** để bỏ. Thay đổi mới nhất (của admin hay thành viên) được dùng;
 - **thêm tài liệu** cho từng môn (nên tải lên thư mục Drive chung của lớp), **thêm lịch thi, hạn nộp**;
 - chia sẻ **đề cũ, kinh nghiệm** và **code, notebook** (Colab, GitHub, Kaggle) trong trang môn;
+- **hỏi đáp theo môn**, viết **tóm tắt buổi học**, **ghép nhóm** tiểu luận, **mượn đồ**, quay **vòng quay may mắn**, **tìm kiếm** toàn trang, **góp ý** cho trang web;
 - **đăng thông báo** và **thêm buổi học bù** ở tab Quản lý (cả lớp thấy tên người đăng);
-- **đăng tin** lên Bảng tin (chữ, tối đa 4 ảnh, link file Drive), **chat** với cả lớp;
+- **đăng tin** lên Bảng tin (chữ, tối đa 4 ảnh, link file Drive), **chat** với cả lớp (sửa, xóa được tin của mình);
 - **tạo bình chọn**, **rủ nhau** (ăn trưa, đặt nước, đi chung xe…), chọn môn tự chọn (cả lớp thấy ai chọn gì);
 - **chia tiền**: tạo khoản thu (quỹ lớp, đặt nước…), kèm mã QR và số tài khoản. Người đóng bấm "Mình đã chuyển", người thu bấm "Xác nhận đã nhận".
 
@@ -102,6 +108,9 @@ Mỗi người tự sửa **hồ sơ** của mình (tên gọi, ảnh đại di�
 | `news/{id}` | Bài bảng tin (ảnh nén lưu trong bài). Trang chỉ tải 40 bài mới nhất |
 | `chat/{id}` | Tin nhắn. Trang chỉ tải 80 tin mới nhất |
 | `fund/{id}` | Sổ quỹ lớp. Ai cũng thêm được, chỉ admin sửa, xóa |
+| `logs/{id}` | Lịch sử thao tác. Chỉ thêm, chỉ admin đọc |
+| `feedback/{id}`, `anon/{id}` | Góp ý trang web; hòm thư ẩn danh (chỉ admin đọc) |
+| `blog/{id}`, `blogimg/{id}` | Bài blog và ảnh trong bài |
 | `receipts/{id}` | Ảnh hóa đơn của sổ quỹ, chỉ tải khi bấm xem |
 | `album/{id}` | Ảnh kỷ niệm. Chỉ đọc, ghi được khi admin bật; chỉ admin xóa |
 | `movies/{id}` | Phim, tóm tắt, thắc mắc và giải đáp. Chỉ admin ghi; khi chưa bật cho cả lớp thì chỉ admin đọc |
