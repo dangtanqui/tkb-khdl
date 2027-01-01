@@ -207,8 +207,10 @@
     ["Your Friendly Neighborhood Spider-Man · Mùa 2", "2027-01-13", 0, 10]
   ];
 
-  /* js/marvel-tomtat.txt có tóm tắt cho mọi phim ở hai danh sách trên chiếu tới ngày này. Viết thêm thì dời ngày. */
+  /* js/marvel-tomtat.txt có tóm tắt cho mọi phim ở hai danh sách trên chiếu tới ngày này. Viết thêm thì dời ngày.
+     Viết lại bản mới thì tăng MARVEL_SUM_V: nút áp dụng hiện lại và thay mọi tóm tắt của bản cũ. */
+  const MARVEL_SUM_V = 2;
   const MARVEL_SUM_TO = "2027-01-01";
 
-  window.KHDL = { SLOTS, C, ELECTIVES, PRESETS, SEM, ROSTER, ADMIN_HASH, MARVEL, MARVEL_TV, MARVEL_SUM_TO };
+  window.KHDL = { SLOTS, C, ELECTIVES, PRESETS, SEM, ROSTER, ADMIN_HASH, MARVEL, MARVEL_TV, MARVEL_SUM_TO, MARVEL_SUM_V };
 })();
