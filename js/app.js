@@ -1702,10 +1702,16 @@ async function mdInto(el, md) {
   /* Bỏ id, class, data-*: bài viết không được đụng vào các nút và hộp thoại của trang */
   const f = DOMPurify.sanitize(marked.parse(md, { gfm: true, breaks: true }), { USE_PROFILES: { html: true }, ALLOW_DATA_ATTR: false, ALLOW_ARIA_ATTR: false, RETURN_DOM_FRAGMENT: true,
     FORBID_TAGS: ["style", "form", "input", "button", "textarea", "select", "option", "label", "dialog", "video", "audio", "map", "area"], FORBID_ATTR: ["style", "id", "class", "name", "tabindex", "background", "srcset", "popover", "popovertarget"] });
-  /* Link ảnh để trần (https://….jpg) thì hiện luôn thành ảnh */
+  /* Link ảnh để trần thì hiện luôn thành ảnh */
   const dec = s => { try { return decodeURI(s); } catch (e) { return s; } };
   $$("a", f).forEach(a => {
-    const u = a.getAttribute("href") || ""; if (!/^https:\/\/[^?#]+\.(jpe?g|png|gif|webp|avif)([?#].*)?$/i.test(u) || dec(a.textContent.trim()) !== dec(u)) return;
+    const u = a.getAttribute("href") || ""; if (!/^https:\/\//i.test(u) || dec(a.textContent.trim()) !== dec(u)) return;
+    if (!/^[^?#]+\.(jpe?g|png|gif|webp|avif)([?#].*)?$/i.test(u)) {
+      /* Link không có đuôi ảnh, đứng riêng một dòng: thử tải như ảnh, được thì đổi thành ảnh, không thì giữ nguyên link */
+      const edge = n => !n || n.nodeName === "BR" || (n.nodeType === 3 && !n.data.trim());
+      if (!edge(a.previousSibling) || !edge(a.nextSibling)) return;
+      const t = new Image(); t.alt = ""; t.referrerPolicy = "no-referrer"; t.onload = () => { if (t.naturalWidth > 1) a.replaceWith(t); }; t.src = u; return;
+    }
     const i = document.createElement("img"); i.src = u; i.alt = ""; a.replaceWith(i);
   });
   $$("a", f).forEach(a => { if (/^https?:|^mailto:/i.test(a.getAttribute("href") || "")) { a.target = "_blank"; a.rel = "noopener"; } else a.removeAttribute("href"); });
