@@ -223,7 +223,7 @@ const LOG_P = { bills: "khoản thu", polls: "bình chọn", posts: "lời rủ"
 const LOG_ME = { n: "tên gọi", img: "ảnh đại diện", zalo: "số Zalo", bd: "sinh nhật", tc: "môn tự chọn", acct: "số tài khoản", qr: "mã QR" };
 const LOG_S = { overrides: "buổi học", notices: "thông báo", members: "thành viên", groups: "nhóm Zalo", events: "lịch thi, hạn nộp", polls: "bình chọn", att: "điểm danh", clinks: "link Drive, link online của môn", materials: "tài liệu", pins: "tin ghim" };
 const LOG_C = { news: "bài bảng tin", chat: "tin nhắn", fund: "dòng sổ quỹ", album: "mục album", movies: "phim", blog: "bài blog", feedback: "góp ý trang web" };
-const LOG_F = { t: "nội dung", q: "câu hỏi", text: "nội dung", a: "trả lời", amt: "số tiền", per: "mỗi người", total: "tổng", d: "ngày", due: "hạn", when: "giờ", close: "hạn chót", mode: "hình thức", room: "phòng", c: "môn", note: "ghi chú", who: "người nhận", u: "link", closed: "khóa", st: "trạng thái", rep: "trả lời", to: "người mượn", md: "bài viết" };
+const LOG_F = { t: "nội dung", q: "câu hỏi", text: "nội dung", a: "trả lời", amt: "số tiền", per: "mỗi người", total: "tổng", d: "ngày", due: "hạn", when: "giờ", close: "hạn chót", mode: "hình thức", gio: "giờ bắt đầu", room: "phòng", c: "môn", note: "ghi chú", who: "người nhận", u: "link", closed: "khóa", st: "trạng thái", rep: "trả lời", to: "người mượn", md: "bài viết" };
 const shortT = (s, n) => { s = String(s).replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n) + "…" : s; };
 const slotName = key => { const s = sessionByKey(key); return s ? s.slot.day + " " + fmtShort(s.at) + " " + s.slot.part.toLowerCase() + (s.c ? " · " + C[s.c].n : "") : ""; };
 function logVal(k, v) {
@@ -530,6 +530,19 @@ function allMats(k) {
   });
   return out.filter(x => !k || x.c === k).sort((a, b) => (a.at || 0) - (b.at || 0));
 }
+/* Giờ vào học riêng của một buổi (gio, "HH:MM", chỉ cho trên lớp và online). Giờ kết thúc luôn theo lịch gốc.
+   Trả về "" nếu trống hoặc trùng giờ gốc, null nếu không hợp lệ (phải trước giờ kết thúc và không sớm hơn giờ gốc quá 3 tiếng, để không nhầm 6 giờ sáng với 6 giờ tối). */
+const slotStart = slot => p2(slot.sh) + ":" + p2(slot.sm);
+function cleanGio(slot, v) {
+  if (!v || v === slotStart(slot)) return "";
+  const m = String(v).match(/^([01]\d|2[0-3]):([0-5]\d)$/); if (!m) return null;
+  const t = +m[1] * 60 + +m[2];
+  return t < slot.eh * 60 + slot.em && t >= slot.sh * 60 + slot.sm - 180 ? m[0] : null;
+}
+const gioErr = slot => toast("Giờ bắt đầu phải từ " + p2(slot.sh - 3) + ":" + p2(slot.sm) + " đến trước " + p2(slot.eh) + ":" + p2(slot.em) + ".");
+function gioField(id, slot, v, hidden) {
+  return '<label class="f" for="' + id + '" data-for-mode="off on"' + (hidden ? " hidden" : "") + '>Giờ bắt đầu<input type="time" id="' + id + '" value="' + esc(v || slotStart(slot)) + '"></label>';
+}
 function cellAt(row, i) {
   const base = norm(row.cells[i]);
   const key = keyOf(row.fri, i);
@@ -537,7 +550,7 @@ function cellAt(row, i) {
   const sem = semOf(row.fri);
   const slot = SLOTS[i];
   const day = addD(pd(row.fri), slot.d);
-  const s = { key, row, i, slot, sem, c: null, mode: null, hol: null, room: "", link: "", note: "", changed: !!ov, extra: !base && !!ov, tc: null,
+  const s = { key, row, i, slot, time: slot.time, gio: "", sem, c: null, mode: null, hol: null, room: "", link: "", note: "", changed: !!ov, extra: !base && !!ov, tc: null,
     at: new Date(day.getFullYear(), day.getMonth(), day.getDate(), slot.sh, slot.sm),
     end: new Date(day.getFullYear(), day.getMonth(), day.getDate(), slot.eh, slot.em) };
   if (base) {
@@ -557,6 +570,12 @@ function cellAt(row, i) {
   }
   if (!s.c && !s.hol) return null;
   if (!s.mode) s.mode = "off";
+  const gio = ov && isClass(s) ? cleanGio(slot, ov.gio) : "";
+  if (gio) {
+    const [h, m] = gio.split(":");
+    s.gio = gio; s.time = +h + ":" + m + " – " + slot.time.split(" – ")[1];
+    s.at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), +h, +m);
+  }
   if (s.mode === "off" && !s.room && s.c) s.room = sem.status === "off" && C[s.c].room ? "Phòng " + C[s.c].room : "";
   /* Mỗi môn có một link học online dùng chung cho mọi buổi online của môn đó */
   if (s.mode === "on") s.link = safeUrl(ov && ov.link) || safeUrl(courseLink(s.c).meet);
@@ -1941,7 +1960,7 @@ function notifItems() {
   allEvents().forEach(e => { if (e.at && e.due) out.push({ id: "e_" + e.id, ic: "⏰", k: KIND[e.k] || "Hạn nộp", who: (e.own ? dispName(e.own) + " · " : "") + (C[e.c] ? C[e.c].n : ""), t: e.t + " · " + (e.k === "thi" ? "thi " : "hạn ") + relTime(e.due), at: e.at, href: "#han-nop", own: (e.own || e.h) === h0 }); });
   /* Tài liệu mới, buổi học bị đổi (của admin hoặc của bạn khác) */
   allMats().forEach(m => { if (m.at) out.push({ id: "t_" + m.id, ic: "📚", k: "Tài liệu", who: (m.own ? dispName(m.own) + " · " : "") + C[m.c].n, t: m.t || m.u, at: m.at, href: "#mon-" + m.c, own: m.own === h0 }); });
-  Object.keys(MOV).forEach(key => { const o = MOV[key]; if (o.at) { const s = sessionByKey(key); if (s && s.c) out.push({ id: "l_" + key + "_" + o.at, ic: "📅", k: "Đổi lịch", who: o.by ? dispName(o.by) : "Admin lớp", t: C[s.c].n + " · " + s.slot.day + " " + fmtShort(s.at) + " " + s.slot.part.toLowerCase() + ": " + MODE_LABEL[s.mode] + (s.room && s.mode === "off" ? ", " + s.room : "") + (s.note ? " · " + s.note : ""), at: o.at, href: "#mon-" + s.c, own: o.by === h0 || (!o.by && o.h === h0) }); } });
+  Object.keys(MOV).forEach(key => { const o = MOV[key]; if (o.at) { const s = sessionByKey(key); if (s && s.c) out.push({ id: "l_" + key + "_" + o.at, ic: "📅", k: "Đổi lịch", who: o.by ? dispName(o.by) : "Admin lớp", t: C[s.c].n + " · " + s.slot.day + " " + fmtShort(s.at) + " " + s.slot.part.toLowerCase() + ": " + MODE_LABEL[s.mode] + (s.gio ? ", bắt đầu " + s.gio : "") + (s.room && s.mode === "off" ? ", " + s.room : "") + (s.note ? " · " + s.note : ""), at: o.at, href: "#mon-" + s.c, own: o.by === h0 || (!o.by && o.h === h0) }); } });
   return out.filter(x => x.at > since && !x.own).sort((a, b) => b.at - a.at).slice(0, 60);
 }
 const rdDone = new Set();
@@ -2191,7 +2210,7 @@ function nextHTML(n) {
   if (!n) return '<div class="next"><span class="eyebrow">Buổi học tiếp theo</span><span>Không còn buổi học nào trên lớp. Giờ là giai đoạn thực tập và đề án.</span></div>';
   const live = n.at <= new Date();
   return '<div class="next"><span class="eyebrow">' + (live ? "Đang diễn ra" : "Buổi học tiếp theo") + '</span><a class="nb" href="#mon-' + n.c + '">' + esc(C[n.c].n) + "</a>"
-    + "<span>" + n.slot.day + " " + fmt(n.at) + " · " + n.slot.part.toLowerCase() + " " + n.slot.time + "</span>"
+    + "<span>" + n.slot.day + " " + fmt(n.at) + " · " + n.slot.part.toLowerCase() + " " + n.time + "</span>"
     + '<span class="tag ' + MODE_TAG[n.mode] + '">' + MODE_LABEL[n.mode] + "</span>"
     + (n.mode === "off" ? "<span>" + whereHTML(n) + "</span>" : "")
     + (n.changed ? '<span class="tag chg">Đã đổi</span>' : "")
@@ -2483,13 +2502,13 @@ function weekendStart(today) {
 }
 function sessCard(s, next) {
   const isNext = next && next.key === s.key;
-  /* Thành viên cũng sửa được buổi sắp tới (đổi online, nghỉ, phòng, ghi chú lời cô dặn) */
+  /* Thành viên cũng sửa được buổi sắp tới (đổi online, nghỉ, giờ bắt đầu, phòng, ghi chú lời cô dặn) */
   const edit = s.c && (isAdmin() || !s.past) ? '<button type="button" class="link-btn" data-edit="' + s.key + '">Sửa</button>' : "";
   const on = onlineHTML(s, false);
   const mat = s.c ? '<a href="#tai-lieu" data-goto-mat="' + s.c + '">Tài liệu</a>' : "";
   const name = s.c ? '<a class="sn-a" href="#mon-' + s.c + '">' + esc(C[s.c].n) + "</a>" : esc(s.hol);
   return '<div class="sess ' + s.mode + (s.c ? "" : " holi") + (s.past ? " done" : "") + (isNext ? " is-next" : "") + '" style="--h:' + (s.c ? C[s.c].h : 45) + '">'
-    + '<div class="st"><span>' + s.slot.day + " " + fmtShort(s.at) + " · " + s.slot.part + " " + s.slot.time + "</span>"
+    + '<div class="st"><span>' + s.slot.day + " " + fmtShort(s.at) + " · " + s.slot.part + " " + s.time + "</span>"
     + (s.done ? doneTag : '<span class="tag ' + MODE_TAG[s.mode] + '">' + MODE_LABEL[s.mode] + "</span>")
     + (s.changed && !s.past ? '<span class="tag chg">' + (s.extra ? "Học bù" : "Đã đổi") + "</span>" : "") + "</div>"
     + '<div class="sn">' + name + "</div>"
@@ -2555,7 +2574,7 @@ function semHTML(sem, next) {
   let html = '<nav class="seg" aria-label="Chọn học kỳ">' + SEM.map(s => '<a href="#' + s.id + '"' + (s.id === sem.id ? ' aria-current="page"' : "") + ">" + s.k.replace("Học kỳ ", "HK") + (s.id === cur ? " · đang học" : "") + "</a>").join("") + "</nav>";
   html += '<div class="spread"><div><h2>' + sem.k + ' <span class="tag ' + sem.status + '">' + (sem.status === "off" ? "Chính thức" : "Dự kiến") + "</span></h2>"
     + '<div class="sub">' + sem.range + "</div></div></div>";
-  if (isAdmin()) html += '<p class="sub">Admin: bấm vào một ô để đổi online, nghỉ hoặc ghi chú. Bấm ô trống để thêm buổi học bù.</p>';
+  if (isAdmin()) html += '<p class="sub">Admin: bấm vào một ô để đổi online, nghỉ, giờ bắt đầu hoặc ghi chú. Bấm ô trống để thêm buổi học bù.</p>';
   if (sem.milestones) html += timelineHTML(sem);
   if (sem.elective) html += pickerHTML();
   const rows = semRows(sem);
@@ -2582,7 +2601,7 @@ function legendHTML(sem, rows) {
 /* Buổi học bù ngoài 6 cột cuối tuần: một hàng riêng ngay dưới tuần đó */
 function weekdayRow(r, admin) {
   const ss = SLOTS.map((_, i) => i < 6 ? null : cellAt(r, i)).filter(s => s && s.c).sort((a, b) => a.at - b.at);
-  return ss.length ? '<tr><td class="date">Học bù<br>trong tuần</td><td colspan="6" class="wkd">' + ss.map(s => '<div class="' + (s.past ? "muted" : "") + '"><b>' + s.slot.day + " " + fmtShort(s.at) + "</b> · " + s.slot.part + " " + s.slot.time + ' · <a href="#mon-' + s.c + '">' + esc(C[s.c].n) + "</a> · " + esc(whereText(s)) + (s.note ? " · " + esc(s.note) : "")
+  return ss.length ? '<tr><td class="date">Học bù<br>trong tuần</td><td colspan="6" class="wkd">' + ss.map(s => '<div class="' + (s.past ? "muted" : "") + '"><b>' + s.slot.day + " " + fmtShort(s.at) + "</b> · " + s.slot.part + " " + s.time + ' · <a href="#mon-' + s.c + '">' + esc(C[s.c].n) + "</a> · " + esc(whereText(s)) + (s.note ? " · " + esc(s.note) : "")
     + (admin ? ' <button type="button" class="link-btn" data-edit="' + s.key + '">Sửa</button>' : "") + "</div>").join("") + "</td></tr>" : "";
 }
 function tableHTML(sem, rows, next) {
@@ -2611,6 +2630,7 @@ function tableHTML(sem, rows, next) {
         + '<div class="cn">' + esc(co.n) + "</div>"
         + (s.tc ? '<div class="cm">' + s.tc + "</div>" : "")
         + (tags ? '<div class="cm">' + tags + "</div>" : "")
+        + (s.gio && !s.past ? '<div class="cm"><b>Bắt đầu ' + s.gio + "</b></div>" : "")
         + (s.mode === "off" && s.room && !s.past ? '<div class="cm">' + esc(s.room) + "</div>" : "")
         + (s.note && !s.past ? '<div class="cm">' + esc(s.note) + "</div>" : "") + "</td>";
     }).join("");
@@ -3109,6 +3129,7 @@ function adminHTML() {
     + '<label class="f" for="ex-for">Thay cho buổi (không bắt buộc)<select id="ex-for"><option value="">Không thay buổi nào</option>' + allSessions().filter(s => isClass(s) && !s.past).slice(0, 30).map(s => '<option value="' + s.key + '">' + s.slot.day + " " + fmtShort(s.at) + " " + s.slot.part.toLowerCase() + " · " + esc(C[s.c].n) + "</option>").join("") + "</select></label>"
     + '<label class="f" for="ex-date">Ngày<input type="date" id="ex-date" required></label>'
     + '<label class="f" for="ex-part">Buổi<select id="ex-part"><option value="Sáng">Sáng</option><option value="Chiều">Chiều</option><option value="Tối">Tối</option></select></label>'
+    + gioField("ex-gio", SLOTS.find(x => x.part === "Sáng"), "", false)
     + '<label class="f" for="ex-c">Môn<select id="ex-c">' + courseOptions("", false) + "</select></label>"
     + '<label class="f" for="ex-mode">Hình thức<select id="ex-mode"><option value="off">Trên lớp</option><option value="on">Online</option></select></label>'
     + '<label class="f" for="ex-room" data-for-mode="off">Phòng<input type="text" id="ex-room" placeholder="A7.309"></label>'
@@ -3161,12 +3182,13 @@ function openEditor(key) {
   const dlg = $("#dlg");
   const effC = () => $("#ed-c").value || (s && s.c) || "";
   const anyMember = activeProfiles().some(([h, p]) => p.ovr && p.ovr[key]);
-  dlg.innerHTML = '<form method="dialog" id="f-edit"><div><div class="eyebrow">' + slot.day + " " + fmt(day) + " · " + slot.part + " " + slot.time + "</div>"
+  dlg.innerHTML = '<form method="dialog" id="f-edit"><div><div class="eyebrow">' + slot.day + " " + fmt(day) + " · " + slot.part + " " + (s ? s.time : slot.time) + "</div>"
     + "<h3>" + (s && s.c ? esc(C[s.c].n) : "Buổi trống: thêm buổi học bù") + "</h3></div>"
     + (ov.by ? '<p class="sub" style="margin:0">Đang theo cập nhật của <b>' + esc(dispName(ov.by)) + "</b>. Lưu ở đây sẽ thay bằng thông tin của admin.</p>" : "")
     + '<label class="f" for="ed-c">Môn<select id="ed-c">' + courseOptions(ov.c || "", !!(s && s.c)) + "</select></label>"
     + '<fieldset class="modes" style="border:0;padding:0;margin:0"><legend class="eyebrow" style="margin-bottom:6px">Hình thức</legend>'
     + ["off", "on", "cancel", "self"].map(md => '<label for="ed-m-' + md + '"><input type="radio" name="ed-m" id="ed-m-' + md + '" value="' + md + '"' + (md === mode ? " checked" : "") + ">" + MODE_LABEL[md] + "</label>").join("") + "</fieldset>"
+    + gioField("ed-gio", slot, s && s.gio, mode !== "off" && mode !== "on")
     + '<label class="f" for="ed-room" data-for-mode="off"' + (mode === "off" ? "" : " hidden") + '>Phòng<input type="text" id="ed-room" value="' + esc(ov.room || "") + '" placeholder="' + esc(s && s.room ? s.room : "A7.309") + '"></label>'
     + '<label class="f" for="ed-link" data-for-mode="on"' + (mode === "on" ? "" : " hidden") + '><span>Link học online của môn <span id="ed-link-c"></span></span><input type="url" id="ed-link" placeholder="https://meet.google.com/..."><span class="hint-s">Dùng chung cho mọi buổi online của môn này. Đổi ở đây thì các buổi khác của môn cũng đổi theo.</span></label>'
     + '<label class="f" for="ed-note">Ghi chú cho cả lớp<input type="text" id="ed-note" value="' + esc(ov.note || "") + '" placeholder="Ví dụ: Thầy bận, học bù sau"></label>'
@@ -3199,10 +3221,12 @@ function openEditor(key) {
     const room = md === "off" ? $("#ed-room").value.trim() : "";
     const link = md === "on" ? $("#ed-link").value.trim() : "";
     const note = $("#ed-note").value.trim();
+    const gio = md === "off" || md === "on" ? cleanGio(slot, $("#ed-gio").value) : "";
+    if (gio === null) { gioErr(slot); return; }
     if (link && !safeUrl(link)) { toast("Link phải bắt đầu bằng https://"); return; }
     if (!(s && s.c) && !c && md !== "cancel") { toast("Chọn môn cho buổi học bù."); return; }
     const now = Date.now();
-    const p = { overrides: { [key]: { c: c || DEL, mode: md, room: room || DEL, note: note || DEL, link: DEL, at: now, h: me() } } };
+    const p = { overrides: { [key]: { c: c || DEL, mode: md, gio: gio || DEL, room: room || DEL, note: note || DEL, link: DEL, at: now, h: me() } } };
     if (md === "on" && cc && link !== (courseLink(cc).meet || "")) p.clinks = { [cc]: { meet: link || DEL } };
     if ($("#ed-all").checked) {
       for (let j = 0; j < 6; j++) {
@@ -3211,7 +3235,7 @@ function openEditor(key) {
         if (!sj || !sj.c) continue;
         const k2 = keyOf(fri, j);
         const prev = STATE.overrides[k2] || {};
-        p.overrides[k2] = { mode: md, note: note || DEL, c: prev.c || DEL, room: md === "off" && prev.room ? prev.room : DEL, at: now, h: me() };
+        p.overrides[k2] = { mode: md, gio: sj.gio || DEL, note: note || DEL, c: prev.c || DEL, room: md === "off" && prev.room ? prev.room : DEL, at: now, h: me() };
       }
     }
     dlg.close();
@@ -3223,11 +3247,12 @@ function openEditor(key) {
 function openMemberEditor(key, s, row) {
   const mineOv = (P(me()).ovr || {})[key];
   const dlg = $("#dlg");
-  dlg.innerHTML = '<form method="dialog" id="f-medit2"><div><div class="eyebrow">' + s.slot.day + " " + fmt(s.at) + " · " + s.slot.part + " " + s.slot.time + "</div>"
+  dlg.innerHTML = '<form method="dialog" id="f-medit2"><div><div class="eyebrow">' + s.slot.day + " " + fmt(s.at) + " · " + s.slot.part + " " + s.time + "</div>"
     + "<h3>Cập nhật buổi học: " + esc(C[s.c].n) + "</h3></div>"
     + '<p class="sub" style="margin:0">Dùng khi giảng viên dặn đổi lịch mà admin chưa kịp cập nhật. Cả lớp sẽ thấy tên bạn bên cạnh thay đổi.</p>'
     + '<fieldset class="modes" style="border:0;padding:0;margin:0"><legend class="eyebrow" style="margin-bottom:6px">Hình thức</legend>'
     + ["off", "on", "cancel", "self"].map(md => '<label for="me-m-' + md + '"><input type="radio" name="me-m" id="me-m-' + md + '" value="' + md + '"' + (md === s.mode ? " checked" : "") + ">" + MODE_LABEL[md] + "</label>").join("") + "</fieldset>"
+    + gioField("me-gio", s.slot, s.gio, !isClass(s))
     + '<label class="f" for="me-room" data-for-mode="off"' + (s.mode === "off" ? "" : " hidden") + '>Phòng<input type="text" id="me-room" value="' + esc(s.room || "") + '" placeholder="A7.309"></label>'
     + '<label class="f" for="me-link" data-for-mode="on"' + (s.mode === "on" ? "" : " hidden") + '><span>Link học online buổi này</span><input type="url" id="me-link" value="' + esc(s.link || "") + '" placeholder="https://meet.google.com/..."></label>'
     + '<label class="f" for="me-note">Ghi chú cho cả lớp<input type="text" id="me-note" maxlength="200" value="' + esc(s.note || "") + '" placeholder="Ví dụ: Cô dặn mang laptop, làm bài kiểm tra 15 phút"></label>'
@@ -3247,12 +3272,14 @@ function openMemberEditor(key, s, row) {
     const link = md === "on" ? $("#me-link").value.trim() : "";
     const note = $("#me-note").value.trim().slice(0, 200);
     if (link && !safeUrl(link)) { toast("Link phải bắt đầu bằng https://"); return; }
-    const now = Date.now(), o = { [key]: { mode: md, room, link: safeUrl(link), note, at: now } };
+    const gio = md === "off" || md === "on" ? cleanGio(s.slot, $("#me-gio").value) : "";
+    if (gio === null) { gioErr(s.slot); return; }
+    const now = Date.now(), o = { [key]: { mode: md, gio, room, link: safeUrl(link), note, at: now } };
     if ($("#me-all").checked) {
       for (let j = 0; j < 6; j++) {
         const sj = cellAt(row, j);
         if (j === s.i || !sj || !sj.c || sj.past) continue;
-        o[keyOf(row.fri, j)] = { mode: md, room: md === "off" ? (sj.room || "") : "", link: "", note, at: now };
+        o[keyOf(row.fri, j)] = { mode: md, gio: sj.gio, room: md === "off" ? (sj.room || "") : "", link: "", note, at: now };
       }
     }
     dlg.close();
@@ -3263,7 +3290,7 @@ function openMemberEditor(key, s, row) {
 let gotoMat = "";
 /* Hiện ô nhập theo hình thức học: phòng cho trên lớp, link cho online */
 function showForMode(scope, md) {
-  $$("[data-for-mode]", scope).forEach(el => { el.hidden = el.dataset.forMode !== md; });
+  $$("[data-for-mode]", scope).forEach(el => { el.hidden = !el.dataset.forMode.split(" ").includes(md); });
 }
 
 /* ---------- bindings ---------- */
@@ -3525,6 +3552,8 @@ function bindMain(tab) {
     const room = md === "off" ? $("#ex-room").value.trim() : "";
     const link = md === "on" ? $("#ex-link").value.trim() : "";
     if (link && !safeUrl(link)) { toast("Link phải bắt đầu bằng https://"); return; }
+    const gio = cleanGio(SLOTS[i], $("#ex-gio").value);
+    if (gio === null) { gioErr(SLOTS[i]); return; }
     const key = keyOf(ymd(fri), i), from = sessionByKey($("#ex-for").value), note = $("#ex-note").value.trim().slice(0, 200), ad = isAdmin(), at = Date.now();
     const cur = sessionByKey(key), when = s => s.slot.day + " " + fmtShort(addD(pd(s.row.fri), s.slot.d)) + " " + s.slot.part.toLowerCase();
     if (from && from.key === key) { toast("Buổi học bù trùng với buổi được thay."); return; }
@@ -3534,7 +3563,7 @@ function bindMain(tab) {
     }
     if (!ad && dayStart(dt) < dayStart(new Date())) { toast("Chọn ngày từ hôm nay trở đi."); return; }
     /* admin: trường trống thì xóa giá trị cũ; thành viên: ghi vào hồ sơ của mình */
-    const E = ad ? DEL : "", o = { [key]: { c, mode: md, room: room || E, note: note || (from ? "Học thay buổi " + when(from) : E), link: ad ? DEL : safeUrl(link), at } };
+    const E = ad ? DEL : "", o = { [key]: { c, mode: md, gio: gio || E, room: room || E, note: note || (from ? "Học thay buổi " + when(from) : E), link: ad ? DEL : safeUrl(link), at } };
     /* for: buổi được thay, để khi xóa buổi học bù thì buổi đó trở lại bình thường */
     if (from) o[key].for = from.key; else if (ad) o[key].for = DEL;
     if (from) o[from.key] = { mode: "cancel", room: E, link: E, note: "Chuyển sang " + when({ slot: SLOTS[i], row: { fri: ymd(fri) } }), at };
@@ -3547,6 +3576,7 @@ function bindMain(tab) {
     fx.reset(); showForMode(fx, "off");
   });
   on("#ex-for", "change", e => { const s = sessionByKey(e.target.value); if (s) { $("#ex-c").value = s.c; $("#ex-c").dispatchEvent(new Event("change")); } });
+  on("#ex-part", "change", e => { $("#ex-gio").value = slotStart(SLOTS.find(x => x.part === e.target.value)); });
   on("#ex-mode", "change", e => {
     showForMode($("#f-extra"), e.target.value);
     $("#ex-link").value = courseLink($("#ex-c").value).meet || "";

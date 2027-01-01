@@ -54,7 +54,7 @@ Trên GitHub, mở **Settings → Pages**, chọn **Branch: main**, thư mục *
 
 ## 4. Admin dùng thế nào
 
-- **Đổi một buổi** (online, nghỉ, đổi phòng, ghi chú): vào tab học kỳ rồi bấm vào ô của buổi đó, hoặc bấm **Sửa** ở tab "2 tuần tới". Tích **Áp dụng cho cả cuối tuần** để báo cả cuối tuần nghỉ hoặc học online.
+- **Đổi một buổi** (online, nghỉ, giờ bắt đầu, đổi phòng, ghi chú; giờ kết thúc giữ theo lịch gốc): vào tab học kỳ rồi bấm vào ô của buổi đó, hoặc bấm **Sửa** ở tab "2 tuần tới". Tích **Áp dụng cho cả cuối tuần** để báo cả cuối tuần nghỉ hoặc học online.
 - **Học bù:** bấm vào một ô trống trong lịch, hoặc vào tab **Quản lý → Thêm buổi học bù** (mọi ngày từ thứ 2 đến chủ nhật, chọn được buổi bị thay để tự chuyển thành Nghỉ). Thành viên cũng thêm được.
 - **Thông báo:** tab **Quản lý → Đăng thông báo**. 3 thông báo mới nhất hiện ở đầu tab "2 tuần tới".
 - **Tài liệu:** tab **Môn học & tài liệu**. Thêm tài liệu ở cuối thẻ mỗi môn. Bấm ✎ để sửa tên hoặc link, bấm × để xóa.
@@ -90,7 +90,7 @@ Cách nhanh: admin vào tab **Thành viên**, nhập email trường và tên g�
 Mỗi người tự sửa **hồ sơ** của mình (tên gọi, ảnh đại diện, số Zalo) bằng cách bấm vào ảnh của mình ở góc trên. Chưa có ảnh thì hiện 2 chữ cái đầu của tên. Mỗi người cũng tự:
 
 - **báo vắng** trên thẻ buổi học, thêm **ảnh slide/ghi chép** theo buổi;
-- **cập nhật buổi học sắp tới** (bấm Sửa trên thẻ buổi học: online, nghỉ, phòng, ghi chú lời cô dặn). Cả lớp thấy "Cập nhật bởi …", admin bấm **Khôi phục lịch gốc** để bỏ. Thay đổi mới nhất (của admin hay thành viên) được dùng;
+- **cập nhật buổi học sắp tới** (bấm Sửa trên thẻ buổi học: online, nghỉ, giờ bắt đầu, phòng, ghi chú lời cô dặn). Cả lớp thấy "Cập nhật bởi …", admin bấm **Khôi phục lịch gốc** để bỏ. Thay đổi mới nhất (của admin hay thành viên) được dùng;
 - **thêm tài liệu** cho từng môn (nên tải lên thư mục Drive chung của lớp), **thêm lịch thi, hạn nộp**;
 - chia sẻ **đề cũ, kinh nghiệm** và **code, notebook** (Colab, GitHub, Kaggle) trong trang môn;
 - **hỏi đáp theo môn**, viết **tóm tắt buổi học**, **ghép nhóm** tiểu luận, **mượn đồ**, quay **vòng quay may mắn**, **tìm kiếm** toàn trang, **góp ý** cho trang web;

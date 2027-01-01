@@ -39,7 +39,7 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
 .primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .danger{color:var(--bad)}
 .link-btn{border:0;background:none;padding:0;color:var(--accent);font-weight:600;cursor:pointer}
-input[type=text],input[type=email],input[type=password],input[type=url],input[type=date],select,textarea{
+input[type=text],input[type=email],input[type=password],input[type=url],input[type=date],input[type=time],select,textarea{
   font:inherit;font-size:.92rem;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;min-width:0}
 textarea{min-height:80px;resize:vertical}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:600;color:var(--muted);min-width:0}
@@ -140,7 +140,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:
 /* điện thoại: ô nhập chữ cỡ 16px để iPhone không tự phóng to khi bấm vào (phóng to rồi không thu lại, trang bị tràn) */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (max-width:760px){
-  input[type=text],input[type=email],input[type=password],input[type=url],input[type=date],input[type=tel],input[type=number],input[type=datetime-local],select,textarea{font-size:16px}
+  input[type=text],input[type=email],input[type=password],input[type=url],input[type=date],input[type=time],input[type=tel],input[type=number],input[type=datetime-local],select,textarea{font-size:16px}
 }
 input[type=tel],input[type=number],input[type=datetime-local]{font:inherit;font-size:.92rem;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;min-width:0}
 @media (max-width:760px){input[type=tel],input[type=number],input[type=datetime-local]{font-size:16px}}
