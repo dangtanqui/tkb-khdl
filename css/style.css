@@ -318,6 +318,30 @@ dialog.wide{width:min(920px,calc(100vw - 24px))}
 .codebox button{position:absolute;top:6px;right:6px}
 .md table{min-width:0;font-size:.9rem}
 .md td,.md th{text-align:left}
+/* ảnh phim, diễn viên */
+.mv-top{display:flex;gap:16px;align-items:flex-start}
+.mv-i{display:flex;flex-direction:column;gap:12px;flex:1;min-width:0}
+.poster,.pics button,.ep-pic,.act{padding:0;border:0;background:none;min-height:0;cursor:pointer}
+.poster{flex:0 0 150px}
+.poster img{display:block;width:100%;height:auto;border-radius:8px}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:8px}
+.pics img{display:block;width:100%;aspect-ratio:21/9;object-fit:cover;border-radius:8px;background:var(--bg)}
+.ep-pic{display:block;width:100%;margin:.4em 0 1em}
+.ep-pic img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--bg)}
+.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:14px 10px;align-items:start}
+.act{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:2px;text-align:left;white-space:normal;color:var(--ink);font-size:.88rem;line-height:1.3;overflow-wrap:anywhere;min-width:0}
+.act b{margin-top:4px}
+.act>span:last-child{color:var(--muted);font-size:.8rem;font-weight:400}
+.act:hover b{color:var(--accent)}
+.act-i{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:4/5;border-radius:8px;overflow:hidden;background:var(--bg);border:1px solid var(--line)}
+.act-i i{font-style:normal;font-size:1.6rem;font-weight:700;color:var(--muted)}
+.act-i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.act-h{display:flex;gap:14px;align-items:flex-start}
+.act-h .act-i{flex:0 0 140px}
+.act-h h3{margin:0 0 4px}
+.act-d h4{margin:14px 0 4px}
+.act-d ul{margin:0 0 14px;padding-left:20px}
+@media (max-width:480px){.poster{flex-basis:96px}.mv-top{gap:12px}.acts{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.pics{grid-template-columns:1fr 1fr}.act-h .act-i{flex-basis:110px}}
 /* tập phim bộ */
 .eps{display:flex;flex-wrap:wrap;gap:5px}
 .eps button,.eps span{min-width:32px;padding:4px 6px;justify-content:center;font-size:.8rem;border:1px solid var(--line);border-radius:6px;text-align:center}

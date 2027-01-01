@@ -1429,18 +1429,63 @@ function movieHTML(m) {
   return '<article class="movie card' + (m.seen ? " seen" : "") + '"><div><h3><a href="#phim-' + esc(m.id) + '">' + (mvSort === "ord" && m.ord && !m.eps ? '<span class="muted">' + m.ord + ".</span> " : "") + esc(m.t) + (m.y ? ' <span class="muted">(' + m.y + ")</span>" : "") + "</a></h3>" + mvTags(m) + "</div>"
     + mvEps(m) + (has ? '<div class="small muted">' + has + "</div>" : "") + (btn ? '<div class="row small">' + btn + "</div>" : "") + "</article>";
 }
+/* Ảnh và diễn viên phim Marvel: js/marvel-anh.json, khớp theo tên phim, chỉ tải khi mở trang một phim.
+   M[tên phim] = { p: poster, y: mã trailer YouTube, g: ảnh trích từ trailer, e: ảnh từng tập, u: trang TVMaze, v: phim hoạt hình, c: [[diễn viên, vai]] }; A[diễn viên] = { i: ảnh, w: trang Wikipedia, f: [[phim khác, năm]] } */
+let mvPics = null, mvPicsP = null, mvCastAll = "";
+const picKey = t => String(t || "").trim().toLowerCase();
+const loadMvPics = () => mvPicsP || (mvPicsP = fetch("js/marvel-anh.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(d => { d.K = new Map(Object.keys(d.M).map(t => [picKey(t), d.M[t]])); mvPics = d; }).catch(e => { mvPicsP = null; console.error(e); }));
+const TVM = "https://static.tvmaze.com/uploads/images/", picOf = m => (mvPics && mvPics.K.get(picKey(m.t))) || null;
+const faceUrl = i => i ? i.replace(/^c:/, "https://thumb.wikimedia.org/wikipedia/commons/thumb/").replace(/^u:/, "https://upload.wikimedia.org/wikipedia/commons/thumb/").replace(/^t:/, TVM) : "";
+const netImg = (src, alt) => '<img src="' + esc(src) + '" alt="' + esc(alt) + '" loading="lazy" referrerpolicy="no-referrer">';
+/* Wikimedia hay từ chối tạm khi tải nhiều ảnh gần nhau: thử lại một lần rồi mới bỏ ảnh */
+const imgRetry = (i, drop) => i.addEventListener("error", () => { if (i.dataset.again) drop(); else { i.dataset.again = 1; setTimeout(() => { i.src = i.getAttribute("src"); }, 1500); } });
+/* Chữ cái đầu nằm dưới ảnh, nên ảnh hỏng thì gỡ ra là thấy chữ */
+const faceHTML = n => { const a = mvPics.A[n] || {}; return '<span class="act-i"><i aria-hidden="true">' + esc(n.split(/\s+/).filter((w, i, l) => !i || i === l.length - 1).map(w => w[0]).join("")) + "</i>" + (a.i ? netImg(faceUrl(a.i), "") : "") + "</span>"; };
+function mvPicsHTML(m) {
+  const p = picOf(m); if (!p) return "";
+  const all = mvCastAll === m.id, cast = all ? p.c : p.c.slice(0, 12), stills = (p.g || []).map(g => "https://i.ytimg.com/vi/" + g + ".jpg").concat(/^## Tập \d/m.test(m.sum || "") ? [] : (p.e || []).map(e => TVM + "original_untouched/" + e));
+  return "<h3>" + (p.v ? "Diễn viên lồng tiếng" : "Diễn viên") + '</h3><div class="acts">' + cast.map(([n, r]) => '<button type="button" class="act" data-act="' + esc(n) + '">' + faceHTML(n) + "<b>" + esc(n) + "</b><span>" + esc(r) + "</span></button>").join("") + "</div>"
+    + (all || p.c.length <= 12 ? "" : '<div><button type="button" class="sm" data-act-all="' + esc(m.id) + '">Xem tất cả ' + p.c.length + " diễn viên</button></div>")
+    + (stills.length ? '<h3>Hình trong phim</h3><div class="pics">' + stills.map((s, i) => '<button type="button" data-pic="' + esc(s) + '" aria-label="Xem ảnh ' + (i + 1) + '">' + netImg(s, "") + "</button>").join("") + "</div>" : "")
+    + (p.y ? '<div class="row small">' + p.y.map((y, i) => '<a href="https://www.youtube.com/watch?v=' + esc(y) + '" target="_blank" rel="noopener">▶ Trailer ' + (i + 1) + "</a>").join("") + "</div>" : "");
+}
+/* Ảnh từng tập: chèn ngay dưới tiêu đề "Tập N" trong tóm tắt */
+function mvEpPics(el, m) {
+  const p = picOf(m); if (!p || !p.e) return;
+  $$("h2", el).forEach(h => {
+    const x = /^Tập (\d+)(?!\d)/.exec(h.textContent.trim()), e = x && p.e[x[1] - 1]; if (!e) return;
+    const b = document.createElement("button"), src = TVM + "original_untouched/" + e; b.type = "button"; b.className = "ep-pic"; b.setAttribute("aria-label", "Xem ảnh tập " + x[1]); b.innerHTML = netImg(src, "");
+    imgRetry(b.firstChild, () => b.remove()); b.addEventListener("click", () => openLightbox(src, m.t + " · Tập " + x[1])); h.after(b);
+  });
+}
+function openActor(n) {
+  const a = mvPics.A[n] || {}, dlg = $("#dlg"), li = (t, s) => "<li>" + t + (s ? ' <span class="muted">' + esc(s) + "</span>" : "") + "</li>";
+  const roles = Object.keys(mvPics.M).map(t => [t, mvPics.M[t].c.find(c => c[0] === n)]).filter(x => x[1]);
+  dlg.innerHTML = '<div class="act-d"><div class="act-h">' + faceHTML(n) + "<div><h3>" + esc(n) + '</h3><div class="small muted">' + roles.length + " phim Marvel trong danh sách</div>"
+    + (a.w ? '<a class="small" href="https://en.wikipedia.org/wiki/' + esc(encodeURIComponent(a.w.replace(/ /g, "_"))) + '" target="_blank" rel="noopener">Xem trên Wikipedia</a>' : "") + "</div></div>"
+    + (a.f ? "<h4>Phim khác có người này</h4><ul>" + a.f.map(f => li(esc(f[0]), f[1] ? "(" + f[1] + ")" : "")).join("") + "</ul>" : "")
+    + "<h4>Vai trong Marvel</h4><ul>" + roles.map(([t, c]) => { const m = MOVIES.find(x => picKey(x.t) === picKey(t)); return li(m ? '<a href="#phim-' + esc(m.id) + '">' + esc(t) + "</a>" : esc(t), c[1] + (mvPics.M[t].v && !/lồng tiếng/.test(c[1]) ? " (lồng tiếng)" : "")); }).join("") + "</ul>"
+    + '<div class="row"><button type="button" class="primary" id="act-x">Đóng</button></div></div>';
+  $$("img", dlg).forEach(i => imgRetry(i, () => i.remove()));
+  $$('a[href^="#"]', dlg).forEach(l => l.addEventListener("click", () => dlg.close()));
+  $("#act-x").addEventListener("click", () => dlg.close());
+  dlg.showModal(); dlg.scrollTop = 0;
+}
 /* Trang riêng của một phim (#phim-<mã>). Tóm tắt và giải đáp viết bằng Markdown, bindMain đổ vào các ô data-mv-md */
 function moviePageHTML(id) {
   const back = '<p><a href="#phim">← Phim</a></p>', m = MOVIES.find(x => x.id === id);
   if (!m) return back + '<p class="muted">' + (DB.mode === "firebase" && !DB.moviesLoaded ? "Đang tải…" : "Không tìm thấy phim này, có thể đã bị xóa.") + "</p>";
   const qa = qaOf(m), ad = isAdmin(), mid = esc(m.id), info = [m.rel ? "Ngày chiếu: " + fmt(pd(m.rel)) : m.y ? "Năm: " + m.y : "", m.ord ? "Thứ tự trong dòng thời gian: " + m.ord : ""].filter(Boolean).join(" · ");
-  return back + '<article class="card blog"><h2>' + esc(m.t) + (m.y ? ' <span class="muted">(' + m.y + ")</span>" : "") + "</h2>" + mvTags(m) + (info ? '<div class="small muted">' + info + "</div>" : "") + mvEps(m)
+  const pic = picOf(m);
+  return back + '<article class="card blog"><div class="mv-top">' + (pic && pic.p ? '<button type="button" class="poster" data-pic="' + esc(pic.p) + '" aria-label="Xem poster">' + netImg(pic.p.replace("original_untouched", "medium_portrait"), "") + "</button>" : "") + '<div class="mv-i"><h2>' + esc(m.t) + (m.y ? ' <span class="muted">(' + m.y + ")</span>" : "") + "</h2>" + mvTags(m) + (info ? '<div class="small muted">' + info + "</div>" : "") + mvEps(m)
     + '<div class="row small">' + (safeUrl(m.u) ? '<a class="btn sm" href="' + esc(safeUrl(m.u)) + '" target="_blank" rel="noopener">▶ Mở link phim</a>' : "") + mvSeenBtn(m)
-      + (ad ? '<button type="button" class="link-btn" data-mv-edit="' + mid + '">Sửa</button><button type="button" class="link-btn danger" data-mv-del="' + mid + '">Xóa</button>' : "") + "</div>"
+      + (ad ? '<button type="button" class="link-btn" data-mv-edit="' + mid + '">Sửa</button><button type="button" class="link-btn danger" data-mv-del="' + mid + '">Xóa</button>' : "") + "</div></div></div>" + mvPicsHTML(m)
     + "<h3>Tóm tắt</h3>" + (m.sum ? '<div class="md" data-mv-md="sum">Đang tải…</div>' : '<p class="muted" style="margin:0">Chưa có tóm tắt.' + (ad ? " Bấm Sửa để viết." : "") + "</p>")
     + '<div class="spread"><h3>Thắc mắc & giải đáp</h3>' + (ad ? '<button type="button" class="sm" data-qa="' + mid + '|-1">+ Thắc mắc</button>' : "") + "</div>"
     + (qa.length ? qa.map((x, i) => '<div class="qa"><b>' + esc(x.q) + "</b>" + (x.a ? '<div class="md" data-mv-md="' + i + '">Đang tải…</div>' : '<p class="muted">Chưa có giải đáp.</p>')
-      + (ad ? '<button type="button" class="link-btn small" data-qa="' + mid + "|" + i + '">' + (x.a ? "Sửa" : "Thêm giải đáp") + "</button>" : "") + "</div>").join("") : '<p class="muted" style="margin:0">Chưa có thắc mắc nào.</p>') + "</article>";
+      + (ad ? '<button type="button" class="link-btn small" data-qa="' + mid + "|" + i + '">' + (x.a ? "Sửa" : "Thêm giải đáp") + "</button>" : "") + "</div>").join("") : '<p class="muted" style="margin:0">Chưa có thắc mắc nào.</p>')
+    + (pic ? '<div class="small muted">Nguồn ảnh: Wikipedia, Wikimedia Commons' + (pic.u ? ', <a href="' + esc(pic.u) + '" target="_blank" rel="noopener">TVMaze</a> (CC BY-SA)' : ", TVMaze, trailer trên YouTube") + ".</div>" : "") + "</article>";
 }
 function moviesHTML() {
   const ad = isAdmin(), one = MOVIES.filter(m => !m.eps), tvs = MOVIES.filter(m => m.eps && !mvSoon(m)), seen = one.filter(m => m.seen).length, total = one.filter(m => m.seen || !mvSoon(m)).length;
@@ -3344,7 +3389,13 @@ function bindMain(tab) {
   each("[data-mv-new]", () => openMovieEditor(""));
   each("[data-mv-edit]", b => openMovieEditor(b.dataset.mvEdit));
   each("[data-mv-del]", b => { const m = MOVIES.find(x => x.id === b.dataset.mvDel); if (m && confirm("Xóa phim \"" + m.t + "\"?")) colWrite("movies", m.id, null, "Đã xóa").then(ok => { if (ok && route().k === m.id) location.hash = "phim"; }); });
-  if (tab === "phim" && route().k) { const m = MOVIES.find(x => x.id === route().k); $$("[data-mv-md]").forEach(el => mdInto(el, el.dataset.mvMd === "sum" ? m.sum : qaOf(m)[+el.dataset.mvMd].a)); }
+  if (tab === "phim" && route().k) { const m = MOVIES.find(x => x.id === route().k); $$("[data-mv-md]").forEach(el => el.dataset.mvMd === "sum" ? mdInto(el, m.sum).then(() => mvEpPics(el, m)) : mdInto(el, qaOf(m)[+el.dataset.mvMd].a));
+    if (m && !mvPics) loadMvPics().then(() => { if (route().k === m.id && picOf(m)) renderSoon(); }); }
+  each("[data-act]", b => openActor(b.dataset.act));
+  each("[data-act-all]", b => { mvCastAll = b.dataset.actAll; render(); });
+  each("[data-pic]", b => openLightbox(b.dataset.pic, (MOVIES.find(x => x.id === route().k) || {}).t || ""));
+  $$("#panel .act-i img").forEach(i => imgRetry(i, () => i.remove()));
+  $$("[data-pic] img").forEach(i => imgRetry(i, () => i.parentNode.remove()));
   each("[data-mv-seen]", b => { const m = MOVIES.find(x => x.id === b.dataset.mvSeen); if (m) colWrite("movies", m.id, m.eps ? epPatch(m, m.seen ? [] : allEps(m.eps)) : { seen: m.seen ? 0 : Date.now() }); });
   each("[data-ep]", b => { const [id, n] = b.dataset.ep.split("|"), m = MOVIES.find(x => x.id === id); if (!m) return; const w = epSeen(m); colWrite("movies", id, epPatch(m, w.includes(+n) ? w.filter(x => x !== +n) : w.concat([+n]).sort((a, b) => a - b))); });
   each("[data-qa]", b => { const [id, i] = b.dataset.qa.split("|"); openQaEditor(id, +i); });
