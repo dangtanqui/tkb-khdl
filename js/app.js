@@ -1,6 +1,6 @@
 (function () {
 "use strict";
-const { SLOTS, C, ELECTIVES, PRESETS, SEM, ROSTER, ADMIN_HASH } = window.KHDL;
+const { SLOTS, C, ELECTIVES, PRESETS, SEM, ROSTER, ADMIN_HASH, MARVEL } = window.KHDL;
 
 /* ================= helpers ================= */
 const $ = (s, r = document) => r.querySelector(s);
@@ -96,11 +96,12 @@ applyTheme();
       rd (thông báo đã đọc), pop (lần cuối đóng hộp tin mới), cr (đã đọc chat đến lúc nào), evd (bài đã nộp).
       Gom phần của thành viên vào một tài liệu mỗi người để mỗi lần mở trang chỉ đọc khoảng 15 tài liệu (gói miễn phí đủ dùng).
    3. news/{id} (bảng tin, có ảnh) và chat/{id} (tin nhắn): mỗi bài, mỗi tin một tài liệu, chỉ tải 40 bài và 80 tin gần nhất.
-   4. fund/{id} (sổ quỹ: ai cũng thêm được, chỉ admin sửa, xóa) và movies/{id} (phim: chỉ admin ghi, tắt tính năng thì chỉ admin đọc). */
+   4. fund/{id} (sổ quỹ: ai cũng thêm được, chỉ admin sửa, xóa) và movies/{id} (phim: chỉ admin ghi, tắt tính năng thì chỉ admin đọc).
+      receipts/{id} (ảnh hóa đơn của sổ quỹ) và album/{id} (ảnh kỷ niệm): chỉ tải khi cần xem. */
 const DEL = { __del: 1 };
 let STATE = normState({});
 let PROF = {}, AVL = {}; /* hồ sơ, ảnh kiểu cũ */
-let NEWS = [], CHAT = [], FUND = [], MOVIES = [];
+let NEWS = [], CHAT = [], FUND = [], MOVIES = [], ALBUM = [];
 const DB = { mode: "demo", fs: null, ref: null, auth: null, error: "", loaded: false, profLoaded: false, newsLoaded: false, denied: new Set() };
 const rulesOld = () => DB.denied.size > 0;
 
@@ -116,6 +117,7 @@ function normState(s) {
     att: s.att || {},
     polls: Array.isArray(s.polls) ? s.polls : [],
     features: s.features || {},
+    duty: s.duty || {},
     pins: s.pins || {}, /* tin được admin ghim trên Bảng tin: { "n_<id>" | "b_<id>": thời điểm ghim } */
     /* Thư mục Drive chung để cả lớp tải ảnh slide, file lên. Admin sửa ở tab Quản lý. */
     upload: typeof s.upload === "string" ? s.upload : DEF_UPLOAD
@@ -198,7 +200,8 @@ function setCol(col, list) {
   list = list.filter(x => x && typeof x.h === "string" && typeof x.t === "string" && x.at);
   if (col === "news") { NEWS = list.sort((a, b) => b.at - a.at); DB.newsLoaded = true; renderSoon(); }
   else if (col === "fund") { FUND = list; renderSoon(); }
-  else if (col === "movies") { MOVIES = list.sort((a, b) => (a.ord || 1e4) - (b.ord || 1e4) || a.at - b.at); renderSoon(); }
+  else if (col === "movies") { MOVIES = list; renderSoon(); }
+  else if (col === "album") { ALBUM = list.sort((a, b) => b.at - a.at); renderSoon(); }
   else { CHAT = list.sort((a, b) => a.at - b.at); chatChanged(); }
 }
 
@@ -299,7 +302,8 @@ function initData() {
   NEWS = docsToList(store.get("khdl-demo-news", {})).sort((a, b) => b.at - a.at);
   CHAT = docsToList(store.get("khdl-demo-chat", {})).sort((a, b) => a.at - b.at);
   FUND = docsToList(store.get("khdl-demo-fund", {}));
-  MOVIES = docsToList(store.get("khdl-demo-movies", {})).sort((a, b) => (a.ord || 1e4) - (b.ord || 1e4) || a.at - b.at);
+  MOVIES = docsToList(store.get("khdl-demo-movies", {}));
+  ALBUM = docsToList(store.get("khdl-demo-album", {})).sort((a, b) => b.at - a.at);
   DB.loaded = DB.profLoaded = DB.newsLoaded = true; markReady();
   session.realAdmin = !!store.get("khdl-demo-admin", false) && !!session.user && session.user.h === ADMIN_HASH;
 }
@@ -331,8 +335,9 @@ function semOf(dateStr) {
 function semRows(sem) {
   const rows = (sem.rows || []).slice();
   const have = new Set(rows.filter(r => r.type === "week").map(r => r.fri));
-  for (const k in STATE.overrides) {
-    const m = k.match(/^d(\d{4})(\d{2})(\d{2})s(\d)$/);
+  for (const k in MOV) {
+    if (!MOV[k].c) continue; /* không có môn thì không phải buổi học bù */
+    const m = k.match(/^d(\d{4})(\d{2})(\d{2})s(\d{1,2})$/);
     if (!m) continue;
     const fri = m[1] + "-" + m[2] + "-" + m[3];
     if (have.has(fri) || semOf(fri).id !== sem.id) continue;
@@ -343,19 +348,19 @@ function semRows(sem) {
   return rows;
 }
 /* Đổi lịch từng buổi: admin ghi ở khdl/state (overrides), thành viên ghi trong hồ sơ của mình (ovr).
-   Thay đổi mới nhất thắng, để hôm admin vắng thì bạn khác cập nhật được lời cô dặn. Môn học bù (c) chỉ admin đổi. */
+   Thay đổi mới nhất thắng, để hôm admin vắng thì bạn khác cập nhật được lời cô dặn.
+   Môn của buổi học bù (c): lấy của admin nếu có, không thì của bạn đã thêm buổi đó, để người sau sửa phòng, giờ không làm mất môn. */
 let MOV = {};
 function buildMov() {
-  const m = {};
-  for (const k in STATE.overrides) { const o = STATE.overrides[k]; if (o) m[k] = Object.assign({}, o, { by: "", at: o.at || 0 }); }
-  activeProfiles().forEach(([h, p]) => {
-    for (const k in (p.ovr || {})) {
-      const o = p.ovr[k], cur = m[k];
-      if (!o || !/^d\d{8}s\d$/.test(k) || (cur && (o.at || 0) <= cur.at)) continue;
-      m[k] = Object.assign({}, cur || {}, o, { c: cur ? cur.c : undefined, by: h, at: o.at || 0 });
-    }
-  });
-  MOV = m;
+  const all = {}, add = (k, o, by) => { if (o && /^d\d{8}s\d{1,2}$/.test(k)) (all[k] = all[k] || []).push(Object.assign({}, o, { by, at: o.at || 0 })); };
+  for (const k in STATE.overrides) add(k, STATE.overrides[k], "");
+  activeProfiles().forEach(([h, p]) => { for (const k in (p.ovr || {})) add(k, p.ovr[k], h); });
+  MOV = {};
+  for (const k in all) {
+    const l = all[k].sort((a, b) => b.at - a.at || !!a.by - !!b.by); /* mới nhất trước; cùng lúc thì admin trước */
+    const src = l.find(o => !o.by && C[o.c]) || l.find(o => C[o.c]);
+    MOV[k] = Object.assign({}, l[0], { c: src ? src.c : undefined });
+  }
 }
 /* Mục cũ admin tạo trong khdl/state (bình chọn, tài liệu, lịch thi) chỉ ghi được khi đăng nhập admin bằng mật khẩu.
    Để Quí vào dạng thành viên vẫn sửa, xóa được: bản sửa lưu trong hồ sơ của admin, cùng mã, đè lên bản cũ; { del: true } nghĩa là đã xóa. */
@@ -392,7 +397,7 @@ function cellAt(row, i) {
   const sem = semOf(row.fri);
   const slot = SLOTS[i];
   const day = addD(pd(row.fri), slot.d);
-  const s = { key, row, i, slot, sem, c: null, mode: null, hol: null, room: "", link: "", note: "", changed: !!ov, tc: null,
+  const s = { key, row, i, slot, sem, c: null, mode: null, hol: null, room: "", link: "", note: "", changed: !!ov, extra: !base && !!ov, tc: null,
     at: new Date(day.getFullYear(), day.getMonth(), day.getDate(), slot.sh, slot.sm),
     end: new Date(day.getFullYear(), day.getMonth(), day.getDate(), slot.eh, slot.em) };
   if (base) {
@@ -424,7 +429,7 @@ function allSessions() {
   const out = [];
   SEM.forEach(sem => semRows(sem).forEach(r => {
     if (r.type !== "week") return;
-    for (let i = 0; i < 6; i++) { const s = cellAt(r, i); if (s) out.push(s); }
+    for (let i = 0; i < SLOTS.length; i++) { const s = cellAt(r, i); if (s) out.push(s); }
   }));
   return out.sort((a, b) => a.at - b.at);
 }
@@ -433,7 +438,7 @@ function findRowByFri(fri) {
   return semRows(sem).find(r => r.type === "week" && r.fri === fri) || { type: "week", fri, cells: [null, null, null, null, null, null], extra: true };
 }
 function sessionByKey(key) {
-  const m = String(key).match(/^d(\d{4})(\d{2})(\d{2})s(\d)$/); if (!m) return null;
+  const m = String(key).match(/^d(\d{4})(\d{2})(\d{2})s(\d{1,2})$/); if (!m) return null;
   return cellAt(findRowByFri(m[1] + "-" + m[2] + "-" + m[3]), +m[4]);
 }
 function allBands() {
@@ -675,8 +680,8 @@ function vote(own, pid, i) {
   else p.opts.forEach((_, j) => { v["o" + j] = j === i && !mine ? Date.now() : DEL; });
   pmine({ votes: { [pid]: v } });
 }
-function openPollEditor(own, id) {
-  const p = (id && findPoll(own, id)) || { multi: false, cap: 0, opts: [] };
+function openPollEditor(own, id, preset) {
+  const p = (id && findPoll(own, id)) || preset || { multi: false, cap: 0, opts: [] };
   const dlg = $("#dlg");
   dlg.innerHTML = '<form method="dialog" id="f-poll"><h3>' + (id ? "Sửa" : "Tạo") + " bình chọn</h3>"
     + '<label class="f" for="pl-q">Câu hỏi<input type="text" id="pl-q" value="' + esc(p.q || "") + '" placeholder="Ví dụ: Đăng ký đề tài tiểu luận Triết học" required></label>'
@@ -914,7 +919,8 @@ const billSeg = cur => '<nav class="seg" aria-label="Chia tiền">' + [["chia-ti
   .map(([id, n]) => '<a href="#' + id + '"' + (id === cur ? ' aria-current="page"' : "") + ">" + n + "</a>").join("") + "</nav>";
 function fundRowHTML(x) {
   const info = [x.who ? (x.k === "chi" ? "Chi cho: " : "Từ: ") + esc(x.who) : "", x.note ? linkify(x.note) : "",
-    safeUrl(x.u) ? '<a href="' + esc(safeUrl(x.u)) + '" target="_blank" rel="noopener">Xem hóa đơn</a>' : ""].filter(Boolean).join(" · ");
+    x.ri ? '<button type="button" class="link-btn" data-receipt="' + esc(x.id) + '">🧾 Ảnh hóa đơn</button>' : "",
+    safeUrl(x.u) ? '<a href="' + esc(safeUrl(x.u)) + '" target="_blank" rel="noopener">Link hóa đơn</a>' : ""].filter(Boolean).join(" · ");
   return '<li class="fd ' + x.k + '"><div class="fd-b"><div class="small muted">' + fmt(pd(x.d)) + "</div><b>" + esc(x.t) + "</b>"
     + (info ? '<div class="small">' + info + "</div>" : "")
     + '<div class="small muted">Ghi bởi ' + esc(dispName(x.h) || "Thành viên cũ") + ", " + fmtTime(x.at) + (x.ed ? " · admin đã sửa " + fmtTime(x.ed) : "") + "</div>"
@@ -925,7 +931,7 @@ function fundHTML() {
   const head = billSeg("so-quy") + '<div class="spread"><h2>Sổ quỹ lớp</h2>';
   if (DB.denied.has("fund")) return head + '</div><p class="muted">Sổ quỹ chưa bật. Admin cần dán lại file firestore.rules mới trên Firebase.</p>';
   const rows = fundRows(), thu = fundSum(rows, "thu"), chi = fundSum(rows, "chi"), left = thu - chi;
-  return head + '<div class="row"><button type="button" data-fund-new="thu">+ Ghi khoản thu</button><button type="button" class="primary" data-fund-new="chi">+ Ghi khoản chi</button></div></div>'
+  return head + '<div class="row">' + (rows.length ? '<button type="button" data-fund-xls>⬇ Excel</button>' : "") + '<button type="button" data-fund-new="thu">+ Ghi khoản thu</button><button type="button" class="primary" data-fund-new="chi">+ Ghi khoản chi</button></div></div>'
     + '<p class="sub">Tiền quỹ thu vào, chi ra bao nhiêu, còn lại bao nhiêu, cả lớp cùng xem. Ai cũng ghi được và mỗi dòng đều hiện tên người ghi. <b>Chỉ admin sửa hoặc xóa được</b>, nên ghi nhầm thì nhắn ' + esc(dispName(ADMIN_HASH) || "admin") + ".</p>"
     + '<div class="stats fund-stats"><div><b>' + money(thu) + "</b><span>đã thu</span></div><div><b>" + money(chi) + '</b><span>đã chi</span></div><div class="' + (left < 0 ? "neg" : "left") + '"><b>' + money(left) + "</b><span>" + (left < 0 ? "quỹ đang âm" : "còn lại") + "</span></div></div>"
     + (rows.length ? '<ul class="fund card">' + rows.reverse().map(fundRowHTML).join("") + "</ul>" : '<p class="muted">Chưa có khoản nào.</p>');
@@ -942,11 +948,25 @@ function openFundEditor(kind, id, preset) {
     + '<label class="f" for="fd-d">Ngày ' + (chi ? "chi" : "thu") + '<input type="date" id="fd-d" value="' + esc(x.d) + '" required></label></div>'
     + '<p class="small muted" id="fd-calc" style="margin:0"></p>'
     + '<label class="f" for="fd-w">' + (chi ? "Đưa tiền cho ai, mua ở đâu" : "Nhận từ ai") + ' (không bắt buộc)<input type="text" id="fd-w" maxlength="80" value="' + esc(x.who || "") + '"></label>'
-    + '<label class="f" for="fd-u">Link ảnh hóa đơn (không bắt buộc)<input type="url" id="fd-u" value="' + esc(x.u || "") + '" placeholder="https://drive.google.com/..."></label>'
+    + '<label class="f" for="fd-img">Ảnh hóa đơn (không bắt buộc)<input type="file" id="fd-img" accept="image/*"></label><div class="nw-prev" id="fd-prev"></div>'
+    + '<label class="f" for="fd-u">Hoặc link hóa đơn<input type="url" id="fd-u" value="' + esc(x.u || "") + '" placeholder="https://drive.google.com/..."></label>'
     + '<label class="f" for="fd-n">Ghi chú (không bắt buộc)<input type="text" id="fd-n" maxlength="300" value="' + esc(x.note || "") + '"></label>'
     + (isAdmin() ? "" : '<p class="sub" style="margin:0">Kiểm tra kỹ trước khi lưu: sau khi lưu chỉ admin sửa, xóa được.</p>')
     + '<div class="row"><button class="primary" type="submit">Lưu</button><button type="button" id="fd-close">Hủy</button></div></form>';
   dlg.showModal();
+  let img; /* undefined = giữ nguyên, null = bỏ ảnh, chuỗi = ảnh mới */
+  const prev = () => {
+    const has = img || (img === undefined && old && old.ri);
+    $("#fd-prev").innerHTML = has ? '<span class="nw-th">' + (img ? '<img src="' + img + '" alt="Hóa đơn">' : '<span class="small muted">Đang có ảnh hóa đơn</span>') + '<button type="button" class="x" id="fd-rm" aria-label="Bỏ ảnh">×</button></span>' : "";
+    const rm = $("#fd-rm"); if (rm) rm.addEventListener("click", () => { img = old && old.ri ? null : undefined; $("#fd-img").value = ""; prev(); });
+  };
+  prev();
+  $("#fd-img").addEventListener("change", async e => {
+    const f = e.target.files && e.target.files[0], go = $('#f-fund [type="submit"]'); if (!f) return;
+    go.disabled = true;
+    try { img = await shrinkPhoto(f, 200000); prev(); } catch (ex) { toast("Không đọc được ảnh này. Thử ảnh JPG hoặc PNG khác."); }
+    go.disabled = false;
+  });
   const calc = () => { const a = +$("#fd-a").value || 0; $("#fd-calc").textContent = a ? "= " + money(a) : ""; };
   calc();
   $("#fd-a").addEventListener("input", calc);
@@ -960,8 +980,9 @@ function openFundEditor(kind, id, preset) {
     if (u && !safeUrl(u)) { toast("Link phải bắt đầu bằng https://"); return; }
     const item = { h: old ? old.h : me(), k: x.k, t, amt, d, who: $("#fd-w").value.trim().slice(0, 80), u: safeUrl(u), note: $("#fd-n").value.trim().slice(0, 300), at: old ? old.at : Date.now() };
     if (old) item.ed = Date.now();
+    if (img) item.ri = true; else if (img === null) item.ri = false;
     dlg.close();
-    colWrite("fund", id || uid(), item, old ? "Đã sửa" : "Đã ghi vào sổ quỹ. Cả lớp thấy ở chuông thông báo.");
+    fundWrite(id || uid(), item, img, old ? "Đã sửa" : "Đã ghi vào sổ quỹ. Cả lớp thấy ở chuông thông báo.");
   });
 }
 /* Chuyển tiền đã nhận của một khoản thu vào sổ quỹ. Người thu cũng đóng phần mình nên cộng luôn phần đó. */
@@ -970,12 +991,203 @@ function billToFund(b) {
   openFundEditor("thu", "bill_" + b.id, { t: b.t, amt: n * b.per, note: n + "/" + b.ppl.length + " người × " + money(b.per) });
 }
 
+/* ================= xuất sổ quỹ ra Excel ================= */
+/* Tự dựng file .xlsx (một file zip không nén chứa XML), không cần thư viện ngoài.
+   Ô là số, chữ, hoặc { v, s, f }: s = kiểu (1 đậm, 2 tiền, 3 ngày, 4 tiền đậm), f = công thức. */
+function xlsxBlob(rows, widths) {
+  const enc = new TextEncoder();
+  const X = s => esc(String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ""));
+  const col = i => String.fromCharCode(65 + i);
+  const cell = (c, r, i) => {
+    if (c === "" || c == null) return "";
+    const o = typeof c === "object" ? c : { v: c }, ref = ' r="' + col(i) + (r + 1) + '"' + (o.s ? ' s="' + o.s + '"' : "");
+    return typeof o.v === "number" ? "<c" + ref + ">" + (o.f ? "<f>" + o.f + "</f>" : "") + "<v>" + o.v + "</v></c>"
+      : "<c" + ref + ' t="inlineStr"><is><t xml:space="preserve">' + X(o.v) + "</t></is></c>";
+  };
+  const H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', NS = "http://schemas.openxmlformats.org/", M = NS + "spreadsheetml/2006/main", RD = NS + "officeDocument/2006/relationships", CT = "application/vnd.openxmlformats-officedocument.spreadsheetml.";
+  const xf = (n, f) => '<xf numFmtId="' + n + '" fontId="' + f + '" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>';
+  const files = {
+    "[Content_Types].xml": H + '<Types xmlns="' + NS + 'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="' + CT + 'sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="' + CT + 'worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="' + CT + 'styles+xml"/></Types>',
+    "_rels/.rels": H + '<Relationships xmlns="' + NS + 'package/2006/relationships"><Relationship Id="rId1" Type="' + RD + '/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+    "xl/workbook.xml": H + '<workbook xmlns="' + M + '" xmlns:r="' + RD + '"><sheets><sheet name="Sổ quỹ" sheetId="1" r:id="rId1"/></sheets></workbook>',
+    "xl/_rels/workbook.xml.rels": H + '<Relationships xmlns="' + NS + 'package/2006/relationships"><Relationship Id="rId1" Type="' + RD + '/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="' + RD + '/styles" Target="styles.xml"/></Relationships>',
+    "xl/styles.xml": H + '<styleSheet xmlns="' + M + '"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5">' + xf(0, 0) + xf(0, 1) + xf(3, 0) + xf(164, 0) + xf(3, 1) + "</cellXfs></styleSheet>",
+    "xl/worksheets/sheet1.xml": H + '<worksheet xmlns="' + M + '"><cols>' + widths.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>').join("") + "</cols><sheetData>"
+      + rows.map((r, n) => '<row r="' + (n + 1) + '">' + r.map((c, i) => cell(c, n, i)).join("") + "</row>").join("") + "</sheetData></worksheet>"
+  };
+  const crc = b => { let c = -1; for (const x of b) { c ^= x; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (c & 1 ? 0xEDB88320 : 0); } return (c ^ -1) >>> 0; };
+  const le = (...p) => { const o = []; p.forEach(([v, n]) => { for (let i = 0; i < n; i++) o.push((v >>> (8 * i)) & 255); }); return new Uint8Array(o); };
+  const body = [], dir = []; let at = 0, dirLen = 0; const names = Object.keys(files);
+  names.forEach(name => {
+    const nm = enc.encode(name), d = enc.encode(files[name]);
+    /* 0x0800: tên file dạng UTF-8 · 0x0021: ngày 01/01/1980 */
+    const common = [[20, 2], [0x0800, 2], [0, 2], [0, 2], [0x0021, 2], [crc(d), 4], [d.length, 4], [d.length, 4], [nm.length, 2], [0, 2]];
+    const a = le([0x04034b50, 4], ...common), b = le([0x02014b50, 4], [20, 2], ...common, [0, 2], [0, 2], [0, 2], [0, 4], [at, 4]);
+    body.push(a, nm, d); dir.push(b, nm); at += a.length + nm.length + d.length; dirLen += b.length + nm.length;
+  });
+  return new Blob([...body, ...dir, le([0x06054b50, 4], [0, 2], [0, 2], [names.length, 2], [names.length, 2], [dirLen, 4], [at, 4], [0, 2])], { type: CT + "sheet" });
+}
+function exportFund() {
+  const rows = fundRows(); if (!rows.length) { toast("Sổ quỹ chưa có khoản nào."); return; }
+  const B = v => ({ v, s: 1 }), m = v => ({ v, s: 2 }), HEAD = 4, a = HEAD + 1, z = HEAD + rows.length;
+  const thu = fundSum(rows, "thu"), chi = fundSum(rows, "chi");
+  const serial = d => { const t = pd(d); return Math.round((Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - Date.UTC(1899, 11, 30)) / 864e5); };
+  const out = [[B("Sổ quỹ lớp Thạc sĩ KHDL"), "", "Xuất lúc " + fmtTime(Date.now())],
+    [B("Tổng"), "", "", { v: thu, s: 4, f: "SUM(D" + a + ":D" + z + ")" }, { v: chi, s: 4, f: "SUM(E" + a + ":E" + z + ")" }, { v: thu - chi, s: 4, f: "D2-E2" }], [],
+    ["Ngày", "Loại", "Nội dung", "Thu", "Chi", "Còn lại", "Chi cho / nhận từ", "Ghi chú", "Hóa đơn", "Ghi bởi", "Ghi lúc", "Admin sửa lúc"].map(B)]
+    .concat(rows.map(x => [{ v: serial(x.d), s: 3 }, x.k === "thu" ? "Thu" : "Chi", x.t, x.k === "thu" ? m(x.amt) : "", x.k === "chi" ? m(x.amt) : "", m(x.bal), x.who || "", x.note || "",
+      [x.ri ? "Có ảnh trên trang" : "", x.u || ""].filter(Boolean).join(" · "), dispName(x.h) || "Thành viên cũ", fmtTime(x.at), x.ed ? fmtTime(x.ed) : ""]));
+  const el = document.createElement("a"); el.href = URL.createObjectURL(xlsxBlob(out, [12, 7, 36, 13, 13, 13, 24, 30, 24, 12, 17, 17]));
+  el.download = "so-quy-" + ymd(new Date()) + ".xlsx"; el.click(); setTimeout(() => URL.revokeObjectURL(el.href), 10000);
+}
+/* Ảnh hóa đơn nằm riêng ở receipts/{mã dòng sổ quỹ}, chỉ tải khi bấm xem để mở trang không bị nặng.
+   Dòng sổ và ảnh ghi cùng một lượt: img = ảnh mới, null = bỏ ảnh, undefined = giữ nguyên. item = null là xóa dòng. */
+async function fundWrite(id, item, img, msg) {
+  try {
+    if (DB.mode === "firebase") {
+      const b = DB.fs.batch(), f = DB.fs.collection("fund").doc(id), r = DB.fs.collection("receipts").doc(id);
+      if (item) b.set(f, item, { merge: true }); else b.delete(f);
+      if (img) b.set(r, { img, at: Date.now() }); else if (img === null) b.delete(r);
+      await b.commit();
+    } else {
+      const rs = store.get("khdl-demo-receipts", {});
+      if (img) rs[id] = { img }; else if (img === null) delete rs[id];
+      store.set("khdl-demo-receipts", rs); return colWrite("fund", id, item, msg);
+    }
+    toast(msg);
+  } catch (e) { saveErr(e); }
+}
+async function openReceipt(id) {
+  const x = FUND.find(y => y.id === id); if (!x) return;
+  try {
+    const d = DB.mode === "firebase" ? (await DB.fs.collection("receipts").doc(id).get()).data() : store.get("khdl-demo-receipts", {})[id];
+    if (d && AV_OK.test(d.img || "")) openLightbox(d.img, "Hóa đơn: " + x.t + " · " + money(x.amt)); else toast("Không tìm thấy ảnh hóa đơn.");
+  } catch (e) { console.error(e); toast("Không tải được ảnh. Kiểm tra mạng rồi thử lại."); }
+}
+
+/* ================= trực nhật (admin bật ở tab Quản lý) ================= */
+/* khdl/state.duty: n (số người mỗi ngày), tasks (việc cần làm), days { "YYYY-MM-DD": [mã người] }. Chỉ admin chia.
+   Lưu hẳn từng ngày thay vì tính xoay vòng, để lịch học đổi thì người đã được phân công không bị xáo. */
+const featOn = k => !!STATE.features[k];
+const dutyOf = day => ((STATE.duty.days || {})[day] || []).filter(h => memberName(h));
+/* Các ngày học trên lớp từ hôm nay trở đi: [["2027-01-09", [buổi, buổi]], …] */
+function classDays() {
+  const m = {}, t = ymd(new Date());
+  allSessions().forEach(s => { const d = ymd(s.at); if (s.mode === "off" && s.c && d >= t) (m[d] = m[d] || []).push(s); });
+  return Object.entries(m);
+}
+function autoDuty(reset) {
+  const n = STATE.duty.n || 2, t = ymd(new Date()), cnt = {}, last = {}, days = {}, old = STATE.duty.days || {};
+  const mem = allMembers().map(m => m.h); mem.forEach(h => { cnt[h] = 0; last[h] = ""; });
+  Object.keys(old).sort().forEach(d => { if (reset && d >= t) { days[d] = DEL; return; } old[d].forEach(h => { if (h in cnt) { cnt[h]++; if (d > last[h]) last[h] = d; } }); });
+  let k = 0;
+  for (const [d, ss] of classDays().slice(0, 10)) {
+    if (!reset && dutyOf(d).length) continue;
+    /* Bỏ người đã báo vắng hôm đó; ưu tiên người trực ít nhất, rồi người lâu chưa trực nhất */
+    const away = new Set(ss.flatMap(s => absList(s.key).map(x => x.h)));
+    const pick = mem.filter(h => !away.has(h)).sort((a, b) => cnt[a] - cnt[b] || last[a].localeCompare(last[b])).slice(0, n);
+    pick.forEach(h => { cnt[h]++; last[h] = d; }); days[d] = pick; k++;
+  }
+  if (!k) { toast("Các ngày học sắp tới đều đã có người trực."); return; }
+  patch({ duty: { days } }, "Đã chia trực nhật cho " + k + " ngày");
+}
+const dayName = d => { const t = pd(d); return DOW[t.getDay()] + " " + fmtShort(t); };
+function dutyHTML() {
+  const ad = isAdmin(), D = STATE.duty, t = ymd(new Date()), up = classDays(), have = new Set(up.map(x => x[0]));
+  /* Ngày đã phân công nhưng lịch học đổi (nghỉ, online) thì vẫn hiện để biết */
+  const all = up.slice(0, 10).concat(Object.keys(D.days || {}).filter(d => !have.has(d) && d >= ymd(addD(new Date(), -14)) && dutyOf(d).length).map(d => [d, []])).sort((a, b) => a[0].localeCompare(b[0]));
+  const cnt = {}; Object.keys(D.days || {}).forEach(d => dutyOf(d).forEach(h => (cnt[h] = (cnt[h] || 0) + 1)));
+  return "<h2>Trực nhật</h2>" + (D.tasks ? '<div class="card"><div class="eyebrow">Việc cần làm</div><p class="post-t">' + linkify(D.tasks) + "</p></div>" : "")
+    + (ad ? '<form id="f-duty" class="card panel"><div class="grid-form"><label class="f" for="du-n">Số người mỗi ngày<input type="number" id="du-n" min="1" max="10" value="' + (D.n || 2) + '"></label>'
+      + '<label class="f" for="du-t">Việc cần làm<textarea id="du-t" rows="2" maxlength="500" placeholder="Ví dụ: Lau bảng, mang nước cho thầy cô, tắt quạt và máy chiếu">' + esc(D.tasks || "") + "</textarea></label></div>"
+      + '<div class="row"><button type="submit">Lưu</button><button type="button" class="primary" id="du-auto">Chia các ngày còn trống</button><button type="button" id="du-reset">Chia lại từ đầu</button></div></form>' : "")
+    + (all.length ? '<div class="evs">' + all.map(([d, ss]) => {
+      const ps = dutyOf(d), mine = ps.includes(me()), done = ps.filter(h => (P(h).dty || {})[d]);
+      return '<div class="ev' + (d < t ? " past" : "") + '"><div class="ev-cd">' + dayName(d) + '</div><div class="ev-b"><div class="small muted">'
+        + (ss.length ? esc(Array.from(new Set(ss.map(s => C[s.c].n + (s.room ? " · " + s.room : "")))).join(", ")) : d < t ? "Đã qua" : "Không còn buổi trên lớp") + "</div>"
+        + (ps.length ? peopleHTML(ps) : '<span class="muted">Chưa phân công</span>') + (done.length ? '<div class="small">✓ Đã trực: ' + done.map(h => esc(dispName(h))).join(", ") + "</div>" : "")
+        + '<div class="acts">' + (mine && d <= t ? '<button type="button" class="link-btn" data-duty-done="' + d + '">' + (done.includes(me()) ? "Bỏ đánh dấu" : "✓ Mình đã trực") + "</button>" : "")
+        + (ad ? '<button type="button" class="link-btn" data-duty-edit="' + d + '">Đổi người</button>' : "") + "</div></div></div>";
+    }).join("") + "</div>" : '<p class="muted">Chưa có buổi học trên lớp nào sắp tới.</p>')
+    + (Object.keys(cnt).length ? '<p class="small muted">Số ngày được phân công: ' + allMembers().map(m => esc(m.n) + " " + (cnt[m.h] || 0)).join(" · ") + "</p>" : "");
+}
+function openDutyEditor(d) {
+  const cur = dutyOf(d), dlg = $("#dlg");
+  dlg.innerHTML = '<form method="dialog" id="f-du"><h3>Trực nhật ' + dayName(d) + '</h3><div class="bl-grid">'
+    + allMembers().map(m => '<label><input type="checkbox" data-h="' + m.h + '"' + (cur.includes(m.h) ? " checked" : "") + "> " + esc(m.n) + "</label>").join("")
+    + '</div><div class="row"><button class="primary" type="submit">Lưu</button><button type="button" id="du-close">Hủy</button></div></form>';
+  dlg.showModal();
+  $("#du-close").addEventListener("click", () => dlg.close());
+  $("#f-du").addEventListener("submit", e => {
+    e.preventDefault(); const hs = $$("#f-du input:checked").map(x => x.dataset.h); dlg.close();
+    patch({ duty: { days: { [d]: hs.length ? hs : DEL } } }, "Đã lưu");
+  });
+}
+
+/* ================= album kỷ niệm (admin bật ở tab Quản lý) ================= */
+/* album/{id}: mỗi ảnh (nén) hoặc mỗi link album một tài liệu. Chỉ tải khi mở tab, mỗi lần 40 mục, để không tốn lượt đọc. */
+let albUnsub = null, albLimit = 40, albG = "";
+function syncAlbum(more) {
+  if (DB.mode !== "firebase") return;
+  const want = featOn("album") && currentTab() === "album";
+  if (albUnsub && (!featOn("album") || more)) { albUnsub(); albUnsub = null; if (!more) ALBUM = []; }
+  /* Bị từ chối thì thôi, đợi người dùng mở lại tab, không thử lại liên tục */
+  if (want && !albUnsub && !DB.denied.has("album")) albUnsub = DB.fs.collection("album").orderBy("at", "desc").limit(albLimit).onSnapshot(qs => {
+    const l = []; qs.forEach(d => l.push(Object.assign({}, d.data(), { id: d.id }))); DB.denied.delete("album"); setCol("album", l);
+  }, err => { console.error(err); albUnsub = null; if (err.code === "permission-denied") DB.denied.add("album"); renderSoon(); });
+}
+function albumHTML() {
+  if (DB.denied.has("album")) return '<h2>Album kỷ niệm</h2><p class="muted">Album chưa dùng được. Admin cần dán lại file firestore.rules mới trên Firebase.</p>';
+  const gs = Array.from(new Set(ALBUM.map(x => x.g).filter(Boolean)));
+  if (albG && !gs.includes(albG)) albG = "";
+  const show = ALBUM.filter(x => !albG || x.g === albG), by = {};
+  show.forEach(x => (by[x.g || ""] = by[x.g || ""] || []).push(x));
+  const chip = (v, n) => '<button type="button" class="preset" data-alb-g="' + esc(v) + '" aria-pressed="' + (v === albG) + '">' + esc(n) + "</button>";
+  const cap = x => '<div class="small">' + (x.t ? esc(x.t) + " · " : "") + '<span class="muted">' + esc(dispName(x.h)) + ", " + fmt(new Date(x.at)) + "</span>"
+    + (isAdmin() ? ' <button type="button" class="link-btn danger" data-alb-del="' + esc(x.id) + '">Xóa</button>' : "") + "</div>";
+  return '<div class="spread"><h2>Album kỷ niệm</h2><button type="button" class="primary" data-alb-new>+ Thêm ảnh</button></div>'
+    + '<p class="sub">Ai cũng thêm được ảnh hoặc link album. Chỉ admin xóa được, muốn gỡ ảnh thì nhắn admin.</p>'
+    + (gs.length > 1 ? '<div class="presets">' + chip("", "Tất cả") + gs.map(g => chip(g, g)).join("") + "</div>" : "")
+    + (show.length ? Object.keys(by).map(g => "<h3>" + esc(g || "Ảnh khác") + '</h3><div class="album">' + by[g].map(x => AV_OK.test(x.img || "")
+      ? '<div><button type="button" class="news-img" data-alb-open="' + esc(x.id) + '" aria-label="Phóng to ảnh"><img src="' + x.img + '" alt="' + esc(x.t) + '" loading="lazy"></button>' + cap(x) + "</div>"
+      : safeUrl(x.u) ? '<div><a class="btn" href="' + esc(safeUrl(x.u)) + '" target="_blank" rel="noopener">🖼️ Mở album</a>' + cap(x) + "</div>" : "").join("") + "</div>").join("") : '<p class="muted">Chưa có ảnh nào.</p>')
+    + (DB.mode === "firebase" && ALBUM.length >= albLimit ? '<div><button type="button" id="alb-more">Xem ảnh cũ hơn</button></div>' : "");
+}
+function openAlbumEditor() {
+  const dlg = $("#dlg"), gs = Array.from(new Set(ALBUM.map(x => x.g).filter(Boolean)));
+  dlg.innerHTML = '<form method="dialog" id="f-alb"><h3>Thêm vào album</h3>'
+    + '<label class="f" for="al-g">Dịp gì<input type="text" id="al-g" maxlength="60" list="al-gl" value="' + esc(albG) + '" placeholder="Ví dụ: Khai giảng, Liên hoan cuối kỳ"></label><datalist id="al-gl">' + gs.map(g => '<option value="' + esc(g) + '">').join("") + "</datalist>"
+    + '<label class="f" for="al-f">Ảnh (tối đa 10 ảnh mỗi lần)<input type="file" id="al-f" accept="image/*" multiple></label>'
+    + '<label class="f" for="al-u">Hoặc link album (Google Photos, Drive)<input type="url" id="al-u" placeholder="https://photos.app.goo.gl/..."></label>'
+    + '<label class="f" for="al-t">Chú thích (không bắt buộc)<input type="text" id="al-t" maxlength="200"></label>'
+    + '<p class="sub" style="margin:0">Ảnh được nén lại, nên giữ bản gốc trên Drive. Người ngoài rành kỹ thuật cũng có thể xem được, đừng đăng ảnh riêng tư.</p>'
+    + '<div class="row"><button class="primary" type="submit" id="al-go">Thêm</button><button type="button" id="al-close">Hủy</button></div></form>';
+  dlg.showModal();
+  $("#al-close").addEventListener("click", () => dlg.close());
+  $("#f-alb").addEventListener("submit", async e => {
+    e.preventDefault();
+    const fs = Array.from($("#al-f").files || []), u = $("#al-u").value.trim(), base = { h: me(), t: $("#al-t").value.trim().slice(0, 200), g: $("#al-g").value.trim().slice(0, 60) };
+    if (fs.length > 10) { toast("Chọn tối đa 10 ảnh mỗi lần."); return; }
+    if (u && !safeUrl(u)) { toast("Link phải bắt đầu bằng https://"); return; }
+    if (!fs.length && !u) { toast("Chọn ảnh hoặc dán link album."); return; }
+    $("#al-go").disabled = true; let n = 0;
+    for (const f of fs) {
+      toast("Đang tải ảnh " + (n + 1) + "/" + fs.length + "…");
+      let img; try { img = await shrinkPhoto(f, 300000); } catch (ex) { toast("Không đọc được ảnh " + f.name); continue; }
+      if (!(await colWrite("album", uid(), Object.assign({ img, at: Date.now() }, base)))) { $("#al-go").disabled = false; return; }
+      n++;
+    }
+    if (u && !(await colWrite("album", uid(), Object.assign({ u: safeUrl(u), at: Date.now() }, base)))) { $("#al-go").disabled = false; return; }
+    dlg.close(); if (n || u) toast("Đã thêm vào album");
+  });
+}
+
 /* ================= phim (sở thích của admin) ================= */
 /* movies/{id}: chỉ admin ghi. Khi tính năng đang tắt (features.movies), firestore.rules chặn luôn việc đọc,
    nên người khác không xem được kể cả khi đọc thẳng dữ liệu. Bật ở tab Quản lý thì cả lớp xem được. */
 const moviesOn = () => !!STATE.features.movies;
 const canMovies = () => isAdmin() || moviesOn();
-let movUnsub = null, mvFilter = "all", mvGroup = "";
+let movUnsub = null, mvFilter = "all", mvGroup = "", mvSort = "rel";
 function syncMovies() {
   if (DB.mode !== "firebase") return;
   const want = session.realAdmin || moviesOn();
@@ -986,31 +1198,72 @@ function syncMovies() {
     }, err => { console.error(err); movUnsub = null; MOVIES = []; if (session.realAdmin && err.code === "permission-denied") DB.denied.add("movies"); renderSoon(); });
   }
 }
+/* Ngày chiếu còn ở phía trước: chưa xem được, hiện đếm ngược */
+const mvSoon = m => !!m.rel && m.rel > ymd(new Date());
+const mvDays = m => Math.round((pd(m.rel) - dayStart(new Date())) / 864e5);
+const mvRel = m => m.rel || (m.y ? m.y + "-12-31" : "9999");
+const mvCmp = (a, b) => mvSort === "ord" ? (a.ord || 1e4) - (b.ord || 1e4) || mvRel(a).localeCompare(mvRel(b)) : mvRel(a).localeCompare(mvRel(b)) || a.at - b.at;
+/* Thêm danh sách Marvel (js/data.js). Mã cố định theo tên nên bấm lần nữa không bị trùng; phim đã tự thêm thì chỉ điền chỗ còn thiếu */
+function marvelTodo() {
+  const byT = {}; MOVIES.forEach(m => (byT[m.t.toLowerCase()] = m));
+  return MARVEL.map(([t, rel, ord], i) => {
+    const m = byT[t.toLowerCase()];
+    if (!m) return ["mcu_" + t.toLowerCase().replace(/[^a-z0-9]+/g, "_"), { h: me(), t, g: "Marvel", y: +rel.slice(0, 4), rel, ord, u: "", rate: 0, sum: "", seen: 0, at: Date.now() + i }];
+    const p = {}; if (!m.rel) { p.rel = rel; p.y = +rel.slice(0, 4); } if (!m.ord && ord) p.ord = ord; if (!m.g) p.g = "Marvel";
+    return Object.keys(p).length ? [m.id, p] : null;
+  }).filter(Boolean);
+}
+async function addMarvel() {
+  const todo = marvelTodo(); if (!todo.length) return;
+  if (!confirm("Thêm " + todo.length + " phim Marvel Studios (MCU) vào danh sách?")) return;
+  if (DB.mode !== "firebase") { for (const [id, p] of todo) await colWrite("movies", id, p); return; }
+  try { const b = DB.fs.batch(); todo.forEach(([id, p]) => b.set(DB.fs.collection("movies").doc(id), p, { merge: true })); await b.commit(); toast("Đã thêm " + todo.length + " phim"); } catch (e) { saveErr(e); }
+}
+/* Chọn vài phim rồi tạo bình chọn ở tab Bình chọn. Cả lớp bình chọn được kể cả khi trang Phim đang ẩn */
+function openMoviePoll() {
+  const list = MOVIES.filter(m => !m.seen).sort((a, b) => mvSoon(b) - mvSoon(a) || mvCmp(a, b)), dlg = $("#dlg");
+  if (list.length < 2) { toast("Cần ít nhất 2 phim chưa xem để bình chọn."); return; }
+  dlg.innerHTML = '<form method="dialog" id="f-mvp"><h3>Cho lớp bình chọn phim đi xem chung</h3><div class="bl-grid">'
+    + list.map(m => '<label><input type="checkbox" data-id="' + esc(m.id) + '"> ' + esc(m.t) + (mvSoon(m) ? " (chiếu " + fmt(pd(m.rel)) + ")" : "") + "</label>").join("")
+    + '</div><p class="sub" style="margin:0">Cả lớp chỉ thấy tên các phim bạn chọn ở đây.</p><div class="row"><button class="primary" type="submit">Tiếp tục</button><button type="button" id="mvp-close">Hủy</button></div></form>';
+  dlg.showModal();
+  $("#mvp-close").addEventListener("click", () => dlg.close());
+  $("#f-mvp").addEventListener("submit", e => {
+    e.preventDefault(); const ids = $$("#f-mvp input:checked").map(x => x.dataset.id);
+    if (ids.length < 2) { toast("Chọn ít nhất 2 phim."); return; }
+    dlg.close();
+    openPollEditor("", "", { q: "Đi xem phim chung: chọn phim nào?", multi: true, cap: 0, opts: list.filter(m => ids.includes(m.id)).map(m => m.t + (mvSoon(m) ? " (chiếu " + fmt(pd(m.rel)) + ")" : "")) });
+  });
+}
 const qaOf = m => Array.isArray(m.qa) ? m.qa.filter(x => x && x.q) : [];
 function movieHTML(m) {
   const id = esc(m.id), qa = qaOf(m), ad = isAdmin();
-  return '<article class="movie card' + (m.seen ? " seen" : "") + '"><div><h3>' + (m.ord ? '<span class="muted">' + m.ord + ".</span> " : "") + esc(m.t) + (m.y ? ' <span class="muted">(' + m.y + ")</span>" : "") + "</h3>"
+  return '<article class="movie card' + (m.seen ? " seen" : "") + '"><div><h3>' + (mvSort === "ord" && m.ord ? '<span class="muted">' + m.ord + ".</span> " : "") + esc(m.t) + (m.y ? ' <span class="muted">(' + m.y + ")</span>" : "") + "</h3>"
     + '<div class="row small muted">' + (m.g ? '<span class="tag kind">' + esc(m.g) + "</span>" : "")
-    + (m.seen ? '<span class="tag offl">✓ Đã xem ' + fmt(new Date(m.seen)) + "</span>" : '<span class="tag self">Chưa xem</span>')
+    + (m.seen ? '<span class="tag offl">✓ Đã xem ' + fmt(new Date(m.seen)) + "</span>" : mvSoon(m) ? '<span class="tag chg">Chiếu ' + fmt(pd(m.rel)) + " · còn " + mvDays(m) + " ngày</span>" : '<span class="tag self">Chưa xem</span>')
     + (m.rate ? '<span aria-label="' + m.rate + ' trên 5 sao">' + STARS(m.rate) + "</span>" : "") + "</div></div>"
     + (safeUrl(m.u) ? '<div><a class="btn sm" href="' + esc(safeUrl(m.u)) + '" target="_blank" rel="noopener">▶ Mở link phim</a></div>' : "")
     + (m.sum ? '<details class="bill-list"><summary>Tóm tắt (có thể lộ nội dung)</summary><p class="post-t small">' + linkify(m.sum) + "</p></details>" : "")
     + (qa.length ? '<details class="bill-list"><summary>Thắc mắc & giải đáp (' + qa.length + ")</summary>" + qa.map((x, i) => '<div class="qa small"><b>' + esc(x.q) + "</b>"
       + (x.a ? '<p class="post-t">' + linkify(x.a) + "</p>" : '<p class="muted">Chưa có giải đáp.</p>')
       + (ad ? '<button type="button" class="link-btn" data-qa="' + id + "|" + i + '">' + (x.a ? "Sửa" : "Thêm giải đáp") + "</button>" : "") + "</div>").join("") + "</details>" : "")
-    + (ad ? '<div class="row small"><button type="button" class="sm" data-mv-seen="' + id + '">' + (m.seen ? "Bỏ đã xem" : "✓ Đã xem") + '</button><button type="button" class="link-btn" data-qa="' + id + '|-1">+ Thắc mắc</button>'
+    + (ad ? '<div class="row small">' + (mvSoon(m) && !m.seen ? "" : '<button type="button" class="sm" data-mv-seen="' + id + '">' + (m.seen ? "Bỏ đã xem" : "✓ Đã xem") + "</button>") + '<button type="button" class="link-btn" data-qa="' + id + '|-1">+ Thắc mắc</button>'
       + '<button type="button" class="link-btn" data-mv-edit="' + id + '">Sửa</button><button type="button" class="link-btn danger" data-mv-del="' + id + '">Xóa</button></div>' : "") + "</article>";
 }
 function moviesHTML() {
-  const ad = isAdmin(), seen = MOVIES.filter(m => m.seen).length;
+  const ad = isAdmin(), seen = MOVIES.filter(m => m.seen).length, total = MOVIES.filter(m => m.seen || !mvSoon(m)).length;
+  const soon = MOVIES.filter(m => mvSoon(m) && !m.seen).sort((a, b) => a.rel.localeCompare(b.rel)), todo = ad ? marvelTodo().length : 0;
+  const fit = m => mvFilter === "all" || (mvFilter === "seen" ? !!m.seen : !m.seen && mvSoon(m) === (mvFilter === "soon"));
   const groups = Array.from(new Set(MOVIES.map(m => m.g).filter(Boolean))).sort((a, b) => a.localeCompare(b, "vi"));
   if (mvGroup && !groups.includes(mvGroup)) mvGroup = "";
-  const list = MOVIES.filter(m => (mvFilter === "all" || !!m.seen === (mvFilter === "seen")) && (!mvGroup || m.g === mvGroup));
+  const list = MOVIES.filter(m => fit(m) && (!mvGroup || m.g === mvGroup)).sort(mvCmp);
   const chip = (attr, v, cur, n) => '<button type="button" class="preset" data-' + attr + '="' + esc(v) + '" aria-pressed="' + (v === cur) + '">' + esc(n) + "</button>";
-  return '<div class="spread"><h2>Phim</h2>' + (ad ? '<button type="button" class="primary" data-mv-new>+ Thêm phim</button>' : "") + "</div>"
+  return '<div class="spread"><h2>Phim</h2><div class="row">' + (todo ? '<button type="button" data-mv-mcu>+ Danh sách Marvel (' + todo + ")</button>" : "") + '<button type="button" data-mv-poll>🗳️ Cho lớp bình chọn</button>' + (ad ? '<button type="button" class="primary" data-mv-new>+ Thêm phim</button>' : "") + "</div></div>"
     + (ad ? '<div class="strip"><span>' + (moviesOn() ? "Cả lớp đang xem được trang này." : "🔒 Chỉ mình bạn thấy trang này.") + '</span> <a href="#quan-ly">Đổi ở tab Quản lý</a></div>' : "")
-    + (MOVIES.length ? '<div class="small">Đã xem <b>' + seen + "/" + MOVIES.length + '</b> phim</div><div class="bill-prog" aria-hidden="true"><span style="width:' + Math.round(100 * seen / MOVIES.length) + '%"></span></div>'
-      + '<div class="presets">' + chip("mv-f", "all", mvFilter, "Tất cả") + chip("mv-f", "todo", mvFilter, "Chưa xem") + chip("mv-f", "seen", mvFilter, "Đã xem") + "</div>"
+    + (soon.length ? '<div class="stats">' + soon.slice(0, 3).map(m => "<div><b>" + mvDays(m) + " ngày</b><span>" + esc(m.t) + " · " + fmt(pd(m.rel)) + "</span></div>").join("") + "</div>" : "")
+    + (MOVIES.length ? '<div class="small">Đã xem <b>' + seen + "/" + total + '</b> phim</div><div class="bill-prog" aria-hidden="true"><span style="width:' + Math.round(100 * seen / Math.max(1, total)) + '%"></span></div>'
+      + '<div class="presets">' + chip("mv-f", "all", mvFilter, "Tất cả") + chip("mv-f", "todo", mvFilter, "Chưa xem") + chip("mv-f", "seen", mvFilter, "Đã xem") + chip("mv-f", "soon", mvFilter, "Sắp chiếu") + "</div>"
+      + '<div class="presets">' + chip("mv-s", "rel", mvSort, "Thứ tự ra mắt") + chip("mv-s", "ord", mvSort, "Dòng thời gian") + "</div>"
       + (groups.length ? '<div class="presets">' + chip("mv-g", "", mvGroup, "Mọi loạt phim") + groups.map(g => chip("mv-g", g, mvGroup, g)).join("") + "</div>" : "")
       + (list.length ? '<div class="posts">' + list.map(movieHTML).join("") + "</div>" : '<p class="muted">Không có phim nào khớp bộ lọc.</p>')
       : '<p class="muted">Chưa có phim nào.</p>');
@@ -1022,8 +1275,9 @@ function openMovieEditor(id) {
     + '<label class="f" for="mv-t">Tên phim<input type="text" id="mv-t" maxlength="120" value="' + esc(m.t || "") + '" placeholder="Ví dụ: Avengers: Endgame" required></label>'
     + '<label class="f" for="mv-u">Link phim (không bắt buộc)<input type="url" id="mv-u" value="' + esc(m.u || "") + '" placeholder="https://..."></label>'
     + '<div class="grid-form"><label class="f" for="mv-g">Loạt phim<input type="text" id="mv-g" maxlength="40" list="mv-gl" value="' + esc(m.g || "") + '" placeholder="Marvel"></label><datalist id="mv-gl">' + groups.map(g => '<option value="' + esc(g) + '">').join("") + "</datalist>"
-    + '<label class="f" for="mv-y">Năm<input type="number" id="mv-y" min="1900" max="2100" value="' + (m.y || "") + '"></label>'
-    + '<label class="f" for="mv-o">Thứ tự xem<input type="number" id="mv-o" min="1" max="999" value="' + (m.ord || "") + '"></label>'
+    + '<label class="f" for="mv-rel">Ngày chiếu<input type="date" id="mv-rel" value="' + esc(m.rel || "") + '"></label>'
+    + '<label class="f" for="mv-y">Năm (nếu không nhớ ngày)<input type="number" id="mv-y" min="1900" max="2100" value="' + (m.y || "") + '"></label>'
+    + '<label class="f" for="mv-o">Thứ tự trong dòng thời gian<input type="number" id="mv-o" min="1" max="999" value="' + (m.ord || "") + '"></label>'
     + '<label class="f" for="mv-r">Chấm điểm<select id="mv-r">' + [0, 1, 2, 3, 4, 5].map(n => '<option value="' + n + '"' + (n === (m.rate || 0) ? " selected" : "") + ">" + (n ? STARS(n) : "Chưa chấm") + "</option>").join("") + "</select></label></div>"
     + '<label class="f" for="mv-s">Tóm tắt<textarea id="mv-s" rows="5" maxlength="5000">' + esc(m.sum || "") + "</textarea></label>"
     + '<label class="row" for="mv-seen"><input type="checkbox" id="mv-seen"' + (m.seen ? " checked" : "") + "> Đã xem</label>"
@@ -1035,7 +1289,7 @@ function openMovieEditor(id) {
     const t = $("#mv-t").value.trim().slice(0, 120), u = $("#mv-u").value.trim();
     if (!t) { toast("Nhập tên phim."); return; }
     if (u && !safeUrl(u)) { toast("Link phải bắt đầu bằng https://"); return; }
-    const item = { h: m.h || me(), t, u: safeUrl(u), g: $("#mv-g").value.trim().slice(0, 40), y: +$("#mv-y").value || 0, ord: +$("#mv-o").value || 0, rate: +$("#mv-r").value,
+    const item = { h: m.h || me(), t, u: safeUrl(u), g: $("#mv-g").value.trim().slice(0, 40), rel: $("#mv-rel").value, y: +$("#mv-rel").value.slice(0, 4) || +$("#mv-y").value || 0, ord: +$("#mv-o").value || 0, rate: +$("#mv-r").value,
       sum: $("#mv-s").value.trim().slice(0, 5000), seen: $("#mv-seen").checked ? (m.seen || Date.now()) : 0, at: m.at || Date.now() };
     dlg.close();
     colWrite("movies", id || uid(), item, id ? "Đã sửa" : "Đã thêm phim");
@@ -1064,11 +1318,17 @@ function openQaEditor(id, i) {
 /* ================= thông báo (chuông) ================= */
 /* Gom mọi thứ mới trong 30 ngày: thông báo của admin, bảng tin, bình chọn, rủ nhau, lịch thi/hạn nộp mới.
    Đã đọc / chưa đọc lưu trong hồ sơ (rd), nên đổi máy vẫn giữ. Không tính bài của chính mình. */
-const noticesSorted = () => STATE.notices.slice().sort((a, b) => (b.at || 0) - (a.at || 0));
+/* Thông báo của admin (khdl/state, own = "") và của thành viên (hồ sơ người đăng, ntc) */
+function allNotices() {
+  const out = STATE.notices.map(n => Object.assign({}, n, { h: n.h || ADMIN_HASH, own: "" }));
+  activeProfiles().forEach(([h, p]) => { for (const id in (p.ntc || {})) { const x = p.ntc[id]; if (x && x.text) out.push({ id, text: String(x.text), at: x.at || 0, h, own: h }); } });
+  return out;
+}
+const canDelNotice = own => own ? canManage(own) : session.realAdmin;
+const noticesSorted = () => allNotices().sort((a, b) => (b.at || 0) - (a.at || 0));
 function notifItems() {
   const out = [], since = Date.now() - 30 * 864e5, h0 = me();
-  /* Thông báo cũ chưa ghi người đăng thì là của admin, nên admin không bị báo lại thông báo của chính mình */
-  STATE.notices.forEach(n => out.push({ id: "n_" + n.id, ic: "📢", k: "Thông báo", who: "Admin lớp", t: n.text || "", at: n.at || 0, href: "#bang-tin", own: (n.h || ADMIN_HASH) === h0, pop: true, src: n }));
+  allNotices().forEach(n => out.push({ id: "n_" + n.id, ic: "📢", k: "Thông báo", who: n.own ? dispName(n.own) : "Admin lớp", t: n.text || "", at: n.at || 0, href: "#bang-tin", own: n.h === h0, pop: true, src: n }));
   /* Những thứ liên quan việc học: ảnh slide, ghi chép, đề cũ, kinh nghiệm, code */
   activeProfiles().forEach(([h, p]) => {
     for (const id in (p.notes || {})) {
@@ -1125,9 +1385,11 @@ const TABS = [
   { id: "ru-nhau", n: "Rủ nhau" },
   { id: "chia-tien", n: "Chia tiền" },
   { id: "phim", n: "Phim", show: () => canMovies() },
+  { id: "truc-nhat", n: "Trực nhật", show: () => featOn("duty") },
+  { id: "album", n: "Album", show: () => featOn("album") },
   { id: "thanh-vien", n: "Thành viên" },
   { id: "so-do", n: "Sơ đồ trường" },
-  { id: "quan-ly", n: "Quản lý", admin: true }
+  { id: "quan-ly", n: "Quản lý" }
 ];
 const currentSemId = () => semOf(ymd(new Date())).id;
 function route() {
@@ -1183,6 +1445,8 @@ function render() {
   else if (tab === "ru-nhau") html += postsHTML();
   else if (tab === "chia-tien") html += billsHTML();
   else if (tab === "so-quy") html += fundHTML();
+  else if (tab === "truc-nhat") html += dutyHTML();
+  else if (tab === "album") html += albumHTML();
   else if (tab === "phim") html += moviesHTML();
   else if (tab === "thanh-vien") html += membersHTML();
   else if (tab === "so-do") html += mapHTML();
@@ -1192,6 +1456,7 @@ function render() {
   app.innerHTML = html;
   bindMain(tab);
   migrateAdminPolls();
+  syncAlbum();
   /* Mở từ chuông vào một bài bảng tin: cuộn tới bài đó (chỉ lần đầu, lần vẽ lại sau không cuộn nữa) */
   if (r.focus && r.focus !== focusDone) { const el = document.getElementById(r.focus); if (el) { focusDone = r.focus; el.scrollIntoView({ block: "start" }); el.classList.add("flash"); } }
   maybePopup();
@@ -1271,7 +1536,7 @@ function topHTML() {
     + roleBtn
     + '<button type="button" id="logout">Đăng xuất</button></div></header>'
     + (DB.error ? '<p class="demo">' + esc(DB.error) + "</p>" : "")
-    + (rulesOld() && session.realAdmin ? '<p class="demo"><b>Firestore Rules chưa được cập nhật</b>, nên ' + (DB.denied.has("profiles") ? "hồ sơ, số Zalo, báo vắng, bình chọn, rủ nhau, bảng tin, chat, sổ quỹ" : "sổ quỹ và phim") + ' chưa dùng được. Vào Firebase → Firestore → Rules, dán toàn bộ file firestore.rules mới rồi bấm Publish.</p>' : "")
+    + (rulesOld() && session.realAdmin ? '<p class="demo"><b>Firestore Rules chưa được cập nhật</b>, nên ' + (DB.denied.has("profiles") ? "hồ sơ, số Zalo, báo vắng, bình chọn, rủ nhau, bảng tin, chat, sổ quỹ" : "một số phần mới (sổ quỹ, phim, album, thông báo của thành viên…)") + ' chưa dùng được. Vào Firebase → Firestore → Rules, dán toàn bộ file firestore.rules mới rồi bấm Publish.</p>' : "")
     + (DB.mode === "demo" ? '<p class="demo">Chế độ thử: dữ liệu chỉ lưu trên máy này. Làm theo README để cả lớp thấy cùng một lịch.</p>' : "");
 }
 /* Banner mời cài lên màn hình chính: nổi bật, có "Để sau"; đã cài (mở từ màn hình chính) thì không hiện nữa */
@@ -1326,7 +1591,7 @@ function noticesHTML() {
   const ns = noticesSorted();
   if (!ns.length) return "";
   return '<div class="notices">' + ns.map(n => '<div class="notice"><span class="ni">' + ICON.bell + "</span><div><p>" + linkify(n.text) + "</p><time>"
-    + (n.at ? fmtTime(n.at) : "") + '</time></div><button type="button" class="x" data-del-notice="' + esc(n.id) + '" aria-label="Xóa thông báo">×</button></div>').join("") + "</div>";
+    + (n.at ? fmtTime(n.at) : "") + (n.own ? " · " + esc(dispName(n.own)) : "") + "</time></div>" + (canDelNotice(n.own) ? '<button type="button" class="x" data-del-notice="' + esc(n.id) + '" aria-label="Xóa thông báo">×</button>' : "") + "</div>").join("") + "</div>";
 }
 /* Chuông: danh sách thông báo, đánh dấu đã đọc / chưa đọc */
 function openBell() {
@@ -1388,7 +1653,7 @@ function maybePopup() {
 /* Thành viên tự đăng thông báo của trường, quy chế, mẫu đơn, ảnh chụp văn bản. Ảnh nén lại và lưu trong bài.
    File PDF, Word thì tải lên Drive rồi dán link: Firebase miễn phí không còn chỗ lưu file. */
 function feedItems() {
-  const ns = STATE.notices.map(n => ({ id: n.id, admin: true, t: n.text || "", at: n.at || 0, by: n.h || ADMIN_HASH }));
+  const ns = allNotices().map(n => ({ id: n.id, admin: true, own: n.own, t: n.text || "", at: n.at || 0, by: n.h }));
   const pin = x => STATE.pins[pinKey(x)] || 0;
   /* Tin ghim lên đầu (ghim sau nằm trên), còn lại mới nhất ở trên */
   return ns.concat(NEWS).sort((a, b) => (pin(b) - pin(a)) || b.at - a.at);
@@ -1402,8 +1667,8 @@ function newsCard(x) {
   const pinned = !!STATE.pins[pinKey(x)];
   return '<article class="news card' + (x.admin ? " official" : "") + (unread ? " unread" : "") + (pinned ? " pinned" : "") + '" id="tin-' + esc(x.id) + '">'
     + (pinned ? '<div class="pin-tag">📌 Tin ghim</div>' : "")
-    + '<div class="post-h">' + (x.admin ? '<span class="av" style="--s:36px;--h:150">' + ICON.bell + "</span>" : avatarHTML(x.h, dispName(x.h), 36))
-    + "<div><b>" + (x.admin ? "Admin lớp" : esc(dispName(x.h) || "Thành viên cũ")) + "</b>" + (x.admin ? ' <span class="tag admin">Thông báo</span>' : "")
+    + '<div class="post-h">' + (x.admin && !x.own ? '<span class="av" style="--s:36px;--h:150">' + ICON.bell + "</span>" : avatarHTML(x.own || x.h, dispName(x.own || x.h), 36))
+    + "<div><b>" + (x.admin && !x.own ? "Admin lớp" : esc(dispName(x.own || x.h) || "Thành viên cũ")) + "</b>" + (x.admin ? ' <span class="tag admin">Thông báo</span>' : "")
     + (unread ? ' <span class="tag chg">Mới</span>' : "")
     + '<div class="muted small">' + relTime(x.at) + (C[x.c] ? ' · <a href="#mon-' + x.c + '">' + esc(C[x.c].n) + "</a>" : "") + "</div></div></div>"
     + (x.t ? '<p class="post-t">' + linkify(x.t) + "</p>" : "")
@@ -1411,7 +1676,7 @@ function newsCard(x) {
     + (links.length ? '<div class="news-links">' + links.map(l => '<a class="btn sm" href="' + esc(safeUrl(l.u)) + '" target="_blank" rel="noopener">📎 ' + esc(l.t || "Mở link") + "</a>").join("") + "</div>" : "")
     + (recent ? '<div class="acts"><button type="button" class="link-btn" data-news-rd="' + esc(pinKey(x)) + '">' + (unread ? "✓ Đánh dấu đã đọc" : "Đánh dấu chưa đọc") + "</button></div>" : "")
     + (canEdit ? '<div class="acts"><button type="button" class="link-btn" data-news-edit="' + esc(x.id) + '">Sửa</button><button type="button" class="link-btn danger" data-news-del="' + esc(x.id) + '">Xóa</button></div>' : "")
-    + (x.admin && session.realAdmin ? '<div class="acts"><button type="button" class="link-btn danger" data-del-notice="' + esc(x.id) + '">Xóa thông báo</button></div>' : "")
+    + (x.admin && canDelNotice(x.own) ? '<div class="acts"><button type="button" class="link-btn danger" data-del-notice="' + esc(x.id) + '">Xóa thông báo</button></div>' : "")
     + (session.realAdmin ? '<div class="acts"><button type="button" class="link-btn" data-pin="' + esc(pinKey(x)) + '">' + (pinned ? "Bỏ ghim" : "📌 Ghim lên đầu") + "</button></div>" : "")
     + "</article>";
 }
@@ -1579,11 +1844,12 @@ function sessCard(s, next) {
   return '<div class="sess ' + s.mode + (s.c ? "" : " holi") + (s.past ? " done" : "") + (isNext ? " is-next" : "") + '" style="--h:' + (s.c ? C[s.c].h : 45) + '">'
     + '<div class="st"><span>' + s.slot.day + " " + fmtShort(s.at) + " · " + s.slot.part + " " + s.slot.time + "</span>"
     + (s.done ? doneTag : '<span class="tag ' + MODE_TAG[s.mode] + '">' + MODE_LABEL[s.mode] + "</span>")
-    + (s.changed && !s.past ? '<span class="tag chg">Đã đổi</span>' : "") + "</div>"
+    + (s.changed && !s.past ? '<span class="tag chg">' + (s.extra ? "Học bù" : "Đã đổi") + "</span>" : "") + "</div>"
     + '<div class="sn">' + name + "</div>"
     + (s.mode === "off" && !s.past ? '<div class="st">' + whereHTML(s) + "</div>" : "")
     + (s.note && !s.past ? '<div class="note">' + esc(s.note) + "</div>" : "")
     + (s.by && !s.past ? '<div class="small muted">Cập nhật bởi ' + esc(dispName(s.by)) + "</div>" : "")
+    + (featOn("duty") && s.mode === "off" && !s.past && dutyOf(ymd(s.at)).length ? '<div class="small muted">🧹 Trực nhật: ' + dutyOf(ymd(s.at)).map(h => esc(dispName(h))).join(", ") + "</div>" : "")
     + attHTML(s)
     + notesLineHTML(s)
     + ((on || mat || edit) ? '<div class="acts">' + on + mat + edit + "</div>" : "") + "</div>";
@@ -1598,8 +1864,9 @@ function upcomingHTML() {
 }
 /* Thông báo, bình chọn, rủ nhau đã nằm ở chuông. Ở đây chỉ còn nhắc sinh nhật (nếu admin bật). */
 function socialStripHTML() {
-  const bd = birthdaysSoon();
-  return bd.length ? '<div class="strip bday">🎂 ' + bd.map(x => "<b>" + esc(dispName(x.h)) + "</b> " + (x.days === 0 ? "hôm nay" : x.days === 1 ? "ngày mai" : DOW[x.d.getDay()].toLowerCase() + " " + fmtShort(x.d))).join(", ") + "</div>" : "";
+  const bd = birthdaysSoon(), t0 = ymd(new Date()), t1 = ymd(addD(new Date(), 7));
+  const du = featOn("duty") ? Object.keys(STATE.duty.days || {}).filter(d => d >= t0 && d <= t1 && dutyOf(d).includes(me())).sort() : [];
+  return (du.length ? '<div class="strip"><span>🧹 Bạn trực nhật ' + du.map(dayName).join(", ") + '.</span> <a href="#truc-nhat">Xem</a></div>' : "") + (bd.length ? '<div class="strip bday">🎂 ' + bd.map(x => "<b>" + esc(dispName(x.h)) + "</b> " + (x.days === 0 ? "hôm nay" : x.days === 1 ? "ngày mai" : DOW[x.d.getDay()].toLowerCase() + " " + fmtShort(x.d))).join(", ") + "</div>" : "");
 }
 function agendaHTML(list, next) {
   const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -1611,11 +1878,12 @@ function agendaHTML(list, next) {
       band: bands.find(b => b.from <= ymd(sun) && b.to >= ymd(fri)) };
   });
   /* Hai cột chung một bộ hàng theo buổi (tối T6, sáng T7…) để cùng buổi luôn nằm ngang nhau */
-  const slots = Array.from(new Set(weeks.flatMap(w => w.ss.map(s => s.i)))).sort((a, b) => a - b);
+  const slots = Array.from(new Set(weeks.flatMap(w => w.ss.map(s => s.i)))).sort((a, b) => SLOTS[a].d * 24 + SLOTS[a].sh - SLOTS[b].d * 24 - SLOTS[b].sh);
   const rowsN = Math.max(slots.length, 1);
   const cols = weeks.map(w => {
     const allOff = w.ss.length && w.ss.every(s => !isClass(s));
-    const head = '<div class="wh"><h3>' + (w.idx === 0 ? "Cuối tuần này" : "Cuối tuần sau") + "<small>" + fmtShort(w.fri) + " – " + fmt(w.sun) + "</small></h3>"
+    const inWeek = w.ss.length && w.ss[0].at < w.fri; /* có buổi học bù từ thứ 2 đến thứ 5 */
+    const head = '<div class="wh"><h3>' + (inWeek ? "Tuần " : "Cuối tuần ") + (w.idx === 0 ? "này" : "sau") + "<small>" + fmtShort(inWeek ? w.ss[0].at : w.fri) + " – " + fmt(w.sun) + "</small></h3>"
       + (allOff ? '<div class="band-card hol">Cả cuối tuần không có buổi học trên lớp</div>' : "") + "</div>";
     let body;
     if (!w.ss.length) {
@@ -1650,7 +1918,7 @@ function semHTML(sem, next) {
 function legendHTML(sem, rows) {
   const keys = sem.elective ? ordered() : sem.courses.slice();
   const ss = [];
-  rows.forEach(r => { if (r.type === "week") for (let i = 0; i < 6; i++) { const s = cellAt(r, i); if (s && s.c) ss.push(s); } });
+  rows.forEach(r => { if (r.type === "week") for (let i = 0; i < SLOTS.length; i++) { const s = cellAt(r, i); if (s && s.c) ss.push(s); } });
   ss.forEach(s => { if (!keys.includes(s.c)) keys.push(s.c); });
   const tcOf = k => { const i = ordered().indexOf(k); return sem.elective && i >= 0 ? "TC" + (i + 1) + " · " : ""; };
   return '<div class="legend">' + keys.map(k => {
@@ -1664,8 +1932,14 @@ function legendHTML(sem, rows) {
       + '<span class="lg-links"><a href="#tai-lieu" data-goto-mat="' + k + '">Tài liệu</a>' + courseOnlineHTML(k) + "</span></span></div>";
   }).join("") + "</div>";
 }
+/* Buổi học bù ngoài 6 cột cuối tuần: một hàng riêng ngay dưới tuần đó */
+function weekdayRow(r, admin) {
+  const ss = SLOTS.map((_, i) => i < 6 ? null : cellAt(r, i)).filter(s => s && s.c).sort((a, b) => a.at - b.at);
+  return ss.length ? '<tr><td class="date">Học bù<br>trong tuần</td><td colspan="6" class="wkd">' + ss.map(s => '<div class="' + (s.past ? "muted" : "") + '"><b>' + s.slot.day + " " + fmtShort(s.at) + "</b> · " + s.slot.part + " " + s.slot.time + ' · <a href="#mon-' + s.c + '">' + esc(C[s.c].n) + "</a> · " + esc(whereText(s)) + (s.note ? " · " + esc(s.note) : "")
+    + (admin ? ' <button type="button" class="link-btn" data-edit="' + s.key + '">Sửa</button>' : "") + "</div>").join("") + "</td></tr>" : "";
+}
 function tableHTML(sem, rows, next) {
-  const head = "<thead><tr><th>Từ ngày đến ngày</th>" + SLOTS.map(s => "<th>" + s.day + " · " + s.part + "<small>" + s.time + "</small></th>").join("") + "</tr></thead>";
+  const head = "<thead><tr><th>Từ ngày đến ngày</th>" + SLOTS.slice(0, 6).map(s => "<th>" + s.day + " · " + s.part + "<small>" + s.time + "</small></th>").join("") + "</tr></thead>";
   const admin = isAdmin();
   const body = rows.map(r => {
     if (r.type === "band") return '<tr><td class="date">' + fmt(pd(r.from)) + " –<br>" + fmt(pd(r.to)) + '</td><td colspan="6" class="band ' + r.kind + '">' + esc(r.text) + (r.sub ? "<small>" + esc(r.sub) + "</small>" : "") + "</td></tr>";
@@ -1693,7 +1967,7 @@ function tableHTML(sem, rows, next) {
         + (s.mode === "off" && s.room && !s.past ? '<div class="cm">' + esc(s.room) + "</div>" : "")
         + (s.note && !s.past ? '<div class="cm">' + esc(s.note) + "</div>" : "") + "</td>";
     }).join("");
-    return "<tr" + (isNow ? ' class="is-now"' : "") + '><td class="date">' + fmt(fri) + " –<br>" + fmt(addD(fri, 2)) + (r.extra ? '<br><span class="tag chg">Học bù</span>' : "") + "</td>" + tds + "</tr>";
+    return "<tr" + (isNow ? ' class="is-now"' : "") + '><td class="date">' + fmt(fri) + " –<br>" + fmt(addD(fri, 2)) + (r.extra ? '<br><span class="tag chg">Học bù</span>' : "") + "</td>" + tds + "</tr>" + weekdayRow(r, admin);
   }).join("");
   return '<div class="tablebox"><table>' + head + "<tbody>" + body + "</tbody></table></div>";
 }
@@ -2174,13 +2448,15 @@ function courseOptions(sel, withKeep) {
   return (withKeep ? '<option value="">Giữ môn theo lịch gốc</option>' : "") + groups;
 }
 function adminHTML() {
-  return '<h2>Quản lý lớp</h2>'
+  const ad = isAdmin();
+  return "<h2>" + (ad ? "Quản lý lớp" : "Đăng thông báo, thêm học bù") + "</h2>"
     + '<div class="card"><form id="f-notice" class="panel"><h3>Đăng thông báo</h3>'
     + '<label class="f" for="nt-text">Nội dung. Thông báo hiện ở chuông và Bảng tin, và bật lên 1 lần khi mỗi bạn mở trang.<textarea id="nt-text" placeholder="Ví dụ: Cô báo chiều thứ 7 (09/01) học online, chủ nhật nghỉ."></textarea></label>'
     + '<div><button class="primary" type="submit">Đăng thông báo</button></div></form></div>'
     + noticesHTML()
     + '<div class="card"><form id="f-extra" class="panel"><h3>Thêm buổi học bù</h3>'
-    + '<p class="sub" style="margin:0">Chỉ hỗ trợ các buổi trong lịch cuối tuần: tối thứ 6, sáng, chiều, tối thứ 7, sáng, chiều chủ nhật.</p><div class="grid-form">'
+    + '<p class="sub" style="margin:0">Thêm được mọi ngày từ thứ 2 đến chủ nhật. Nếu học thay cho một buổi khác, chọn buổi đó ở "Thay cho buổi" để tự chuyển nó thành Nghỉ.</p><div class="grid-form">'
+    + '<label class="f" for="ex-for">Thay cho buổi (không bắt buộc)<select id="ex-for"><option value="">Không thay buổi nào</option>' + allSessions().filter(s => isClass(s) && !s.past).slice(0, 30).map(s => '<option value="' + s.key + '">' + s.slot.day + " " + fmtShort(s.at) + " " + s.slot.part.toLowerCase() + " · " + esc(C[s.c].n) + "</option>").join("") + "</select></label>"
     + '<label class="f" for="ex-date">Ngày<input type="date" id="ex-date" required></label>'
     + '<label class="f" for="ex-part">Buổi<select id="ex-part"><option value="Sáng">Sáng</option><option value="Chiều">Chiều</option><option value="Tối">Tối</option></select></label>'
     + '<label class="f" for="ex-c">Môn<select id="ex-c">' + courseOptions("", false) + "</select></label>"
@@ -2189,6 +2465,10 @@ function adminHTML() {
     + '<label class="f" for="ex-link" data-for-mode="on" hidden>Link online của môn<input type="url" id="ex-link" placeholder="https://meet.google.com/..."></label>'
     + '<label class="f" for="ex-note">Ghi chú<input type="text" id="ex-note" placeholder="Học bù buổi 09/01"></label>'
     + '</div><div><button class="primary" type="submit">Thêm buổi</button></div></form></div>'
+    + (ad ? adminOnlyHTML() : '<p class="sub">Cả lớp thấy tên bạn bên cạnh thông báo và buổi học bạn thêm. Muốn xóa buổi đã thêm: bấm <b>Sửa</b> trên thẻ buổi học.</p>');
+}
+function adminOnlyHTML() {
+  return ''
     + '<div class="card"><form id="f-upload" class="panel"><h3>Thư mục Drive chung của lớp</h3>'
     + '<p class="sub" style="margin:0">Nơi cả lớp tải ảnh slide, file PDF, Word lên. Nút mở thư mục này hiện ở hộp "Ảnh slide, ghi chép", trang môn học và hộp đăng tin. '
     + 'Nhớ chia sẻ thư mục cho cả lớp quyền <b>Người chỉnh sửa</b> (hoặc "Bất kỳ ai có đường liên kết" là Người chỉnh sửa), không thì các bạn không tải lên được. Để trống là ẩn nút.</p>'
@@ -2196,7 +2476,9 @@ function adminHTML() {
     + '<div class="row"><button class="primary" type="submit">Lưu</button>' + (uploadUrl() ? '<a href="' + esc(uploadUrl()) + '" target="_blank" rel="noopener">Mở thử</a>' : "") + "</div></form></div>"
     + '<div class="card"><h3>Tính năng</h3>'
     + '<label class="row" for="ft-bday"><input type="checkbox" id="ft-bday"' + (bdayOn() ? " checked" : "") + '> <span><b>Sinh nhật thành viên</b><br><span class="muted small">Bật thì mỗi người thêm được ngày sinh vào hồ sơ, và tab "2 tuần tới" nhắc sinh nhật trong 7 ngày tới. Tắt thì ẩn hết (dữ liệu vẫn giữ).</span></span></label>'
-    + '<label class="row" for="ft-movies" style="margin-top:10px"><input type="checkbox" id="ft-movies"' + (moviesOn() ? " checked" : "") + '> <span><b>Cho cả lớp xem trang Phim</b><br><span class="muted small">Tắt thì chỉ mình bạn thấy tab Phim. Bật thì cả lớp xem được, nhưng vẫn chỉ bạn thêm, sửa, xóa.</span></span></label></div>'
+    + '<label class="row" for="ft-movies" style="margin-top:10px"><input type="checkbox" id="ft-movies"' + (moviesOn() ? " checked" : "") + '> <span><b>Cho cả lớp xem trang Phim</b><br><span class="muted small">Tắt thì chỉ mình bạn thấy tab Phim. Bật thì cả lớp xem được, nhưng vẫn chỉ bạn thêm, sửa, xóa.</span></span></label>'
+    + '<label class="row" for="ft-duty" style="margin-top:10px"><input type="checkbox" id="ft-duty"' + (featOn("duty") ? " checked" : "") + '> <span><b>Trực nhật</b><br><span class="muted small">Bật thì có tab Trực nhật. Bạn chia người, cả lớp xem và tự đánh dấu đã trực.</span></span></label>'
+    + '<label class="row" for="ft-album" style="margin-top:10px"><input type="checkbox" id="ft-album"' + (featOn("album") ? " checked" : "") + '> <span><b>Album kỷ niệm</b><br><span class="muted small">Bật thì có tab Album, ai cũng thêm được ảnh, chỉ bạn xóa được. Tắt thì ẩn hết (ảnh vẫn giữ).</span></span></label></div>'
     + '<div class="card"><h3>Việc khác</h3><ul class="rooms">'
     + '<li><b>Đổi lịch từng buổi:</b> tab Học kỳ, bấm vào ô; hoặc bấm Sửa ở tab "2 tuần tới".</li>'
     + '<li><b>Điểm danh:</b> nút Điểm danh hiện trên thẻ buổi học từ 3 giờ trước giờ học.</li>'
@@ -2211,7 +2493,7 @@ function adminHTML() {
 
 /* ---------- edit dialog ---------- */
 function openEditor(key) {
-  const m = key.match(/^d(\d{4})(\d{2})(\d{2})s(\d)$/); if (!m) return;
+  const m = key.match(/^d(\d{4})(\d{2})(\d{2})s(\d{1,2})$/); if (!m) return;
   const fri = m[1] + "-" + m[2] + "-" + m[3], i = +m[4];
   const row = findRowByFri(fri);
   const s = cellAt(row, i);
@@ -2252,8 +2534,9 @@ function openEditor(key) {
   /* Khôi phục: xóa thay đổi của admin và của mọi thành viên cho buổi này */
   if (reset) reset.addEventListener("click", async () => {
     dlg.close();
-    activeProfiles().forEach(([h, p]) => { if (p.ovr && p.ovr[key]) pwrite(h, { ovr: { [key]: DEL } }); });
-    await patch({ overrides: { [key]: DEL } }, "Đã khôi phục lịch gốc");
+    const undo = o => { const d = { [key]: DEL }; if (o && o.for) d[o.for] = DEL; return d; };
+    activeProfiles().forEach(([h, p]) => { if (p.ovr && p.ovr[key]) pwrite(h, { ovr: undo(p.ovr[key]) }); });
+    await patch({ overrides: undo(STATE.overrides[key]) }, "Đã khôi phục lịch gốc");
   });
   $("#f-edit").addEventListener("submit", async e => {
     e.preventDefault();
@@ -2297,13 +2580,13 @@ function openMemberEditor(key, s, row) {
     + '<label class="f" for="me-note">Ghi chú cho cả lớp<input type="text" id="me-note" maxlength="200" value="' + esc(s.note || "") + '" placeholder="Ví dụ: Cô dặn mang laptop, làm bài kiểm tra 15 phút"></label>'
     + '<label class="row" for="me-all" style="font-size:.88rem"><input type="checkbox" id="me-all"> Áp dụng hình thức và ghi chú này cho cả cuối tuần</label>'
     + '<div class="row"><button class="primary" type="submit">Lưu</button>'
-    + (mineOv ? '<button type="button" id="me-undo">Bỏ thay đổi của mình</button>' : "")
+    + (mineOv ? '<button type="button" id="me-undo">' + (mineOv.c ? "Xóa buổi học bù này" : "Bỏ thay đổi của mình") + "</button>" : "")
     + '<button type="button" id="me-close">Hủy</button></div></form>';
   dlg.showModal();
   $$('input[name="me-m"]', dlg).forEach(r => r.addEventListener("change", () => showForMode(dlg, r.value)));
   $("#me-close").addEventListener("click", () => dlg.close());
   const undo = $("#me-undo");
-  if (undo) undo.addEventListener("click", () => { dlg.close(); pmine({ ovr: { [key]: DEL } }, "Đã bỏ thay đổi của bạn"); });
+  if (undo) undo.addEventListener("click", () => { dlg.close(); const o = { [key]: DEL }; if (mineOv.for) o[mineOv.for] = DEL; pmine({ ovr: o }, mineOv.c ? "Đã xóa buổi học bù" : "Đã bỏ thay đổi của bạn"); });
   $("#f-medit2").addEventListener("submit", e => {
     e.preventDefault();
     const md = (dlg.querySelector('input[name="me-m"]:checked') || {}).value || "off";
@@ -2374,13 +2657,30 @@ function bindMain(tab) {
   /* sổ quỹ */
   each("[data-fund-new]", b => openFundEditor(b.dataset.fundNew, ""));
   each("[data-fund-edit]", b => openFundEditor("", b.dataset.fundEdit));
-  each("[data-fund-del]", b => { const x = FUND.find(y => y.id === b.dataset.fundDel); if (x && confirm("Xóa \"" + x.t + "\" (" + money(x.amt) + ") khỏi sổ quỹ?")) colWrite("fund", x.id, null, "Đã xóa"); });
+  each("[data-fund-del]", b => { const x = FUND.find(y => y.id === b.dataset.fundDel); if (x && confirm("Xóa \"" + x.t + "\" (" + money(x.amt) + ") khỏi sổ quỹ?")) fundWrite(x.id, null, null, "Đã xóa"); });
+  on("[data-fund-xls]", "click", exportFund);
+  each("[data-receipt]", b => openReceipt(b.dataset.receipt));
+  /* trực nhật */
+  on("#f-duty", "submit", e => { e.preventDefault(); const n = Math.min(10, Math.max(1, +$("#du-n").value || 2)), tasks = $("#du-t").value.trim(); $$("#f-duty input, #f-duty textarea").forEach(x => x.blur()); patch({ duty: { n, tasks } }, "Đã lưu"); });
+  on("#du-auto", "click", () => autoDuty(false));
+  on("#du-reset", "click", () => { if (confirm("Bỏ phân công từ hôm nay trở đi và chia lại?")) autoDuty(true); });
+  each("[data-duty-edit]", b => openDutyEditor(b.dataset.dutyEdit));
+  each("[data-duty-done]", b => { const d = b.dataset.dutyDone; pmine({ dty: { [d]: (P(me()).dty || {})[d] ? DEL : 1 } }); });
+  /* album */
+  each("[data-alb-new]", openAlbumEditor);
+  each("[data-alb-g]", b => { albG = b.dataset.albG; render(); });
+  each("[data-alb-open]", b => { const x = ALBUM.find(y => y.id === b.dataset.albOpen); if (x) openLightbox(x.img, [x.g, x.t, dispName(x.h)].filter(Boolean).join(" · ")); });
+  each("[data-alb-del]", b => { if (confirm("Xóa mục này khỏi album?")) colWrite("album", b.dataset.albDel, null, "Đã xóa"); });
+  on("#alb-more", "click", () => { albLimit += 40; syncAlbum(true); });
   /* phim */
   each("[data-mv-new]", () => openMovieEditor(""));
   each("[data-mv-edit]", b => openMovieEditor(b.dataset.mvEdit));
   each("[data-mv-del]", b => { const m = MOVIES.find(x => x.id === b.dataset.mvDel); if (m && confirm("Xóa phim \"" + m.t + "\"?")) colWrite("movies", m.id, null, "Đã xóa"); });
   each("[data-mv-seen]", b => { const m = MOVIES.find(x => x.id === b.dataset.mvSeen); if (m) colWrite("movies", m.id, { seen: m.seen ? 0 : Date.now() }); });
   each("[data-qa]", b => { const [id, i] = b.dataset.qa.split("|"); openQaEditor(id, +i); });
+  each("[data-mv-mcu]", addMarvel);
+  each("[data-mv-poll]", openMoviePoll);
+  each("[data-mv-s]", b => { mvSort = b.dataset.mvS; render(); });
   each("[data-mv-f]", b => { mvFilter = b.dataset.mvF; render(); });
   each("[data-mv-g]", b => { mvGroup = b.dataset.mvG; render(); });
   /* chat */
@@ -2398,7 +2698,7 @@ function bindMain(tab) {
   on("#install-ios", "click", openIOSInstall);
   on("#install-done", "click", () => { store.set("khdl-install-done", 1); render(); });
   on("#install-later", "click", () => { store.set("khdl-install-later", Date.now() + 7 * 864e5); render(); });
-  on("#preview-on", "click", () => { session.preview = true; if (currentTab() === "quan-ly") location.hash = "tuan"; render(); toast("Đang xem như thành viên. Bấm \"Trở về admin\" để sửa lịch."); });
+  on("#preview-on", "click", () => { session.preview = true; render(); toast("Đang xem như thành viên. Bấm \"Trở về admin\" để sửa lịch."); });
   on("#preview-off", "click", () => { session.preview = false; render(); });
   on("#to-admin", "click", () => { store.del("khdl-user"); session.user = null; $("#app").innerHTML = ""; render(); });
   on("#map-open", "click", () => openLightbox("so_do_lop_hoc.jpg", "Sơ đồ các tòa giảng đường ĐH Quy Nhơn"));
@@ -2412,7 +2712,10 @@ function bindMain(tab) {
   each("[data-unabs]", b => pmine({ abs: { [b.dataset.unabs]: DEL } }).then(ok => ok && toast("Đã hủy báo vắng")));
   each("[data-roll]", b => openRoll(b.dataset.roll));
   each("[data-notes]", b => openNotes(b.dataset.notes));
-  each("[data-del-notice]", b => patch({ notices: STATE.notices.filter(n => n.id !== b.dataset.delNotice) }, "Đã xóa thông báo"));
+  each("[data-del-notice]", b => {
+    const id = b.dataset.delNotice, n = allNotices().find(x => x.id === id); if (!n || !confirm("Xóa thông báo này?")) return;
+    if (n.own) pwrite(n.own, { ntc: { [id]: DEL } }, "Đã xóa thông báo"); else patch({ notices: STATE.notices.filter(x => x.id !== id) }, "Đã xóa thông báo");
+  });
   each("[data-del-mat]", b => {
     const [k, o, id] = b.dataset.delMat.split("|");
     if (confirm("Xóa tài liệu này?")) saveMat(k, o, id, DEL, "Đã xóa tài liệu");
@@ -2479,11 +2782,13 @@ function bindMain(tab) {
     patch({ upload: v }, v ? "Đã lưu thư mục Drive của lớp" : "Đã ẩn nút thư mục Drive");
   });
   on("#ft-movies", "change", e => patch({ features: { movies: e.target.checked } }, e.target.checked ? "Cả lớp xem được trang Phim" : "Đã ẩn trang Phim với cả lớp"));
+  [["duty", "tab Trực nhật"], ["album", "tab Album"]].forEach(([k, n]) => on("#ft-" + k, "change", e => patch({ features: { [k]: e.target.checked } }, (e.target.checked ? "Đã bật " : "Đã tắt ") + n)));
   on("#ft-bday", "change", e => patch({ features: { bday: e.target.checked } }, e.target.checked ? "Đã bật sinh nhật" : "Đã tắt sinh nhật"));
   on("#f-notice", "submit", e => {
     e.preventDefault();
     const text = $("#nt-text").value.trim(); if (!text) { toast("Nhập nội dung thông báo."); return; }
     $("#nt-text").value = ""; $("#nt-text").blur();
+    if (!isAdmin()) { pmine({ ntc: { [uid()]: { text: text.slice(0, 2000), at: Date.now() } } }, "Đã đăng. Cả lớp thấy tên bạn bên cạnh thông báo."); return; }
     /* h: người đăng, để không tự báo cho chính mình */
     patch({ notices: STATE.notices.concat([{ id: uid(), text, at: Date.now(), h: me() }]) }, "Đã đăng thông báo");
   });
@@ -2492,21 +2797,33 @@ function bindMain(tab) {
     const fx = $("#f-extra");
     const v = $("#ex-date").value; if (!v) { toast("Chọn ngày."); return; }
     const dt = pd(v), dow = dt.getDay(), part = $("#ex-part").value;
-    let fri, i = -1;
-    if (dow === 5 && part === "Tối") { fri = dt; i = 0; }
-    else if (dow === 6) { fri = addD(dt, -1); i = { "Sáng": 1, "Chiều": 2, "Tối": 3 }[part]; }
-    else if (dow === 0 && part !== "Tối") { fri = addD(dt, -2); i = { "Sáng": 4, "Chiều": 5 }[part]; }
-    if (i < 0) { toast("Chỉ thêm được tối thứ 6, các buổi thứ 7, sáng hoặc chiều chủ nhật."); return; }
+    const d = dow === 0 ? 2 : dow - 5, fri = addD(dt, -d), i = SLOTS.findIndex(x => x.d === d && x.part === part);
     const md = $("#ex-mode").value, c = $("#ex-c").value;
     const room = md === "off" ? $("#ex-room").value.trim() : "";
     const link = md === "on" ? $("#ex-link").value.trim() : "";
     if (link && !safeUrl(link)) { toast("Link phải bắt đầu bằng https://"); return; }
-    const p = { overrides: { [keyOf(ymd(fri), i)]: { c, mode: md, room: room || DEL, note: $("#ex-note").value.trim() || DEL } } };
-    if (link) p.clinks = { [c]: { meet: link } };
+    const key = keyOf(ymd(fri), i), from = sessionByKey($("#ex-for").value), note = $("#ex-note").value.trim().slice(0, 200), ad = isAdmin(), at = Date.now();
+    const cur = sessionByKey(key), when = s => s.slot.day + " " + fmtShort(addD(pd(s.row.fri), s.slot.d)) + " " + s.slot.part.toLowerCase();
+    if (from && from.key === key) { toast("Buổi học bù trùng với buổi được thay."); return; }
+    if (cur && isClass(cur)) {
+      if (!ad) { toast("Buổi đó đã có lịch môn " + C[cur.c].n + "."); return; }
+      if (!confirm("Buổi đó đang có lịch môn " + C[cur.c].n + ". Thay bằng " + C[c].n + "?")) return;
+    }
+    if (!ad && dayStart(dt) < dayStart(new Date())) { toast("Chọn ngày từ hôm nay trở đi."); return; }
+    /* admin: trường trống thì xóa giá trị cũ; thành viên: ghi vào hồ sơ của mình */
+    const E = ad ? DEL : "", o = { [key]: { c, mode: md, room: room || E, note: note || (from ? "Học thay buổi " + when(from) : E), link: ad ? DEL : safeUrl(link), at } };
+    /* for: buổi được thay, để khi xóa buổi học bù thì buổi đó trở lại bình thường */
+    if (from) o[key].for = from.key; else if (ad) o[key].for = DEL;
+    if (from) o[from.key] = { mode: "cancel", room: E, link: E, note: "Chuyển sang " + when({ slot: SLOTS[i], row: { fri: ymd(fri) } }), at };
     $$("#f-extra input, #f-extra select").forEach(x => x.blur());
-    patch(p, "Đã thêm buổi học bù");
+    if (ad) {
+      for (const k in o) o[k].h = me();
+      const p = { overrides: o }; if (link) p.clinks = { [c]: { meet: link } };
+      patch(p, "Đã thêm buổi học bù");
+    } else pmine({ ovr: o }, "Đã thêm buổi học bù. Cả lớp sẽ thấy ở chuông thông báo.");
     fx.reset(); showForMode(fx, "off");
   });
+  on("#ex-for", "change", e => { const s = sessionByKey(e.target.value); if (s) { $("#ex-c").value = s.c; $("#ex-c").dispatchEvent(new Event("change")); } });
   on("#ex-mode", "change", e => {
     showForMode($("#f-extra"), e.target.value);
     $("#ex-link").value = courseLink($("#ex-c").value).meet || "";
@@ -2542,7 +2859,7 @@ window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); instal
 window.addEventListener("appinstalled", () => { installEvt = null; store.set("khdl-install-done", 1); toast("Đã cài lên màn hình chính"); renderSoon(); });
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(e => console.error(e));
 window.addEventListener("hashchange", () => {
-  focusDone = "";
+  focusDone = ""; DB.denied.delete("album");
   if (currentTab() !== "tai-lieu" && !route().focus) window.scrollTo(0, 0);
   render();
 });

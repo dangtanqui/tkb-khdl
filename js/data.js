@@ -9,6 +9,12 @@
     { d: 2, day: "Chủ nhật", part: "Sáng", time: "7:00 – 11:30", sh: 7, sm: 0, eh: 11, em: 30 },
     { d: 2, day: "Chủ nhật", part: "Chiều", time: "13:00 – 16:45", sh: 13, sm: 0, eh: 16, em: 45 }
   ];
+  /* 6 buổi trên là lịch cuối tuần thường lệ (6 cột của bảng). Từ số 6 trở đi là các buổi còn lại trong tuần, chỉ dùng khi học bù.
+     Tuần tính từ thứ 2 đến chủ nhật, d = số ngày so với thứ 6. Số thứ tự nằm trong mã buổi đã lưu: chỉ thêm vào cuối, không đổi chỗ. */
+  const PART = { "Sáng": SLOTS[1], "Chiều": SLOTS[2], "Tối": SLOTS[3] };
+  const extraSlot = (d, day, part) => SLOTS.push(Object.assign({}, PART[part], { d, day, part }));
+  ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5"].forEach((day, i) => ["Sáng", "Chiều", "Tối"].forEach(p => extraSlot(i - 4, day, p)));
+  extraSlot(0, "Thứ 6", "Sáng"); extraSlot(0, "Thứ 6", "Chiều"); extraSlot(2, "Chủ nhật", "Tối");
 
   const C = {
     triet: { n: "Triết học", h: 215, gv: "TS. Nguyễn Thị Ngọc Thuỳ", dif: 2, room: "A3.206" },
@@ -127,5 +133,52 @@
   };
   const ADMIN_HASH = "f06c4b5be3bd346049c1a67ec7fcb439251147cb70ad432d5de83b49b55c9ded";
 
-  window.KHDL = { SLOTS, C, ELECTIVES, PRESETS, SEM, ROSTER, ADMIN_HASH };
+  /* Phim Marvel Studios (MCU): tên, ngày chiếu ở Mỹ, thứ tự trong dòng thời gian (0 = chưa xếp được). Cập nhật 01/01/2027.
+     Dòng thời gian theo Disney+; 3 phim từ Brand New Day đến Secret Wars Disney+ chưa xếp nên để cuối theo ngày chiếu. */
+  const MARVEL = [
+    ["Iron Man", "2008-05-02", 3],
+    ["The Incredible Hulk", "2008-06-13", 5],
+    ["Iron Man 2", "2010-05-07", 4],
+    ["Thor", "2011-05-06", 6],
+    ["Captain America: The First Avenger", "2011-07-22", 1],
+    ["The Avengers", "2012-05-04", 7],
+    ["Iron Man 3", "2013-05-03", 9],
+    ["Thor: The Dark World", "2013-11-08", 8],
+    ["Captain America: The Winter Soldier", "2014-04-04", 10],
+    ["Guardians of the Galaxy", "2014-08-01", 11],
+    ["Avengers: Age of Ultron", "2015-05-01", 13],
+    ["Ant-Man", "2015-07-17", 14],
+    ["Captain America: Civil War", "2016-05-06", 15],
+    ["Doctor Strange", "2016-11-04", 19],
+    ["Guardians of the Galaxy Vol. 2", "2017-05-05", 12],
+    ["Spider-Man: Homecoming", "2017-07-07", 18],
+    ["Thor: Ragnarok", "2017-11-03", 20],
+    ["Black Panther", "2018-02-16", 17],
+    ["Avengers: Infinity War", "2018-04-27", 22],
+    ["Ant-Man and the Wasp", "2018-07-06", 21],
+    ["Captain Marvel", "2019-03-08", 2],
+    ["Avengers: Endgame", "2019-04-26", 23],
+    ["Spider-Man: Far From Home", "2019-07-02", 25],
+    ["Black Widow", "2021-07-09", 16],
+    ["Shang-Chi and the Legend of the Ten Rings", "2021-09-03", 24],
+    ["Eternals", "2021-11-05", 26],
+    ["Spider-Man: No Way Home", "2021-12-17", 27],
+    ["Doctor Strange in the Multiverse of Madness", "2022-05-06", 28],
+    ["Thor: Love and Thunder", "2022-07-08", 30],
+    ["Black Panther: Wakanda Forever", "2022-11-11", 29],
+    ["Ant-Man and the Wasp: Quantumania", "2023-02-17", 31],
+    ["Guardians of the Galaxy Vol. 3", "2023-05-05", 32],
+    ["The Marvels", "2023-11-10", 33],
+    ["Deadpool & Wolverine", "2024-07-26", 34],
+    ["Captain America: Brave New World", "2025-02-14", 35],
+    ["Thunderbolts*", "2025-05-02", 36],
+    ["The Fantastic Four: First Steps", "2025-07-25", 37],
+    ["Spider-Man: Brand New Day", "2026-07-31", 38],
+    ["Avengers: Doomsday", "2026-12-18", 39],
+    ["Avengers: Secret Wars", "2027-12-17", 40],
+    ["Ghost Rider", "2028-07-28", 0],
+    ["Black Panther III", "2028-12-15", 0]
+  ];
+
+  window.KHDL = { SLOTS, C, ELECTIVES, PRESETS, SEM, ROSTER, ADMIN_HASH, MARVEL };
 })();

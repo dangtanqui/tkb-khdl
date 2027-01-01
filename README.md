@@ -54,7 +54,7 @@ Trên GitHub, mở **Settings → Pages**, chọn **Branch: main**, thư mục *
 ## 4. Admin dùng thế nào
 
 - **Đổi một buổi** (online, nghỉ, đổi phòng, ghi chú): vào tab học kỳ rồi bấm vào ô của buổi đó, hoặc bấm **Sửa** ở tab "2 tuần tới". Tích **Áp dụng cho cả cuối tuần** để báo cả cuối tuần nghỉ hoặc học online.
-- **Học bù:** bấm vào một ô trống trong lịch, hoặc vào tab **Quản lý → Thêm buổi học bù**.
+- **Học bù:** bấm vào một ô trống trong lịch, hoặc vào tab **Quản lý → Thêm buổi học bù** (mọi ngày từ thứ 2 đến chủ nhật, chọn được buổi bị thay để tự chuyển thành Nghỉ). Thành viên cũng thêm được.
 - **Thông báo:** tab **Quản lý → Đăng thông báo**. 3 thông báo mới nhất hiện ở đầu tab "2 tuần tới".
 - **Tài liệu:** tab **Môn học & tài liệu**. Thêm tài liệu ở cuối thẻ mỗi môn. Bấm ✎ để sửa tên hoặc link, bấm × để xóa.
 - **Link Drive và link học online của môn:** trong thẻ môn, mở **Link thư mục Drive và link học online của môn**. Link online cũng sửa được trong hộp sửa buổi học. Mọi buổi online của môn dùng chung một link.
@@ -62,7 +62,8 @@ Trên GitHub, mở **Settings → Pages**, chọn **Branch: main**, thư mục *
 - **Điểm danh:** nút **Điểm danh** hiện trên thẻ buổi học từ 3 giờ trước giờ học. Người đã tự báo vắng được bỏ tích sẵn.
 - **Nhóm Zalo:** tab **Thành viên → Thêm nhóm Zalo**.
 - **Sổ quỹ lớp:** tab **Chia tiền → Sổ quỹ lớp**. Ai cũng ghi được khoản thu, khoản chi; chỉ admin sửa, xóa được. Ở mỗi khoản thu, nút **Ghi số đã nhận vào sổ quỹ** chuyển tiền đã thu sang sổ; bấm lại lần nữa là cập nhật, không bị cộng hai lần.
-- **Phim:** tab **Phim**, mặc định chỉ admin thấy. Muốn cả lớp xem: **Quản lý → Tính năng → Cho cả lớp xem trang Phim**.
+- **Trực nhật, Album kỷ niệm:** bật ở **Quản lý → Tính năng** (mặc định tắt). Trực nhật: admin bấm **Chia các ngày còn trống**, trang ưu tiên người trực ít nhất và bỏ qua người đã báo vắng. Album: ai cũng thêm ảnh, chỉ admin xóa.
+- **Phim:** tab **Phim**, mặc định chỉ admin thấy. Nút **Danh sách Marvel** thêm sẵn phim MCU (danh sách nằm ở `MARVEL` trong `js/data.js`, ngày chiếu ở Mỹ). Nút **Cho lớp bình chọn** tạo bình chọn từ các phim đã chọn. Muốn cả lớp xem: **Quản lý → Tính năng → Cho cả lớp xem trang Phim**.
 - **Bình chọn, đăng ký đề tài, chia nhóm:** tab **Bình chọn → Tạo bình chọn** (thành viên cũng tạo được). Đặt "Tối đa mỗi lựa chọn" (ví dụ 3) để giới hạn số người mỗi đề tài hoặc mỗi nhóm; ai chọn trước giữ chỗ trước.
 - **Thư mục Drive chung của lớp** (nơi cả lớp tải ảnh slide, file lên): tab **Quản lý → Thư mục Drive chung của lớp**. Nhớ chia sẻ thư mục cho cả lớp quyền Người chỉnh sửa.
 - **Số Zalo của các bạn:** tab **Thành viên → Nhập số Zalo cho các bạn**, điền cả lớp trong một lần.
@@ -87,6 +88,7 @@ Mỗi người tự sửa **hồ sơ** của mình (tên gọi, ảnh đại di�
 - **cập nhật buổi học sắp tới** (bấm Sửa trên thẻ buổi học: online, nghỉ, phòng, ghi chú lời cô dặn). Cả lớp thấy "Cập nhật bởi …", admin bấm **Khôi phục lịch gốc** để bỏ. Thay đổi mới nhất (của admin hay thành viên) được dùng;
 - **thêm tài liệu** cho từng môn (nên tải lên thư mục Drive chung của lớp), **thêm lịch thi, hạn nộp**;
 - chia sẻ **đề cũ, kinh nghiệm** và **code, notebook** (Colab, GitHub, Kaggle) trong trang môn;
+- **đăng thông báo** và **thêm buổi học bù** ở tab Quản lý (cả lớp thấy tên người đăng);
 - **đăng tin** lên Bảng tin (chữ, tối đa 4 ảnh, link file Drive), **chat** với cả lớp;
 - **tạo bình chọn**, **rủ nhau** (ăn trưa, đặt nước, đi chung xe…), chọn môn tự chọn (cả lớp thấy ai chọn gì);
 - **chia tiền**: tạo khoản thu (quỹ lớp, đặt nước…), kèm mã QR và số tài khoản. Người đóng bấm "Mình đã chuyển", người thu bấm "Xác nhận đã nhận".
@@ -100,6 +102,8 @@ Mỗi người tự sửa **hồ sơ** của mình (tên gọi, ảnh đại di�
 | `news/{id}` | Bài bảng tin (ảnh nén lưu trong bài). Trang chỉ tải 40 bài mới nhất |
 | `chat/{id}` | Tin nhắn. Trang chỉ tải 80 tin mới nhất |
 | `fund/{id}` | Sổ quỹ lớp. Ai cũng thêm được, chỉ admin sửa, xóa |
+| `receipts/{id}` | Ảnh hóa đơn của sổ quỹ, chỉ tải khi bấm xem |
+| `album/{id}` | Ảnh kỷ niệm. Chỉ đọc, ghi được khi admin bật; chỉ admin xóa |
 | `movies/{id}` | Phim, tóm tắt, thắc mắc và giải đáp. Chỉ admin ghi; khi chưa bật cho cả lớp thì chỉ admin đọc |
 | Trình duyệt của từng máy | Chỉ còn: đang đăng nhập email nào, giao diện sáng hay tối, email lần trước (để điền sẵn), đã bấm "Để sau" ở banner cài ứng dụng. Mấy thứ này thuộc về từng máy nên để trên máy là đúng |
 

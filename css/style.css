@@ -261,6 +261,11 @@ input[type=tel],input[type=number],input[type=datetime-local]{font:inherit;font-
 .fd-a{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
 .fd.thu .fd-a b{color:var(--ok)}
 .fd.chi .fd-a b{color:var(--bad)}
+/* album, học bù trong tuần */
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,100%),1fr));gap:10px}
+.album>div{min-width:0;overflow-wrap:anywhere}
+.album .news-img{width:100%;aspect-ratio:1}
+td.wkd{text-align:left;background:var(--surface);line-height:1.7}
 /* phim */
 .movie{display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}
 .movie.seen{border-left:4px solid var(--ok)}
