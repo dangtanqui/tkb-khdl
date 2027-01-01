@@ -1,0 +1,875 @@
+<!-- Tóm tắt phim Marvel Studios cho trang Phim. Mỗi phim bắt đầu bằng "# Tên phim" (trùng tên trong js/data.js).
+Trang chỉ tải file này khi admin bấm nút "Tóm tắt Marvel". Để đuôi .txt vì GitHub Pages có thể đổi file .md thành HTML. Viết 01/01/2027.
+Đối chiếu Wikipedia tiếng Anh: các phim từ Captain America: Brave New World trở đi; What If...?, Secret Invasion, Echo, Agatha All Along và các phim bộ từ 2025. Còn lại chưa đối chiếu. -->
+
+# Iron Man
+**Không lộ nội dung:** Tỷ phú bán vũ khí Tony Stark bị bắt cóc, tự chế bộ giáp để thoát thân rồi quyết định đổi đời. Phim mở đầu cả vũ trụ Marvel.
+
+### Diễn biến
+- Tony bị nhóm Ten Rings bắt ở Afghanistan, mảnh đạn nằm sát tim. Bác sĩ Yinsen cứu Tony; một lò phản ứng nhỏ gắn ở ngực giữ Tony sống.
+- Bị ép chế tên lửa, Tony bí mật làm bộ giáp Mark I. Yinsen hy sinh để Tony trốn thoát.
+- Về Mỹ, Tony tuyên bố ngừng sản xuất vũ khí và làm bộ giáp mới, bay đi phá số vũ khí của mình rơi vào tay khủng bố.
+- Người bán vũ khí sau lưng và thuê bắt cóc Tony chính là Obadiah Stane, cộng sự lâu năm của gia đình.
+
+### Kết phim
+Stane cướp lò phản ứng của Tony để chạy bộ giáp Iron Monger. Tony dùng lò cũ để đánh, nhờ Pepper Potts cho nổ lò lớn ở nhà máy, Stane chết. Trong buổi họp báo, Tony nói thẳng: "Tôi là Iron Man."
+
+### Sau credit
+Nick Fury của S.H.I.E.L.D. tìm Tony để nói về "Sáng kiến Avengers".
+
+# The Incredible Hulk
+**Không lộ nội dung:** Nhà khoa học Bruce Banner trốn chạy quân đội và tìm cách chữa con quái vật bên trong mình.
+
+### Diễn biến
+- Bruce nhiễm tia gamma, cứ kích động là biến thành Hulk. Bruce trốn ở Brazil, học cách giữ bình tĩnh và tìm thuốc chữa qua mạng với một người lấy tên "Mr. Blue".
+- Tướng Ross muốn biến Hulk thành vũ khí, cử lính Emil Blonsky đi bắt. Thua Hulk, Blonsky xin tiêm huyết thanh để mạnh hơn.
+- Bruce về Mỹ gặp lại người yêu cũ Betty, con gái của Ross. Hai người tìm Mr. Blue, tức Samuel Sterns; thuốc tạm thời có tác dụng.
+
+### Kết phim
+Blonsky ép Sterns truyền máu Bruce cho mình và thành Abomination, tàn phá khu Harlem. Bruce chủ động biến thành Hulk và thắng, rồi bỏ đi. Một phần máu dính vào vết thương trên đầu Sterns, chuyện này quay lại ở *Captain America: Brave New World*. Cuối phim Tony Stark đến gặp Ross, nói đang lập một đội.
+
+# Iron Man 2
+**Không lộ nội dung:** Cả thế giới biết Tony là Iron Man. Chính phủ đòi bộ giáp, đối thủ bắt chước, còn chính bộ giáp đang giết dần Tony.
+
+### Diễn biến
+- Chất palladium trong lò phản ứng đầu độc Tony. Nghĩ mình sắp chết, Tony giao công ty cho Pepper và sống buông thả.
+- Ivan Vanko, con của một cộng sự cũ bị cha Tony trục xuất, tấn công Tony ở Monaco bằng roi điện. Đối thủ Justin Hammer cứu Vanko ra để làm giáp cho mình.
+- Rhodey lấy một bộ giáp của Tony đem cho quân đội, sau thành War Machine.
+- Fury và Natasha Romanoff giúp Tony tìm ra thông điệp của cha: một nguyên tố mới thay được palladium.
+
+### Kết phim
+Ở Stark Expo, Vanko điều khiển dàn robot của Hammer. Tony và Rhodey cùng đánh bại Vanko. Tony và Pepper thành đôi.
+
+### Sau credit
+Đặc vụ Coulson tìm thấy cây búa của Thor ở New Mexico.
+
+# Thor
+**Không lộ nội dung:** Hoàng tử thần sấm kiêu ngạo bị cha tước sức mạnh, đày xuống Trái Đất để học cách xứng đáng.
+
+### Diễn biến
+- Thor tự ý đánh sang Jotunheim, suýt gây chiến với Người khổng lồ băng. Odin lấy búa Mjolnir và đày Thor xuống New Mexico.
+- Thor gặp nhà khoa học Jane Foster, Darcy và Selvig. Thor tìm được búa nhưng không nhấc nổi.
+- Ở Asgard, Loki biết mình là con của vua Laufey, được Odin nhận nuôi. Odin rơi vào giấc ngủ dài, Loki lên ngôi.
+- Loki gửi cỗ máy Destroyer xuống giết Thor. Thor chịu hy sinh để cứu dân thị trấn, nhờ vậy xứng đáng và lấy lại sức mạnh.
+
+### Kết phim
+Loki giết Laufey để lấy lòng cha và định hủy diệt Jotunheim. Thor phá cầu Bifrost để ngăn, chấp nhận không gặp lại Jane. Loki buông tay rơi vào khoảng không.
+
+### Sau credit
+Fury cho Selvig xem khối Tesseract, còn Loki đang âm thầm điều khiển Selvig.
+
+# Captain America: The First Avenger
+**Không lộ nội dung:** Thế chiến II, chàng trai gầy yếu Steve Rogers được chọn làm siêu chiến binh đầu tiên của Mỹ.
+
+### Diễn biến
+- Steve nhiều lần bị loại khỏi quân đội. Tiến sĩ Erskine chọn Steve vì lòng tốt. Thí nghiệm thành công nhưng Erskine bị gián điệp Hydra giết, công thức huyết thanh mất theo.
+- Ban đầu Steve chỉ đi diễn để bán trái phiếu. Nghe tin đơn vị của bạn thân Bucky bị bắt, Steve một mình đi cứu hàng trăm tù binh.
+- Steve cùng nhóm Howling Commandos phá các căn cứ của Hydra do Red Skull cầm đầu, kẻ dùng khối Tesseract để làm vũ khí.
+- Bucky rơi khỏi đoàn tàu và được cho là đã chết.
+
+### Kết phim
+Trên máy bay chở bom, Red Skull chạm vào Tesseract và bị hút đi. Steve buộc phải đâm máy bay xuống vùng băng, lỡ hẹn khiêu vũ với Peggy Carter. Steve tỉnh dậy ở New York gần 70 năm sau và gặp Nick Fury.
+
+# The Avengers
+**Không lộ nội dung:** Loki đến Trái Đất với một đội quân ngoài hành tinh. Sáu người hùng không hợp nhau phải học cách làm một đội.
+
+### Diễn biến
+- Loki cướp khối Tesseract, dùng cây trượng điều khiển Hawkeye và Selvig.
+- Fury gom Iron Man, Captain America, Thor, Hulk và Black Widow. Họ bắt được Loki nhưng cãi nhau liên tục, lại phát hiện S.H.I.E.L.D. định làm vũ khí từ Tesseract.
+- Hawkeye tấn công tàu Helicarrier, Hulk mất kiểm soát. Loki giết đặc vụ Coulson rồi trốn. Cái chết đó khiến cả đội đoàn kết.
+
+### Kết phim
+Loki mở cổng trên tháp Stark cho quân Chitauri tràn vào New York. Cấp trên phóng tên lửa hạt nhân vào thành phố; Tony đưa nó qua cổng, diệt tàu mẹ rồi rơi về, được Hulk đỡ. Thor đưa Loki và Tesseract về Asgard.
+
+### Sau credit
+- Kẻ đứng sau Loki là Thanos.
+- Cả đội ngồi ăn shawarma trong im lặng.
+
+# Iron Man 3
+**Không lộ nội dung:** Sau trận New York, Tony bị hoảng loạn. Một tên khủng bố bí ẩn lấy đi mọi thứ, Tony phải chiến đấu mà gần như không có bộ giáp.
+
+### Diễn biến
+- Tony mất ngủ, làm hàng chục bộ giáp. Khủng bố Mandarin gây các vụ nổ không để lại dấu vết; Happy bị thương nặng.
+- Tony thách thức Mandarin trên truyền hình, nhà bị bắn sập. Tony lưu lạc ở Tennessee, được cậu bé Harley giúp.
+- Các vụ nổ là do Extremis, công nghệ tái tạo cơ thể chưa ổn định của Aldrich Killian.
+- "Mandarin" hóa ra chỉ là diễn viên Trevor Slattery. Killian mới là kẻ chủ mưu, và bắt Pepper cùng tổng thống.
+
+### Kết phim
+Tony gọi cả dàn giáp tới đánh ở cảng. Pepper, lúc này mang Extremis, tự tay hạ Killian. Tony phá các bộ giáp, chữa cho Pepper và mổ lấy mảnh đạn khỏi ngực.
+
+### Sau credit
+Cả phim là lời Tony kể cho Bruce Banner nghe, còn Bruce thì ngủ gật.
+
+# Thor: The Dark World
+**Không lộ nội dung:** Tộc Dark Elf thức dậy để nhấn chìm vũ trụ vào bóng tối. Thor buộc phải nhờ tới Loki.
+
+### Diễn biến
+- Jane vô tình bị Aether, một sức mạnh cổ xưa, nhập vào người. Thor đưa Jane về Asgard.
+- Malekith tấn công Asgard để lấy Aether, mẹ của Thor là Frigga chết khi bảo vệ Jane.
+- Thor trái lệnh Odin, thả Loki ra để dụ Malekith. Aether rời khỏi Jane nhưng bị Malekith lấy mất. Loki có vẻ đã chết khi cứu Thor.
+
+### Kết phim
+Ở Greenwich (London), khi Chín cõi thẳng hàng, Thor và nhóm Jane dùng các cổng không gian để hạ Malekith. Thor từ chối ngai vàng. Người ngồi trên ngai trong hình dạng Odin thật ra là Loki.
+
+### Sau credit
+- Aether được gửi cho Collector giữ, vì để hai Viên đá Vô cực ở cùng chỗ là nguy hiểm.
+- Thor quay lại với Jane.
+
+# Captain America: The Winter Soldier
+**Không lộ nội dung:** Steve phát hiện tổ chức mình phục vụ đã mục ruỗng từ bên trong, và sát thủ săn mình có gương mặt quen. Phim theo kiểu gián điệp.
+
+### Diễn biến
+- Fury nghi ngờ dự án Insight, ba tàu bay có thể giết mục tiêu từ xa. Fury bị sát thủ Winter Soldier bắn và được cho là đã chết.
+- Steve và Natasha bị truy nã, được Sam Wilson (Falcon) giúp.
+- Họ biết Hydra đã ẩn trong S.H.I.E.L.D. suốt nhiều chục năm, đứng đầu là Alexander Pierce. Insight sẽ giết hàng triệu người bị coi là mối nguy.
+- Winter Soldier chính là Bucky, bị tẩy não và cải tạo.
+
+### Kết phim
+Nhóm của Steve cho ba tàu bay bắn hạ lẫn nhau. Natasha tung mọi hồ sơ mật, S.H.I.E.L.D. sụp đổ. Steve không chịu đánh Bucky; Bucky kéo Steve khỏi sông rồi bỏ đi.
+
+### Sau credit
+- Strucker của Hydra giữ cây trượng của Loki và hai người có năng lực: Wanda và Pietro.
+- Bucky vào bảo tàng đọc về chính mình.
+
+# Guardians of the Galaxy
+**Không lộ nội dung:** Năm kẻ lạc loài trong vũ trụ vô tình giữ một vật có thể hủy diệt cả hành tinh. Phim hài, nhạc hay.
+
+### Diễn biến
+- Peter Quill (Star-Lord), bị bắt khỏi Trái Đất từ nhỏ, lấy được một quả cầu. Gamora, Rocket và Groot đều muốn bắt Quill hoặc lấy quả cầu, rồi cả nhóm vào tù, gặp thêm Drax.
+- Họ vượt ngục để bán quả cầu cho Collector và biết bên trong là Viên đá Sức mạnh.
+- Drax nóng vội gọi Ronan tới trả thù cho gia đình, Ronan cướp được viên đá, phản Thanos và định hủy diệt hành tinh Xandar.
+
+### Kết phim
+Nhóm cùng quân Nova và băng Ravager của Yondu chặn Ronan. Groot hy sinh che cho bạn. Quill nhảy múa đánh lạc hướng, rồi cả nhóm nắm tay nhau chịu sức mạnh viên đá và diệt Ronan. Quill được biết cha mình không phải người Trái Đất.
+
+### Sau credit
+- Groot mọc lại từ một chậu cây và nhảy múa.
+- Collector ngồi giữa đống đổ nát cùng Vịt Howard.
+
+# Avengers: Age of Ultron
+**Không lộ nội dung:** Tony tạo ra một trí tuệ nhân tạo để bảo vệ hòa bình. Nó kết luận rằng loài người là vấn đề.
+
+### Diễn biến
+- Avengers lấy lại cây trượng của Loki ở Sokovia. Tony và Bruce dùng nó tạo Ultron, nhưng Ultron nổi loạn.
+- Hai chị em sinh đôi Wanda và Pietro theo Ultron vì ghét vũ khí Stark. Wanda gieo ảo giác khiến cả đội rối loạn, Hulk tàn phá một thành phố.
+- Cả đội trốn ở nông trại của Hawkeye. Ultron làm một cơ thể mới gắn Viên đá Tâm trí; Wanda đọc được ý định diệt loài người nên đổi phe.
+- Avengers lấy được cơ thể đó, Thor đánh thức nó, thành Vision.
+
+### Kết phim
+Ultron nhấc cả thành phố ở Sokovia lên để thả xuống như thiên thạch. Avengers sơ tán dân và phá nó. Pietro chết khi cứu Hawkeye. Hulk bỏ đi, Steve lập đội Avengers mới.
+
+### Sau credit
+Thanos đeo Găng tay Vô cực: "Được rồi, ta sẽ tự làm."
+
+# Ant-Man
+**Không lộ nội dung:** Tên trộm mới ra tù Scott Lang được nhờ mặc bộ đồ thu nhỏ để làm một phi vụ cứu thế giới. Phim trộm vui nhộn.
+
+### Diễn biến
+- Scott muốn được gặp con gái Cassie nhưng khó tìm việc, đành đi trộm và lấy phải bộ đồ của Hank Pym. Đó là bài thử của Hank.
+- Học trò cũ của Hank là Darren Cross sắp chế được bộ Yellowjacket và bán cho Hydra.
+- Hank và con gái Hope dạy Scott thu nhỏ, đánh nhau và điều khiển kiến. Scott đột nhập căn cứ Avengers, đụng Falcon.
+- Hank kể vợ mình là Janet đã thu nhỏ vào Lượng tử giới và không trở về.
+
+### Kết phim
+Phi vụ bị lộ, Cross tới nhà bắt Cassie. Scott thu nhỏ xuống mức lượng tử để phá bộ giáp của Cross, và lại thoát về được. Điều đó cho Hank hy vọng rằng Janet còn sống.
+
+### Sau credit
+- Hank trao cho Hope bộ đồ Wasp.
+- Steve và Sam đang giữ Bucky, và Sam "biết một người" giúp được.
+
+# Captain America: Civil War
+**Không lộ nội dung:** Chính phủ muốn kiểm soát Avengers. Steve và Tony đứng ở hai phía.
+
+### Diễn biến
+- Một nhiệm vụ ở Lagos làm dân thường chết. Hiệp ước Sokovia ra đời, buộc Avengers chịu Liên Hợp Quốc giám sát. Tony ủng hộ, Steve phản đối.
+- Vụ nổ ở Vienna giết vua T'Chaka của Wakanda, Bucky bị cho là thủ phạm. Con trai vua là T'Challa (Black Panther) truy sát Bucky, còn Steve bảo vệ bạn.
+- Người gài bẫy là Zemo, mất cả gia đình ở Sokovia.
+- Hai phe đánh nhau ở sân bay Leipzig, có Ant-Man và Spider-Man tham gia. Rhodey bị thương nặng ở chân.
+
+### Kết phim
+Ở Siberia, Zemo cho Tony xem đoạn phim Bucky giết cha mẹ Tony khi bị tẩy não. Tony đánh Steve và Bucky; Steve thắng nhưng bỏ lại chiếc khiên. T'Challa hiểu ra, bắt Zemo thay vì giết. Avengers tan rã, Steve giải thoát đồng đội khỏi nhà tù Raft.
+
+### Sau credit
+- Bucky được ngủ đông ở Wakanda cho tới khi chữa được tẩy não.
+- Peter Parker khám phá món đồ Tony tặng.
+
+# Doctor Strange
+**Không lộ nội dung:** Bác sĩ phẫu thuật tài giỏi mất đôi tay sau tai nạn, đi tìm cách chữa và gặp thế giới phép thuật.
+
+### Diễn biến
+- Stephen Strange bị tai nạn xe, tay không mổ được nữa. Strange tới Kamar-Taj ở Nepal, được Ancient One dạy phép thuật.
+- Học trò phản bội Kaecilius muốn đưa Trái Đất vào Dark Dimension của Dormammu để được sống mãi.
+- Strange dùng Con mắt Agamotto để điều khiển thời gian, dù bị cấm. Ancient One thật ra cũng lấy sức mạnh từ Dark Dimension để kéo dài tuổi thọ, rồi chết sau trận đánh với Kaecilius.
+
+### Kết phim
+Ở Hồng Kông, Strange nhốt mình và Dormammu vào vòng lặp thời gian, chết đi sống lại tới khi Dormammu chịu rút lui. Con mắt Agamotto chứa Viên đá Thời gian.
+
+### Sau credit
+- Strange đồng ý giúp Thor tìm Odin.
+- Mordo thất vọng với phép thuật, bắt đầu đi tước sức mạnh của các pháp sư.
+
+# Guardians of the Galaxy Vol. 2
+**Không lộ nội dung:** Quill gặp người cha thất lạc đầy quyền năng. Câu chuyện về gia đình ruột thịt và gia đình mình chọn.
+
+### Diễn biến
+- Rocket trộm pin của tộc Sovereign khiến cả nhóm bị truy đuổi. Ego cứu họ và nhận là cha của Quill, một Celestial sống dưới dạng hành tinh.
+- Gamora đối mặt với em gái Nebula; hai chị em dần hiểu nhau.
+- Băng Ravager làm phản Yondu. Yondu, Rocket và Groot nhí trốn thoát.
+- Ego gieo mầm trên hàng nghìn hành tinh để biến tất cả thành chính mình và cần sức mạnh của Quill. Ego cũng chính là kẻ gây khối u giết mẹ Quill.
+
+### Kết phim
+Nhóm đặt bom vào lõi của Ego. Yondu đưa cho Quill bộ đồ không gian duy nhất và chết, sau khi cho thấy Yondu mới là người cha thật sự. Các băng Ravager tới tiễn Yondu.
+
+### Sau credit
+Có năm đoạn, đáng nhớ nhất là Ayesha của tộc Sovereign tạo ra Adam, và Groot đã thành thiếu niên.
+
+# Spider-Man: Homecoming
+**Không lộ nội dung:** Peter Parker 15 tuổi muốn chứng tỏ với Tony Stark rằng mình xứng vào Avengers, trong khi vẫn phải đi học.
+
+### Diễn biến
+- Sau Civil War, Peter chờ nhiệm vụ mà không được gọi. Peter phát hiện một nhóm bán vũ khí làm từ đồ ngoài hành tinh, cầm đầu là Adrian Toomes (Vulture).
+- Bạn thân Ned biết Peter là Spider-Man. Peter cứu bạn học ở Đài tưởng niệm Washington.
+- Peter làm hỏng việc trên phà, suýt gây thương vong. Tony lấy lại bộ đồ.
+- Peter đi đón bạn gái Liz dự dạ hội và biết Toomes là cha của Liz.
+
+### Kết phim
+Peter mặc bộ đồ tự may, chặn Toomes cướp máy bay chở đồ của Avengers và cứu mạng Toomes. Peter từ chối lời mời vào Avengers. Dì May bắt gặp Peter trong bộ đồ Spider-Man.
+
+### Sau credit
+- Trong tù, Toomes giấu danh tính Spider-Man với Mac Gargan.
+- Captain America dạy về sự kiên nhẫn.
+
+# Thor: Ragnarok
+**Không lộ nội dung:** Chị gái nữ thần chết của Thor trở lại. Thor mất búa và phải làm đấu sĩ ở một hành tinh rác. Phim hài, nhiều màu sắc.
+
+### Diễn biến
+- Odin qua đời, giải phóng người con đầu là Hela. Hela bóp nát búa Mjolnir và chiếm Asgard.
+- Thor và Loki rơi xuống Sakaar. Grandmaster bắt Thor đấu với nhà vô địch, chính là Hulk.
+- Thor thuyết phục Hulk, Valkyrie và Loki cùng trốn về. Heimdall giấu dân Asgard.
+
+### Kết phim
+Thor mất một mắt và nhận ra sức mạnh không nằm ở cây búa. Hela mạnh nhờ Asgard, nên Thor để Loki hồi sinh Surtur hủy diệt Asgard cùng Hela. "Asgard là con người, không phải một nơi chốn." Thor lên làm vua, đưa dân về Trái Đất.
+
+### Sau credit
+- Tàu của họ gặp một con tàu khổng lồ của Thanos.
+- Grandmaster đối mặt dân Sakaar nổi dậy.
+
+# Black Panther
+**Không lộ nội dung:** T'Challa lên ngôi vua Wakanda và đối mặt với một người mang món nợ do chính hoàng gia gây ra.
+
+### Diễn biến
+- T'Challa truy bắt Ulysses Klaue, kẻ trộm vibranium. Đặc vụ Everett Ross bị thương và được đưa về Wakanda chữa.
+- Erik "Killmonger" Stevens giết Klaue, mang xác tới Wakanda để đòi ngai vàng. Erik là anh em họ của T'Challa: cha Erik bị vua T'Chaka giết, còn cậu bé bị bỏ lại ở Oakland.
+- Erik thắng T'Challa trong trận thách đấu, lên ngôi và định gửi vũ khí cho người bị áp bức khắp thế giới.
+- T'Challa được tộc Jabari của M'Baku cứu.
+
+### Kết phim
+Wakanda nội chiến. T'Challa đâm Erik trong mỏ vibranium; Erik từ chối được chữa và chết khi ngắm hoàng hôn. T'Challa quyết định mở cửa Wakanda, lập trung tâm hỗ trợ ở Oakland.
+
+### Sau credit
+- T'Challa công bố ở Liên Hợp Quốc rằng Wakanda sẽ chia sẻ với thế giới.
+- Bucky đang hồi phục, được Shuri giúp.
+
+# Avengers: Infinity War
+**Không lộ nội dung:** Thanos đi gom đủ sáu Viên đá Vô cực để xóa một nửa sự sống. Các anh hùng bị chia thành nhiều nhóm.
+
+### Diễn biến
+- Thanos đã có Viên đá Sức mạnh, tấn công tàu của Thor, giết Heimdall và Loki rồi lấy Viên đá Không gian.
+- Tony, Strange và Peter Parker tới hành tinh Titan, gặp một nửa nhóm Guardians và suýt tháo được găng tay, nhưng Quill nổi giận vì Gamora nên hỏng việc.
+- Thanos lấy Viên đá Thực tại, rồi ném Gamora xuống vực ở Vormir để đổi lấy Viên đá Linh hồn.
+- Thor cùng Rocket và Groot rèn rìu Stormbreaker.
+- Strange đổi Viên đá Thời gian để giữ mạng Tony, sau khi đã xem hơn 14 triệu tương lai và chỉ thấy một cái thắng.
+
+### Kết phim
+Ở Wakanda, Wanda phải tự tay phá Viên đá trên trán Vision, nhưng Thanos quay ngược thời gian và lấy nó. Thor chém trúng ngực Thanos, nhưng Thanos vẫn búng tay. Một nửa sự sống tan thành bụi, trong đó có Spider-Man, Black Panther, Strange và Bucky.
+
+### Sau credit
+Fury kịp gửi tín hiệu cho Captain Marvel trước khi tan biến.
+
+# Ant-Man and the Wasp
+**Không lộ nội dung:** Scott bị quản thúc tại nhà lại bị kéo vào chuyến đi cứu mẹ của Hope khỏi Lượng tử giới.
+
+### Diễn biến
+- Scott mơ thấy Janet van Dyne, vì từng vào Lượng tử giới. Hank và Hope đang làm đường hầm để cứu Janet.
+- Ava Starr (Ghost), cơ thể cứ chập chờn xuyên qua mọi vật, cướp phòng thí nghiệm thu nhỏ để tự chữa. Bill Foster, đồng nghiệp cũ của Hank, giúp Ava.
+- Tay buôn Sonny Burch cũng muốn cướp công nghệ này, còn FBI canh chừng Scott.
+
+### Kết phim
+Hank vào Lượng tử giới và đưa được Janet trở về. Janet giúp Ava ổn định cơ thể. Scott hết hạn quản thúc đúng lúc.
+
+### Sau credit
+Scott vào Lượng tử giới lấy năng lượng giúp Ava, thì cú búng tay của Thanos xóa Hope, Hank và Janet. Scott bị kẹt lại.
+
+# Captain Marvel
+**Không lộ nội dung:** Năm 1995, một chiến binh Kree mất trí nhớ rơi xuống Trái Đất và dần nhớ ra mình là ai.
+
+### Diễn biến
+- Vers thuộc đội của Yon-Rogg, chiến đấu chống tộc biến hình Skrull. Vers rơi xuống Mỹ và gặp Nick Fury thời còn trẻ.
+- Vers thật ra là phi công Carol Danvers, có sức mạnh khi động cơ của tiến sĩ Lawson phát nổ. Lawson là Mar-Vell, người Kree muốn chấm dứt chiến tranh.
+- Skrull hóa ra là người tị nạn đi tìm nhà; Kree mới là bên đã lừa Carol và kìm hãm sức mạnh của Carol.
+
+### Kết phim
+Carol phá bỏ sự khống chế, dùng hết sức mạnh, đuổi quân Kree đi và lên đường giúp người Skrull. Fury mất một mắt vì bị "mèo" Goose cào, rồi đặt tên cho Sáng kiến Avengers theo biệt danh của Carol.
+
+### Sau credit
+- Năm 2018, Carol tới gặp Avengers và hỏi: "Fury đâu?"
+- Goose nôn ra khối Tesseract.
+
+# Avengers: Endgame
+**Không lộ nội dung:** Năm năm sau cú búng tay, những người còn lại tìm được một cơ hội để sửa chữa.
+
+### Diễn biến
+- Avengers tìm ra và giết Thanos, nhưng các viên đá đã bị hủy. Năm năm trôi qua.
+- Scott thoát khỏi Lượng tử giới, gợi ý du hành thời gian. Tony tìm ra cách làm.
+- Họ chia nhóm về New York 2012, Asgard 2013, Morag và Vormir 2014 để mượn các viên đá; Tony và Steve ghé thêm năm 1970.
+- Ở Vormir, Natasha hy sinh để Hawkeye lấy Viên đá Linh hồn.
+- Hulk búng tay đưa mọi người trở lại. Cùng lúc, Thanos của năm 2014 theo họ tới hiện tại.
+
+### Kết phim
+Thanos phá căn cứ. Steve nhấc được búa Mjolnir. Tất cả người vừa trở lại cùng bước ra từ các cổng phép thuật cho trận cuối. Tony cướp được các viên đá và búng tay diệt quân Thanos, rồi chết. Steve đi trả các viên đá, ở lại quá khứ sống với Peggy, và khi đã già trao khiên cho Sam. Thor nhường New Asgard cho Valkyrie.
+
+### Sau credit
+Không có cảnh nào, chỉ có tiếng rèn bộ giáp đầu tiên của Tony.
+
+# Spider-Man: Far From Home
+**Không lộ nội dung:** Peter chỉ muốn đi du lịch châu Âu và tỏ tình với MJ, nhưng bị gọi đi làm nhiệm vụ sau khi Tony mất.
+
+### Diễn biến
+- Các quái vật nguyên tố xuất hiện. Quentin Beck (Mysterio) nhận là người từ vũ trụ khác và giúp chống lại chúng.
+- Tony để lại cho Peter cặp kính E.D.I.T.H. điều khiển dàn vũ khí. Nghĩ mình chưa xứng đáng, Peter đưa nó cho Beck.
+- Beck hóa ra là nhân viên cũ bất mãn của Tony, tạo mọi thứ bằng drone và hình chiếu. MJ cũng đoán ra Peter là Spider-Man.
+
+### Kết phim
+Ở London, Peter dựa vào "giác quan nhện" để đi xuyên ảo ảnh và thắng Beck. Peter và MJ thành đôi.
+
+### Sau credit
+- Đoạn phim Beck để lại đổ tội cho Spider-Man và tiết lộ tên thật Peter Parker, do J. Jonah Jameson phát.
+- "Fury" trong phim là Talos người Skrull; Fury thật đang ở ngoài không gian.
+
+# Black Widow
+**Không lộ nội dung:** Sau Civil War, Natasha đang chạy trốn thì phải quay lại với quá khứ và "gia đình" gián điệp của mình.
+
+### Diễn biến
+- Em gái nuôi Yelena thoát khỏi thuốc điều khiển tâm trí của Red Room và gửi thuốc giải cho Natasha.
+- Dreykov, kẻ Natasha tưởng mình đã giết, vẫn sống và điều khiển rất nhiều Widow. Sát thủ Taskmaster đi lấy lại thuốc giải.
+- Hai chị em cứu "cha" Alexei (Red Guardian) ra khỏi tù và tìm "mẹ" Melina.
+
+### Kết phim
+Cả nhà đột nhập Red Room trên không. Taskmaster là Antonia, con gái Dreykov, bị thương trong vụ nổ của Natasha năm xưa. Natasha giải phóng Antonia và các Widow, Yelena giết Dreykov, Red Room sụp đổ.
+
+### Sau credit
+Sau Endgame, Yelena thăm mộ Natasha. Valentina giao cho Yelena mục tiêu mới: Hawkeye.
+
+# Shang-Chi and the Legend of the Ten Rings
+**Không lộ nội dung:** Anh chàng giữ xe ở San Francisco phải đối mặt với người cha sống nghìn năm và tổ chức Ten Rings.
+
+### Diễn biến
+- Shang-Chi bị cướp mặt dây chuyền trên xe buýt, lộ ra võ công trước mặt bạn thân Katy. Hai người đi Macau tìm em gái Xialing.
+- Người cha Wenwu có mười chiếc vòng cho sức mạnh và sự bất tử. Wenwu nghe tiếng vợ đã mất gọi từ làng Ta Lo và muốn đưa vợ về.
+- Tiếng gọi đó là của quái vật Dweller-in-Darkness, muốn được thả ra. Nhóm Shang-Chi tới Ta Lo trước, gặp Trevor Slattery và người dì Ying Nan.
+
+### Kết phim
+Wenwu phá cổng, quái vật thoát ra. Trước khi bị hút hồn, Wenwu trao mười chiếc vòng cho con. Shang-Chi cùng rồng thần và Katy diệt con quái.
+
+### Sau credit
+- Wong, Captain Marvel và Bruce Banner nhận thấy những chiếc vòng đang phát tín hiệu đi đâu đó.
+- Xialing lên cầm đầu Ten Rings.
+
+# Eternals
+**Không lộ nội dung:** Mười người bất tử sống ẩn mình 7.000 năm phải tái hợp, rồi phát hiện sự thật về sứ mệnh của mình.
+
+### Diễn biến
+- Các Eternal được Celestial Arishem gửi tới để diệt Deviant. Nay Deviant trở lại và thủ lĩnh Ajak bị giết.
+- Sersi biết sự thật: Trái Đất là quả trứng của Celestial Tiamut. Khi nó nở, hành tinh sẽ bị hủy. Eternal chỉ là người máy, cứ thế làm việc này hết nơi này tới nơi khác.
+- Nhóm chia rẽ. Ikaris đã biết từ lâu và chính Ikaris hại Ajak để nhiệm vụ được hoàn thành.
+
+### Kết phim
+Nhóm hợp sức truyền sức mạnh cho Sersi, biến Tiamut thành đá giữa lúc đang trồi lên khỏi đại dương. Ikaris hối hận bay vào Mặt Trời. Arishem bắt Sersi, Kingo và Phastos đi để phán xét loài người.
+
+### Sau credit
+- Eros, em của Thanos, tới gặp các Eternal còn lại.
+- Dane Whitman định chạm vào Thanh gươm đen thì có một giọng nói ngăn lại, đó là Blade.
+
+# Spider-Man: No Way Home
+**Không lộ nội dung:** Cả thế giới biết Peter là Spider-Man. Peter nhờ Strange làm phép xóa ký ức và mọi thứ rối tung.
+
+### Diễn biến
+- Peter, MJ và Ned bị trường đại học từ chối. Peter xen ngang khi Strange làm phép, kéo kẻ thù của các Spider-Man khác sang: Doc Ock, Green Goblin, Electro, Sandman và Lizard.
+- Biết họ sẽ chết nếu bị trả về, Peter muốn chữa cho họ thay vì gửi trả ngay.
+- Goblin trở mặt, giết dì May. Trước khi mất, May nói: "Quyền năng lớn đi kèm trách nhiệm lớn."
+
+### Kết phim
+Hai Spider-Man từ vũ trụ khác (Tobey Maguire và Andrew Garfield) tới giúp. Ba người chữa cho các kẻ thù ở tượng Nữ thần Tự do. Để vá đa vũ trụ, Peter nhờ Strange khiến cả thế giới quên Peter Parker, kể cả MJ và Ned. Peter sống một mình, tự may bộ đồ mới.
+
+### Sau credit
+Venom bị trả về vũ trụ của mình nhưng để lại một mẩu symbiote.
+
+# Doctor Strange in the Multiverse of Madness
+**Không lộ nội dung:** Strange bảo vệ một cô bé có thể đi xuyên các vũ trụ trước một kẻ thù rất mạnh và rất đau khổ. Phim có chất kinh dị.
+
+### Diễn biến
+- America Chavez bị quái vật săn đuổi. Strange nhờ Wanda giúp, rồi biết chính Wanda đứng sau: bị cuốn sách Darkhold làm tha hóa, Wanda muốn sang vũ trụ có hai đứa con của mình.
+- Wanda tàn phá Kamar-Taj. Strange và America rơi sang Trái Đất 838, bị hội Illuminati bắt vì Strange ở đó từng hủy diệt một vũ trụ.
+- Wanda chiếm xác Wanda bên đó và giết gần hết Illuminati.
+
+### Kết phim
+Strange dùng Darkhold điều khiển xác của một Strange đã chết để tới cứu America. America mở cổng cho Wanda thấy hai đứa trẻ sợ mình. Wanda tỉnh ra, phá mọi bản Darkhold và làm sập núi Wundagore lên người mình.
+
+### Sau credit
+- Strange mọc con mắt thứ ba, và Clea rủ Strange đi ngăn một vụ va chạm vũ trụ.
+- Ông bán pizza được giải khỏi câu thần chú tự đánh mình.
+
+# Thor: Love and Thunder
+**Không lộ nội dung:** Một người cha mất con thề giết mọi vị thần. Thor lập đội chống lại và gặp lại người yêu cũ, giờ cũng là Thor.
+
+### Diễn biến
+- Gorr cầu thần cứu con gái nhưng bị cười nhạo, nên cầm Necrosword đi giết thần.
+- Jane Foster bị ung thư giai đoạn cuối; búa Mjolnir ghép lại và cho Jane sức mạnh Mighty Thor, nhưng mỗi lần dùng lại làm bệnh nặng thêm.
+- Gorr bắt trẻ em New Asgard. Thor, Jane, Valkyrie và Korg xin Zeus giúp không được, đành lấy tia sét của Zeus.
+- Gorr cần rìu Stormbreaker mở đường tới Eternity, nơi cho một điều ước.
+
+### Kết phim
+Thor chia sức mạnh cho bọn trẻ cùng chiến đấu. Jane tới giúp và phá Necrosword. Gorr được thuyết phục, ước cho con gái sống lại thay vì giết hết các thần. Jane chết trong tay Thor; Thor nuôi con gái của Gorr, tên là Love.
+
+### Sau credit
+- Zeus còn sống, sai con là Hercules đi tìm Thor.
+- Jane được Heimdall đón ở Valhalla.
+
+# Black Panther: Wakanda Forever
+**Không lộ nội dung:** Wakanda chịu tang vua T'Challa và đối mặt với một vương quốc dưới nước cũng có vibranium.
+
+### Diễn biến
+- T'Challa mất vì bệnh. Các nước nhòm ngó vibranium.
+- Máy dò vibranium do sinh viên Riri Williams chế làm lộ Talokan, vương quốc dưới biển của Namor. Namor đòi Wakanda giao người chế máy.
+- Shuri và Riri bị đưa tới Talokan. Nakia cứu họ ra, làm hai người Talokan bị thương và một người chết. Namor trả đũa bằng cách làm ngập Wakanda, hoàng hậu Ramonda chết đuối khi cứu Riri.
+
+### Kết phim
+Shuri tái tạo loài cây trái tim, gặp Killmonger trong thế giới linh hồn và trở thành Black Panther. Trong trận cuối, Shuri thắng nhưng tha cho Namor để hai bên liên minh. Shuri đốt áo tang và cho phép mình khóc anh trai.
+
+### Sau credit
+Nakia giới thiệu con trai của mình với T'Challa, tên Toussaint, tên Wakanda cũng là T'Challa.
+
+# Ant-Man and the Wasp: Quantumania
+**Không lộ nội dung:** Cả nhà Ant-Man bị hút vào Lượng tử giới và gặp một kẻ bị đày tên Kang.
+
+### Diễn biến
+- Cassie làm thiết bị gửi tín hiệu xuống Lượng tử giới, cả nhà bị kéo vào.
+- Janet từng giúp Kang sửa tàu, tới khi biết Kang đã xóa sổ nhiều dòng thời gian. Janet làm hỏng lõi năng lượng để nhốt Kang lại.
+- Darren Cross sống sót, giờ là M.O.D.O.K. làm việc cho Kang.
+- Kang dọa giết Cassie để ép Scott lấy lại lõi năng lượng, rồi nuốt lời.
+
+### Kết phim
+Cassie kêu gọi dân Lượng tử giới nổi dậy, Hank mang đàn kiến tới giúp. Scott và Hope đẩy Kang vào lõi năng lượng. Scott về nhà nhưng vẫn lo không biết mình vừa làm đúng hay gây họa lớn hơn.
+
+### Sau credit
+- Vô số Kang từ các vũ trụ họp nhau lại.
+- Loki và Mobius nhìn thấy Victor Timely, một phiên bản Kang ở quá khứ.
+
+# Guardians of the Galaxy Vol. 3
+**Không lộ nội dung:** Rocket nguy kịch, cả nhóm đi tìm cách cứu và biết quá khứ đau lòng của Rocket. Phim xúc động nhất loạt này.
+
+### Diễn biến
+- Adam Warlock tấn công Knowhere, làm Rocket trọng thương. Không thể chữa vì trong người Rocket có thiết bị tự hủy của High Evolutionary.
+- Hồi tưởng: Rocket là con vật bị thí nghiệm, cùng các bạn Lylla, Teefs và Floor. Rocket quá thông minh nên High Evolutionary muốn lấy bộ não; các bạn đều bị giết khi chạy trốn.
+- Nhóm cùng Gamora (của năm 2014, không nhớ gì về Quill) đi lấy mã tắt thiết bị và cứu được Rocket.
+- High Evolutionary hủy cả hành tinh Counter-Earth do chính mình tạo ra.
+
+### Kết phim
+Nhóm tấn công con tàu, cứu trẻ em và muông thú bị nhốt. Rocket tha mạng cho High Evolutionary. Adam cứu Quill. Cả nhóm chia tay: Rocket làm đội trưởng mới, Mantis đi tìm chính mình, Drax và Nebula ở lại Knowhere nuôi bọn trẻ, Quill về Trái Đất.
+
+### Sau credit
+- Đội Guardians mới của Rocket làm nhiệm vụ.
+- Quill ăn sáng cùng ông ngoại.
+
+# The Marvels
+**Không lộ nội dung:** Cứ dùng sức mạnh là Carol, Monica và Kamala lại đổi chỗ cho nhau. Ba người buộc phải thành một đội.
+
+### Diễn biến
+- Dar-Benn, thủ lĩnh Kree, có một chiếc vòng lượng tử giống vòng của Kamala. Dar-Benn mở các cổng để cướp không khí, nước và Mặt Trời của nơi khác về cứu quê nhà Hala.
+- Hala lụi tàn sau khi Carol phá Supreme Intelligence, nên người Kree gọi Carol là "Kẻ hủy diệt".
+- Ba người tập phối hợp, ghé hành tinh Aladna nơi mọi người nói chuyện bằng cách hát. Carol và Monica hàn gắn sau nhiều năm xa cách.
+
+### Kết phim
+Dar-Benn lấy được cả hai vòng nhưng bị chính sức mạnh đó giết, để lại một vết rách giữa các vũ trụ. Monica vá nó từ phía bên kia và bị kẹt lại. Carol thắp lại Mặt Trời cho Hala. Kamala rủ Kate Bishop lập đội trẻ.
+
+### Sau credit
+Monica tỉnh dậy ở một vũ trụ khác, gặp một phiên bản của mẹ mình và Beast của X-Men.
+
+# Deadpool & Wolverine
+**Không lộ nội dung:** Deadpool lôi một Wolverine thất bại đi cứu vũ trụ của mình. Hài, bạo lực, nhiều khách mời bất ngờ.
+
+### Diễn biến
+- Paradox của TVA nói vũ trụ của Wade sắp chết vì "trụ cột" của nó là Logan đã mất. Paradox muốn hủy nó nhanh hơn.
+- Wade đi tìm một Logan khác và gặp "Wolverine tệ nhất", người đã để X-Men bị giết. Cả hai bị đày vào Void, nơi Cassandra Nova cai trị.
+- Họ gặp những anh hùng bị lãng quên: Elektra, Blade, Gambit và Laura (X-23), và cùng đánh để thoát ra.
+
+### Kết phim
+Cassandra dùng máy Time Ripper để xóa mọi dòng thời gian. Wade và Logan cùng nối dòng năng lượng để phá máy, tưởng sẽ chết nhưng cả hai đều sống. Paradox bị bắt. Logan và Laura ở lại vũ trụ của Wade.
+
+### Sau credit
+Đoạn phim chứng minh Johnny Storm đúng là đã nói xấu Cassandra, không phải Wade bịa.
+
+# Captain America: Brave New World
+**Không lộ nội dung:** Sam Wilson, Captain America mới, điều tra vụ ám sát hụt tổng thống Thaddeus Ross và phát hiện một âm mưu cá nhân.
+
+### Diễn biến
+- Ross đắc cử tổng thống, muốn các nước ký hiệp ước chia sẻ adamantium, kim loại mới tìm thấy ở xác Celestial Tiamut, và nhờ Sam lập lại Avengers.
+- Ở Nhà Trắng, bài hát "Mr. Blue" khiến vài người mất kiểm soát và nổ súng, trong đó có Isaiah Bradley, bạn của Sam.
+- Sam và Joaquin Torres (Falcon mới) lần ra Samuel Sterns, bị Ross bí mật giam và lợi dụng nhiều năm. Sterns điều khiển tâm trí người khác để trả thù.
+- Sterns suýt khiến Mỹ và Nhật đánh nhau ở Đảo Celestial. Sam và Torres ngăn được, Torres bị thương nặng.
+
+### Kết phim
+Thuốc Sterns đưa cho Ross chứa gamma. Khi sự thật bị công khai, Ross biến thành Hulk đỏ và phá Nhà Trắng. Sam không thắng bằng sức mà nhắc Ross nhớ tới con gái Betty. Ross từ chức, chịu đi tù; Isaiah được minh oan.
+
+### Sau credit
+Trong tù, Sterns cảnh báo Sam rằng mối nguy từ những thế giới khác sắp tới.
+
+# Thunderbolts*
+**Không lộ nội dung:** Nhóm sát thủ và kẻ thất bại bị gài bẫy phải hợp sức. Phim nói nhiều về cô đơn và trầm cảm.
+
+### Diễn biến
+- Valentina sắp bị luận tội, nên cử Yelena, John Walker, Ava Starr (Ghost) và Taskmaster tới một cơ sở bí mật để họ giết lẫn nhau. Taskmaster chết; những người còn lại hiểu ra và cùng trốn.
+- Ở đó họ gặp Bob, người mất trí nhớ. Bob sống sót từ dự án Sentry và có sức mạnh gần như thần.
+- Alexei tới cứu, còn Bucky bắt cả nhóm làm nhân chứng, rồi cùng họ tới tháp Avengers cũ.
+- Valentina biến Bob thành siêu anh hùng Sentry. Khi Valentina định khống chế Bob, mặt tối của Bob là Void xuất hiện.
+
+### Kết phim
+Void phủ bóng tối lên New York, nhốt mọi người trong ký ức đau buồn nhất. Yelena và cả nhóm bước vào đó, ôm lấy Bob để Bob không còn một mình, và Void tan. Valentina nhanh tay giới thiệu họ là "New Avengers"; Yelena thì thầm: "Giờ bà thuộc về chúng tôi."
+
+### Sau credit
+Mười bốn tháng sau, nhóm đang tranh tên "Avengers" với Sam Wilson thì một con tàu mang số 4 từ vũ trụ khác bay tới.
+
+# The Fantastic Four: First Steps
+**Không lộ nội dung:** Trái Đất-828 kiểu thập niên 1960, gia đình siêu anh hùng nổi tiếng nhất sắp có em bé thì nhận tin hành tinh sẽ bị nuốt chửng.
+
+### Diễn biến
+- Reed, Sue, Ben và Johnny được cả thế giới yêu mến. Silver Surfer tới báo Galactus sẽ nuốt Trái Đất.
+- Nhóm bay đi gặp Galactus. Galactus đồng ý tha Trái Đất nếu được đổi lấy đứa con trong bụng Sue, người có thể thay mình gánh cơn đói. Họ từ chối; bé Franklin ra đời trên đường về.
+- Dân chúng tức giận vì họ không chịu đổi. Sue thuyết phục được mọi người cùng tìm cách khác.
+- Kế hoạch dịch chuyển cả Trái Đất bị Silver Surfer phá. Johnny giải mã và biết Silver Surfer là Shalla-Bal, người đã hy sinh bản thân để cứu quê hương mình.
+
+### Kết phim
+Nhóm dùng Franklin làm mồi để đẩy Galactus vào cổng dịch chuyển ở New York. Sue dùng hết sức, Shalla-Bal lao vào đẩy Galactus đi. Sue chết vì kiệt sức nhưng được Franklin làm sống lại.
+
+### Sau credit
+Bốn năm sau, Sue thấy Franklin đang ở cạnh một người áo choàng xanh, tay cầm mặt nạ kim loại: Doctor Doom.
+
+# Spider-Man: Brand New Day
+**Không lộ nội dung:** Bốn năm sau khi cả thế giới quên Peter Parker, Peter chỉ còn là Spider-Man. Năng lực bắt đầu thay đổi và một kẻ đọc được tâm trí xuất hiện.
+
+### Diễn biến
+- Peter sống một mình, được thanh tra Jean DeWolff tin tưởng. MJ và Ned học xong trở về New York; Peter thấy MJ đã có bạn trai.
+- Cơ thể Peter biến đổi: giác quan nhạy hơn, tự phun tơ từ cổ tay, khó kiềm chế. Bruce Banner chỉ cách làm thiết bị ức chế.
+- Một người có thể chiếm thân xác người khác tấn công các cơ sở của cơ quan DODC để tìm "V-Max". Đó là thiếu nữ Jean Grey, đi tìm chị gái Sara bị bắt.
+- Jean chiếm thân MJ, rồi dùng Banner khiến Hulk xuất hiện. Peter chặn được, nhưng giám đốc DODC Bill Metzger bắt Jean về thí nghiệm.
+- MJ đọc được lá thư Peter chưa gửi. MJ không nhớ Peter nhưng vẫn mở lòng làm bạn.
+
+### Kết phim
+Jean biết Sara đã chết ở DODC và nổi giận, làm đông cứng cả một vùng. Peter bỏ thiết bị ức chế, chấp nhận năng lực mới, để Jean thấy ký ức về dì May và giúp Jean dừng lại. Peter đỡ đạn của Frank Castle (Punisher) cho Jean, được Jean cứu sống. Peter hứa không gánh mọi thứ một mình nữa và làm quen lại với Ned.
+
+# Avengers: Doomsday
+**Không lộ nội dung:** Các vũ trụ va vào nhau và biến mất dần. Avengers, New Avengers, Fantastic Four và X-Men phải bắt tay, trong khi Victor von Doom có kế hoạch riêng.
+
+### Diễn biến
+- Chỉ còn ba vũ trụ: của X-Men (10005), của Fantastic Four (828) và của Avengers (616). Reed nhờ người bạn cũ Doom dùng các khẩu pháo plasma để giữ các Trái Đất khỏi va nhau.
+- Steve Rogers, đang sống với Peggy và con trai James ở Trái Đất-828, giúp các bên hợp tác.
+- Thor và Steve đi tìm Loki, thấy Loki đã chết và "Trái tim Thế giới" bị lấy mất. Thủ phạm là Doom, người mất vợ con trong một tai nạn mà Doom cho là do Steve và Peggy gây ra. Doom muốn viết lại thực tại.
+- Doom cướp quyền điều khiển các khẩu pháo. Scott Lang hy sinh để phá một khẩu. Vũ trụ của X-Men bị hủy, Cyclops hy sinh cho người khác chạy thoát.
+
+### Kết phim
+Thor nhận sức mạnh của Odin và gần thắng, nhưng khựng lại khi thấy sau mặt nạ là gương mặt giống Tony Stark, rồi bị giết. Hai vũ trụ cuối va nhau. Doom hy sinh James để hoàn tất nghi lễ, tạo ra một thế giới mới, thay ký ức của mọi người và cai trị như "Thần Hoàng đế". Chỉ Steve còn nhớ, bị bắt làm đấu sĩ. Một con tàu nhỏ rơi xuống, chở một Tony Stark từ vũ trụ khác. Chuyện tiếp tục ở *Avengers: Secret Wars*.
+
+# WandaVision
+**Không lộ nội dung:** Wanda và Vision sống trong một bộ phim sitcom cũ hoàn hảo đến đáng ngờ. Câu chuyện về nỗi đau mất người thân.
+
+### Từng tập
+1. Kiểu thập niên 1950: bữa tối với sếp của Vision, có điều gì đó không ổn.
+2. Kiểu thập niên 1960: màn ảo thuật ở thị trấn. Wanda bỗng mang thai, hình chuyển sang màu.
+3. Hai bé Tommy và Billy ra đời. "Geraldine" nhắc tới Ultron và bị Wanda đẩy ra ngoài.
+4. Bên ngoài: Geraldine là Monica Rambeau. S.W.O.R.D., Jimmy Woo và Darcy theo dõi thị trấn Westview bị bao bởi một trường lực.
+5. Hai đứa bé lớn nhanh. Vision bắt đầu nghi ngờ. "Pietro" xuất hiện với gương mặt khác.
+6. Halloween: Vision cố ra ngoài và suýt tan rã, Wanda mở rộng trường lực.
+7. Monica đi xuyên vào và có năng lực. Hàng xóm Agnes hóa ra là phù thủy Agatha Harkness.
+8. Agatha buộc Wanda xem lại ký ức: Wanda tạo ra tất cả trong cơn đau mất Vision. Agatha gọi Wanda là Scarlet Witch.
+9. Wanda đánh bại Agatha, Vision nói chuyện với Vision trắng do S.W.O.R.D. dựng lại. Wanda giải thoát thị trấn, chấp nhận mất chồng con.
+
+### Sau credit
+Wanda đọc cuốn Darkhold ở nơi hẻo lánh và nghe tiếng hai đứa con gọi.
+
+# The Falcon and the Winter Soldier
+**Không lộ nội dung:** Sam do dự trước chiếc khiên của Steve. Sam và Bucky phải hợp tác khi chính phủ chọn một Captain America khác.
+
+### Từng tập
+1. Sam giao khiên cho bảo tàng; chính phủ trao nó cho John Walker. Bucky cố chuộc lỗi.
+2. Nhóm Flag Smashers của Karli Morgenthau có sức mạnh siêu chiến binh. Sam gặp Isaiah Bradley, siêu chiến binh da màu bị chính phủ giam và giấu đi.
+3. Họ thả Zemo để lần theo huyết thanh tới Madripoor, gặp lại Sharon Carter.
+4. Walker lén dùng huyết thanh. Bạn thân Lemar chết, Walker dùng khiên giết một người trước ống kính.
+5. Sam và Bucky lấy lại khiên. Sam về nhà, tập luyện và quyết định.
+6. Sam xuất hiện là Captain America mới, ngăn vụ tấn công ở New York. Karli bị Sharon bắn chết; Sharon chính là Power Broker. Câu chuyện của Isaiah được đưa vào bảo tàng.
+
+### Sau credit
+Walker thành U.S. Agent dưới tay Valentina. Sharon được khôi phục chức vụ và định bán bí mật nhà nước.
+
+# Loki · Mùa 1
+**Không lộ nội dung:** Loki của năm 2012 trốn thoát cùng Tesseract và bị cơ quan quản lý thời gian TVA bắt.
+
+### Từng tập
+1. Loki xem lại cuộc đời và cái chết của mình. Mobius nhờ Loki giúp bắt một biến thể Loki nguy hiểm.
+2. Loki đoán biến thể ẩn mình ở các thảm họa. Đó là Sylvie, một Loki nữ.
+3. Hai người kẹt trên Lamentis-1, hành tinh sắp bị hủy. Họ biết nhân viên TVA đều là biến thể bị xóa ký ức.
+4. Ba vị Time-Keeper chỉ là người máy. Loki bị "xóa" nhưng tỉnh dậy ở nơi khác.
+5. Ở Void, Loki gặp nhiều phiên bản của mình. Loki và Sylvie điều khiển quái vật Alioth để tìm kẻ đứng sau.
+6. He Who Remains giải thích: TVA giữ một dòng thời gian để ngăn các phiên bản xấu của mình gây chiến. Sylvie giết He Who Remains, đa vũ trụ bung ra. Loki về một TVA không ai nhận ra mình.
+
+# What If...? · Mùa 1
+**Không lộ nội dung:** Hoạt hình, mỗi tập một câu hỏi "Nếu như…?" ở một vũ trụ khác, do Watcher kể.
+
+### Từng tập
+1. Peggy Carter nhận huyết thanh, thành Captain Carter.
+2. T'Challa được Yondu đưa đi, thành một Star-Lord được mọi người yêu mến.
+3. Các ứng viên Avengers lần lượt bị giết; thủ phạm là Hank Pym, trả thù cho cái chết của Hope.
+4. Strange mất Christine và phá cả vũ trụ của mình để cứu Christine.
+5. Virus zombie tràn khắp Trái Đất. Chuyện này tiếp tục ở *Marvel Zombies*.
+6. Killmonger cứu Tony, rồi lần lượt hại mọi người để lên làm Black Panther.
+7. Thor là con một, mở tiệc phá tung Trái Đất.
+8. Ultron thắng, có đủ sáu viên đá và phát hiện ra Watcher.
+9. Watcher gom các anh hùng từ mỗi tập thành "Guardians of the Multiverse" để chặn Ultron.
+
+# Hawkeye
+**Không lộ nội dung:** Clint Barton chỉ muốn về nhà kịp Giáng sinh, nhưng phải dọn hậu quả của quá khứ cùng cô cung thủ trẻ Kate Bishop.
+
+### Từng tập
+1. Kate lấy bộ đồ Ronin ở buổi đấu giá chợ đen và bị nhóm Tracksuit Mafia săn đuổi. Clint tìm tới.
+2. Kate nghi ngờ Jack, vị hôn phu của mẹ. Clint để mình bị bắt để tìm hiểu, Kate xông vào cứu.
+3. Maya Lopez, thủ lĩnh khiếm thính, muốn trả thù Ronin vì cha bị giết. Màn rượt đuổi bằng những mũi tên đặc biệt.
+4. Clint kể về Natasha. Yelena xuất hiện tấn công.
+5. Yelena ăn mì với Kate và nói mình được thuê giết Clint. Clint nhận với Maya mình là Ronin. Kẻ đứng sau là Kingpin.
+6. Mẹ của Kate đã thuê Yelena và làm việc cho Kingpin. Trận cuối ở Rockefeller Center. Clint và Yelena hòa giải, Maya bắn Kingpin. Clint về nhà kịp Giáng sinh cùng Kate.
+
+# Moon Knight
+**Không lộ nội dung:** Steven Grant hiền lành phát hiện mình dùng chung cơ thể với một lính đánh thuê phục vụ thần Mặt Trăng Ai Cập.
+
+### Từng tập
+1. Steven cứ tỉnh dậy ở nơi lạ. Arthur Harrow săn một chiếc bọ hung vàng. Marc lên tiếng trong gương.
+2. Steven gặp Layla, vợ của Marc. Harrow muốn hồi sinh nữ thần Ammit để giết người trước khi họ phạm tội.
+3. Ở Cairo, hội đồng các vị thần không tin Marc. Khonshu quay ngược bầu trời đêm để chỉ đường và bị nhốt vào tượng đá.
+4. Steven và Layla tìm lăng mộ của Alexander Đại đế. Harrow bắn Marc, và Marc tỉnh dậy trong một bệnh viện tâm thần.
+5. Nữ thần Taweret đưa họ qua cõi chết. Marc đối mặt với cái chết của em trai và sự hành hạ của mẹ; Steven được tạo ra để chịu đựng thay. Steven ở lại thành cát.
+6. Marc quay lại cứu Steven và sống lại. Layla thành Scarlet Scarab. Ammit bị nhốt vào người Harrow, Marc không chịu giết Harrow.
+
+### Sau credit
+Nhân cách thứ ba, Jake Lockley, vẫn phục vụ Khonshu và bắn Harrow.
+
+# Ms. Marvel
+**Không lộ nội dung:** Kamala Khan, fan cuồng Captain Marvel ở Jersey City, có sức mạnh từ chiếc vòng của gia đình.
+
+### Từng tập
+1. Kamala trốn nhà đi AvengerCon, đeo chiếc vòng của bà cố và năng lực xuất hiện.
+2. Kamala tập năng lực cùng Bruno, để ý Kamran, và bị cơ quan DODC chú ý.
+3. Nhóm ClanDestine của mẹ Kamran tự nhận đến từ chiều không gian khác, muốn dùng chiếc vòng để về nhà. Họ tấn công đám cưới của anh trai Kamala.
+4. Kamala tới Karachi gặp bà ngoại và hội Red Daggers. Trong trận đánh, Kamala bị đưa về quá khứ.
+5. Năm 1947, lúc Ấn Độ và Pakistan chia cắt: Kamala chính là người dẫn bà ngoại khi còn bé về với cha. Mẹ Kamran hy sinh để đóng bức màn.
+6. Kamran mất kiểm soát, cả khu phố cùng che chở. Gia đình chấp nhận và cha gọi con là "Ms. Marvel". Bruno nói gen của Kamala có một đột biến.
+
+### Sau credit
+Kamala đột ngột đổi chỗ với Carol Danvers, dẫn tới *The Marvels*.
+
+# She-Hulk: Attorney at Law
+**Không lộ nội dung:** Luật sư Jennifer Walters lỡ nhiễm máu của người anh họ Hulk. Hài, hay nói chuyện thẳng với khán giả.
+
+### Từng tập
+1. Jen thành She-Hulk sau tai nạn, được Bruce dạy nhưng chỉ muốn làm luật sư.
+2. Jen mất việc, được nhận vào công ty khác với điều kiện phải ở dạng She-Hulk và bào chữa cho Blonsky.
+3. Blonsky được ân xá nhờ Wong làm chứng.
+4. Wong kiện một ảo thuật gia dùng phép bừa bãi. Jen hẹn hò qua ứng dụng.
+5. Titania giành tên thương hiệu "She-Hulk".
+6. Jen dự đám cưới bạn. Công ty xử vụ của Mr. Immortal. Trên mạng có nhóm ghét She-Hulk.
+7. Jen tới khu nghỉ dưỡng của Blonsky, học cách thoải mái với bản thân sau khi bị bạn trai mới bỏ rơi.
+8. Jen gặp Daredevil. Ở lễ trao giải, nhóm Intelligencia tung đoạn phim riêng tư, Jen nổi giận.
+9. Jen phá "bức tường thứ tư", vào tận Marvel Studios đòi máy K.E.V.I.N. viết lại cái kết. Kẻ xấu bị bắt. Bruce giới thiệu con trai Skaar.
+
+### Sau credit
+Wong đưa Blonsky ra khỏi tù.
+
+# Secret Invasion
+**Không lộ nội dung:** Người Skrull biến hình đã len vào mọi cấp chính quyền. Nick Fury già đi phải giải quyết lời hứa không giữ được.
+
+### Từng tập
+1. Fury trở về Trái Đất. Nhóm Skrull nổi loạn của Gravik đánh bom ở Moscow. Gravik giả dạng Fury giết Maria Hill.
+2. Talos nói có một triệu Skrull đang ở trên Trái Đất. Gravik nắm Hội đồng Skrull. Vợ Fury cũng là một Skrull.
+3. Gravik muốn tạo Siêu Skrull. Fury và Talos chặn vụ phóng tên lửa nhờ G'iah, con gái Talos. Gravik bắn G'iah.
+4. G'iah sống nhờ đã tự tiêm Extremis. Rhodey là Skrull giả. Talos chết khi bảo vệ tổng thống.
+5. Gravik đòi "Harvest", mẫu DNA của các anh hùng trong trận cuối với Thanos. Fury đi lấy nó.
+6. Người tới gặp Gravik là G'iah giả dạng Fury; G'iah có cùng sức mạnh và giết Gravik. Rhodey thật được cứu. Tổng thống tuyên bố săn lùng mọi người ngoài hành tinh. Fury cùng vợ lên vũ trụ lo hòa đàm với người Kree.
+
+# Loki · Mùa 2
+**Không lộ nội dung:** TVA sắp sụp đổ, Loki cứ bị giật qua lại giữa các thời điểm và phải tìm cách cứu mọi dòng thời gian.
+
+### Từng tập
+1. Loki trượt thời gian. Kỹ thuật viên OB giúp Mobius giữ Loki lại. Cỗ máy Temporal Loom đang quá tải.
+2. Họ tìm Sylvie, đang làm ở tiệm McDonald's năm 1982. Một nhóm của TVA đánh bom nhiều nhánh thời gian.
+3. Năm 1893 ở Chicago, họ tìm Victor Timely, một phiên bản của He Who Remains, và đưa về TVA.
+4. Renslayer và Miss Minutes gây loạn. Timely thử sửa máy nhưng tan thành sợi, máy nổ tung.
+5. Loki một mình đi tìm các bạn trong cuộc đời thật của họ, rồi học được cách điều khiển việc trượt thời gian.
+6. Loki quay lại hàng trăm năm để thử mọi cách và hiểu rằng máy không thể cứu được. Loki phá nó, tự tay giữ các dòng thời gian thành hình cây Yggdrasil và ngồi mãi trên ngai ở cuối thời gian.
+
+# What If...? · Mùa 2
+**Không lộ nội dung:** Thêm chín câu chuyện "Nếu như…?", lần này nối với nhau nhiều hơn qua Captain Carter và nhân vật mới Kahhori.
+
+### Từng tập
+1. Nebula gia nhập quân Nova, điều tra cái chết của Yondu và vạch mặt Nova Prime phản bội.
+2. Cậu bé Peter Quill được đưa tới cho Ego và tấn công Trái Đất; đội Avengers năm 1988 ngăn lại.
+3. Happy Hogan cứu tháp Avengers đêm Giáng sinh khỏi Justin Hammer, sau khi lỡ bị tiêm máu Hulk.
+4. Tony rơi xuống Sakaar và đua xe với Grandmaster.
+5. Captain Carter tìm thấy Steve bị Red Room tẩy não trong bộ giáp Hydra Stomper.
+6. Kahhori, cô gái người Mohawk, có sức mạnh từ Tesseract và chặn quân Tây Ban Nha.
+7. Hela bị đày tới Trung Hoa cổ, gặp Wenwu và học được cách thay đổi.
+8. Vũ trụ thời Phục hưng: Carter tìm người lạc thời gian gây ra thảm họa, đó là Steve.
+9. Strange Supreme bắt người từ các vũ trụ để hồi sinh vũ trụ của mình. Carter và Kahhori ngăn lại; Strange hy sinh và vũ trụ đó sống lại.
+
+# Echo
+**Không lộ nội dung:** Maya Lopez trốn Kingpin, về quê ở Oklahoma và đối mặt với gia đình cùng gốc gác Choctaw.
+
+### Từng tập
+1. Tuổi thơ của Maya: mất mẹ và một chân trong tai nạn, được Fisk nuôi dạy. Sau khi bắn Fisk, Maya về Tamaha. Fisk vẫn còn sống.
+2. Maya cài bom lên chuyến tàu hàng để phá kho vũ khí của Fisk, và bắt đầu thấy tổ tiên.
+3. Tay chân của Fisk bắt Maya, chú Henry và Bonnie ở sân trượt. Chúng bỏ đi sau một cuộc điện thoại; Fisk tới gặp Maya.
+4. Fisk hứa giao cả đế chế nếu Maya theo về New York. Maya gặp lại bà Chula nhưng vẫn giận, rồi bỏ đi.
+5. Fisk bắt bà và Bonnie ở lễ hội Powwow. Maya chia sức mạnh tổ tiên cho người nhà, rồi cố chữa nỗi đau tuổi thơ cho Fisk thay vì giết.
+
+### Sau credit
+Fisk xem tin về cuộc bầu cử thị trưởng New York, dẫn tới *Daredevil: Born Again*.
+
+# Agatha All Along
+**Không lộ nội dung:** Phù thủy Agatha mất hết phép, lập một nhóm phù thủy đi Con đường Phù thủy cùng một cậu thiếu niên bí ẩn. Nhiều nhạc và nút thắt.
+
+### Từng tập
+1. Agatha vẫn kẹt trong thần chú, tưởng mình là thám tử. Cậu thiếu niên và Rio giúp Agatha tỉnh ra.
+2. Agatha gom Lilia, Jen, Alice và bà hàng xóm Sharon để mở Con đường.
+3. Thử thách thứ nhất: rượu độc. Cả nhóm kịp pha thuốc giải nhưng Sharon chết.
+4. Rio nhập nhóm. Họ chơi nhạc để diệt lời nguyền của nhà Alice.
+5. Hồn mẹ Agatha nhập vào Agatha. Alice cứu Agatha và bị hút hết phép tới chết. Cậu thiếu niên nổi giận, để lộ vương miện của Wanda.
+6. Cậu là William Kaplan, chết trong tai nạn và được linh hồn Billy, con của Wanda, nhập vào. Cậu đi tìm em là Tommy.
+7. Thử thách bài tarot. Rio chính là Thần Chết. Lilia hy sinh để diệt nhóm Salem Seven.
+8. Jen lấy lại phép. Billy đưa linh hồn Tommy vào một cậu bé sắp chết đuối. Agatha hôn Thần Chết và chết thay cho Billy.
+9. Năm 1750: Agatha mất con trai Nicholas và bịa ra Con đường để lừa giết phù thủy. Con đường lần này có thật là do phép của Billy. Hồn ma Agatha đi cùng Billy tìm Tommy.
+
+# What If...? · Mùa 3
+**Không lộ nội dung:** Mùa cuối. Watcher phải trả giá vì can thiệp quá nhiều.
+
+### Từng tập
+1. Các Avengers lái robot khổng lồ đánh quái vật gamma; Hulk hóa to như Godzilla.
+2. Agatha Harkness làm diễn viên ở Hollywood thời hoàng kim, cùng Kingo đối đầu với Celestial.
+3. Năm 1991, Red Guardian đi cùng Winter Soldier và ngăn vụ giết cha mẹ Tony.
+4. Vịt Howard và Darcy có một quả trứng bị cả vũ trụ săn lùng; nó nở ra Byrdie.
+5. Trái Đất đã vỡ. Riri Williams chống lại đế chế drone của Mysterio.
+6. Miền Tây năm 1872: Shang-Chi và Kate Bishop tìm em gái Xialing, người đã trở thành The Hood.
+7. Watcher bị các Watcher khác đem ra xử. Captain Carter, Kahhori, Byrdie và Storm nhờ Ultron giúp đi cứu.
+8. Ultron và Captain Carter hy sinh. Các Watcher bị tước quyền và học lại cách quan sát. Kahhori, Byrdie và Storm cùng Watcher dõi theo đa vũ trụ.
+
+# Your Friendly Neighborhood Spider-Man · Mùa 1
+**Không lộ nội dung:** Hoạt hình về những ngày đầu của Peter Parker ở một dòng thời gian khác, nơi người đỡ đầu là Norman Osborn chứ không phải Tony Stark.
+
+### Từng tập
+1. Strange đánh nhau với một sinh vật ở trường Peter; Peter bị nhện cắn. Vài tháng sau Peter là Spider-Man, và Norman Osborn tới nhà.
+2. Peter thực tập ở Oscorp và hạ kẻ đốt nhà Butane. Norman biết bí mật của Peter.
+3. Peter nhận Norman làm cộng sự. Lonnie phải vào băng đảng để cứu em trai.
+4. Peter thử các bộ đồ mới. Harry biết Peter là Spider-Man. Kẻ bán vũ khí là Otto Octavius.
+5. Peter đánh Unicorn. Lonnie có biệt danh Tombstone.
+6. Peter đụng Daredevil ở Oscorp. Nico biết bí mật và giận Peter.
+7. Scorpion đánh Peter bị thương nặng vì Norman mải đi tìm Octavius.
+8. Octavius bị bắt. Peter suy sụp rồi nhận bộ đồ đỏ xanh.
+9. Lonnie có sức mạnh. Peter suýt giết Scorpion nhưng được Lonnie ngăn lại.
+10. Cổng không gian của Oscorp kéo sinh vật tới. Con nhện cắn Peter hóa ra do chính máu của Peter tạo nên, một vòng lặp thời gian. Norman giữ một mẩu symbiote. Cha của Peter vẫn còn sống, đang ở tù.
+
+# Daredevil: Born Again · Mùa 1
+**Không lộ nội dung:** Matt Murdock bỏ bộ đồ Daredevil sau một mất mát lớn. Wilson Fisk lên làm thị trưởng New York. Bạo lực, nhiều cảnh tòa án.
+
+### Từng tập
+1. Dex giết Foggy Nelson. Matt suýt giết Dex rồi giải nghệ. Một năm sau, Fisk đắc cử thị trưởng.
+2. Matt bào chữa cho Hector Ayala, tức White Tiger, bị cảnh sát vu oan.
+3. Matt công khai danh tính của Hector để thắng kiện. Hector bị bắn chết.
+4. Matt tìm Punisher vì có cảnh sát dùng biểu tượng đầu lâu. Fisk giam nhân tình của vợ dưới hầm.
+5. Matt một mình xử lý vụ cướp ngân hàng ngày lễ Thánh Patrick.
+6. Fisk lập Đội chống người hùng (AVTF). Matt mặc lại bộ đồ để cứu Angela khỏi sát nhân Muse.
+7. Muse tấn công bác sĩ tâm lý Heather, bạn gái của Matt, và bị Heather bắn chết.
+8. Matt biết chính Vanessa, vợ Fisk, thuê Dex giết Foggy. Dex vượt ngục bắn Fisk, Matt đỡ đạn cho Fisk.
+9. Fisk cắt điện thành phố, ban thiết quân luật, biến Red Hook thành lãnh địa riêng. Matt gom người để chống lại.
+
+### Sau credit
+Punisher trốn khỏi nhà giam của Fisk.
+
+# Ironheart
+**Không lộ nội dung:** Riri Williams về Chicago, cần tiền để hoàn thiện bộ giáp và dính vào băng của một người có chiếc áo choàng ma thuật.
+
+### Từng tập
+1. Riri bị đuổi khỏi MIT, vào băng của Parker Robbins (The Hood). Riri vô tình tạo ra một AI giống người bạn thân đã mất, Natalie.
+2. Vụ đầu tiên ở công ty đường hầm. Parker bẻ cong được đường đạn.
+3. Ở công ty nông nghiệp, Riri cắt một mẩu áo choàng. John, anh em họ của Parker, chết ngạt vì bị Riri bỏ lại.
+4. Áo choàng đến từ chiều không gian tối. Zeke, con của Obadiah Stane, bị bắt. Parker sai người giết Riri.
+5. Zeke được cấy máy phá nát bộ giáp của Riri. Riri làm bộ mới có thêm phép thuật, nhưng AI Natalie bị xóa.
+6. Chiếc áo là của Mephisto. Riri lấy được áo khỏi Parker, rồi chính Riri lại thỏa thuận với Mephisto để Natalie sống lại.
+
+### Sau credit
+Parker tìm tới tiệm phép thuật của Zelma để xin giúp.
+
+# Eyes of Wakanda
+**Không lộ nội dung:** Bốn câu chuyện hoạt hình về các chiến binh Wakanda đi thu hồi vibranium qua nhiều thời đại.
+
+### Từng tập
+1. Năm 1260 TCN: Noni đánh bại Nkati, kẻ phản bội tự xưng là Sư tử.
+2. Năm 1200 TCN: B'Kai ẩn trong quân Hy Lạp ở thành Troy, buộc phải giết bạn mình là Achilles để giữ bí mật.
+3. Năm 1400: Basha lấy một bức tượng ở K'un-Lun và bị Iron Fist Jorani tìm tới tận Wakanda.
+4. Năm 1896: hoàng tử Tafari gặp Black Panther cuối cùng từ 500 năm sau. Nếu Wakanda cứ khép kín thì sẽ bị diệt vong, nên chiếc rìu phải được để lại. Nhiều năm sau, Killmonger tìm thấy nó trong bảo tàng ở London.
+
+# Marvel Zombies
+**Không lộ nội dung:** Nối tiếp tập zombie của *What If...?*. Kamala Khan và những người sống sót tìm cách chấm dứt đại dịch. Rất máu me.
+
+### Từng tập
+1. Năm năm sau đại dịch, Kamala, Kate Bishop và Riri tìm thấy một máy phát tín hiệu. Kate và Riri chết trên đường. Kamala gặp Blade và gia đình Yelena.
+2. Nhóm gặp Shang-Chi và chỗ trú của Zemo ở nhà tù Raft. Zemo phản bội, Yelena hy sinh để mọi người thoát.
+3. Ở New Asgard, Wanda tới nói đã tỉnh táo, nhưng thức ăn Wanda mang là thịt zombie. Nhóm bay lên vũ trụ, còn quân Nova thì không cho họ rời đi.
+4. Bruce Banner đã hấp thụ các Viên đá Vô cực. Wanda cướp sức mạnh đó, hầu hết mọi người chết. Kamala bị thuyết phục giúp Wanda dựng lại thế giới, rồi tỉnh dậy trong một thực tại tưởng như bình thường mà Riri nói là giả.
+
+# Wonder Man
+**Không lộ nội dung:** Diễn viên thất bại Simon Williams giấu việc mình có siêu năng lực để được đóng phim siêu anh hùng. Chuyện tình bạn ấm áp, ít đánh nhau.
+
+### Từng tập
+1. Simon bị đuổi khỏi đoàn phim, gặp Trevor Slattery và đi thử vai *Wonder Man*. Trevor đang theo dõi Simon cho cơ quan DODC.
+2. Trevor giúp Simon quay clip thử vai, đồng thời hack máy tính của Simon.
+3. Trevor theo Simon về nhà dự sinh nhật mẹ và quyết định hủy bản ghi âm.
+4. Chuyện Doorman: diễn viên có năng lực làm Josh Gad biến mất, nên Hollywood cấm người có siêu năng lực.
+5. Hai người chạy khắp thành phố để xóa đoạn phim quay cảnh Simon dùng năng lực.
+6. Buổi thử vai cuối ở nhà đạo diễn Von Kovak. Cả hai được nhận.
+7. Simon biết Trevor là tai mắt của DODC, tức giận và làm nổ tung phim trường.
+8. Trevor nhận tội thay, đóng lại vai Mandarin. Phim thành công. Simon lấy cớ tìm hiểu vai diễn để vào nhà tù, cứu Trevor và bay đi.
+
+# Daredevil: Born Again · Mùa 2
+**Không lộ nội dung:** New York trong tay thị trưởng Fisk. Matt và những người còn lại chiến đấu cả trong bóng tối lẫn ở tòa án.
+
+### Từng tập
+1. Daredevil chặn tàu chở vũ khí *Northern Star* của Fisk. Cherry bị tấn công, Dex bất ngờ ra tay cứu.
+2. AVTF bắt người vô tội. BB Urich bí mật làm clip chế giễu Fisk. Nhóm Matt bắt được một đội viên AVTF.
+3. Swordsman bị kết án. Daredevil đột nhập Red Hook, giải thoát các tù nhân.
+4. Dex muốn giết Fisk để chuộc lỗi. Vanessa bị mảnh thủy tinh văng trúng đầu.
+5. Matt nhớ về Foggy và quay lại cứu Dex. Vanessa qua đời.
+6. Jessica Jones cùng Daredevil phá kho vũ khí. Matt thắng Fisk nhưng không giết. Karen Page bị bắt.
+7. Matt ra mặt bào chữa cho Karen. Daniel Blake thả BB và bị giết.
+8. Ở tòa, Matt công khai mình là Daredevil. Dân chúng nổi dậy, AVTF tan rã, Fisk chịu rời New York. Matt bị bắt vào tù vì những việc đã làm khi là Daredevil. Jessica gặp lại Luke Cage.
+
+# VisionQuest
+**Không lộ nội dung:** Vision trắng sống ẩn ở Scotland, trong đầu có các AI cũ của Tony, kể cả Ultron. Một cậu thiếu niên tự nhận là con trai tìm tới.
+
+### Từng tập
+1. Vision làm ở quán rượu tại Edinburgh và bị thợ săn tiền thưởng Paladin tấn công. Ultron đã lén báo tin. Ở London, Paladin bắt cậu Tommy.
+2. Vision cứu Tommy, người có siêu tốc độ. J.A.R.V.I.S. tự xóa mình để cứu Vision.
+3. Tommy tắt rồi khởi động lại Vision. Một người máy sát nhân bắt đầu xâm nhập tâm trí Vision.
+4. Kẻ đó là Jocasta. Để chống lại, Vision giao cơ thể cho Ultron; Ultron nhốt Vision lại và mang Tommy đi.
+5. Để lấy lại cơ thể cứu Tommy, Vision phải hạ tường lửa và thả Ultron ra thế giới mạng.
+6. Ở Madripoor, họ thoát khỏi Paladin và Ten Rings. Vision kể cho Tommy sự thật về Westview. Ultron và Jocasta nảy sinh tình cảm.
+7. Vision đi vào tiềm thức, nhận các ký ức cũ là của mình và nhận Tommy là con.
+8. Kẻ chủ mưu là Virgil Horton, muốn chuyển ý thức sang cơ thể Vision. Ultron có lại thân xác, giết Virgil và định diệt loài người; Vision thuyết phục được Ultron bằng cách nói về nỗi đau mất mát. Billy tới giúp, ba cha con đoàn tụ.
+
+### Sau credit
+- Ultron vẫn giữ dữ liệu của Jocasta.
+- Một người trùm đầu đánh thức Wanda ở núi Wundagore.

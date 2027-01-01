@@ -1,6 +1,6 @@
 (function () {
 "use strict";
-const { SLOTS, C, ELECTIVES, PRESETS, SEM, ROSTER, ADMIN_HASH, MARVEL, MARVEL_TV } = window.KHDL;
+const { SLOTS, C, ELECTIVES, PRESETS, SEM, ROSTER, ADMIN_HASH, MARVEL, MARVEL_TV, MARVEL_SUM_TO } = window.KHDL;
 
 /* ================= helpers ================= */
 const $ = (s, r = document) => r.querySelector(s);
@@ -1386,6 +1386,19 @@ async function addMarvel(tv) {
   if (DB.mode !== "firebase") { for (const [id, p] of todo) await colWrite("movies", id, p); return; }
   try { const b = DB.fs.batch(); todo.forEach(([id, p]) => b.set(DB.fs.collection("movies").doc(id), p, { merge: true })); await b.commit(); writeLog([{ a: "add", t: todo.length + " phim Marvel" }]); toast("Đã thêm " + todo.length + " phim"); } catch (e) { saveErr(e); }
 }
+/* Điền tóm tắt viết sẵn (js/marvel-tomtat.txt) cho phim Marvel còn trống tóm tắt. Phim đã có tóm tắt thì không đụng tới */
+const sumTitles = new Set(MARVEL.concat(MARVEL_TV).filter(x => x[1] <= MARVEL_SUM_TO).map(x => x[0].toLowerCase()));
+const sumTodo = () => MOVIES.filter(m => !m.sum && sumTitles.has(m.t.toLowerCase()));
+async function addMarvelSums() {
+  const n = sumTodo().length; if (!n) return;
+  if (!confirm("Điền tóm tắt có sẵn cho " + n + " phim đang trống? Tóm tắt kể cả kết phim. Phim bạn đã tự viết thì giữ nguyên.")) return;
+  let txt; try { const r = await fetch("js/marvel-tomtat.txt"); if (!r.ok) throw new Error(r.status); txt = await r.text(); } catch (e) { console.error(e); toast("Không tải được file tóm tắt. Kiểm tra mạng rồi thử lại."); return; }
+  const by = {}; txt.replace(/\r\n/g, "\n").split(/^# /m).slice(1).forEach(x => { const i = x.indexOf("\n"); by[x.slice(0, i).trim().toLowerCase()] = x.slice(i + 1).trim(); });
+  const todo = sumTodo().map(m => [m.id, by[m.t.toLowerCase()]]).filter(x => x[1]);
+  if (!todo.length) { toast("Không có tóm tắt nào để điền."); return; }
+  if (DB.mode !== "firebase") { for (const [id, sum] of todo) await colWrite("movies", id, { sum }); return; }
+  try { const b = DB.fs.batch(); todo.forEach(([id, sum]) => b.set(DB.fs.collection("movies").doc(id), { sum }, { merge: true })); await b.commit(); writeLog([{ a: "edit", t: "điền tóm tắt có sẵn cho " + todo.length + " phim" }]); toast("Đã điền tóm tắt cho " + todo.length + " phim"); } catch (e) { saveErr(e); }
+}
 /* Chọn vài phim rồi tạo bình chọn ở tab Bình chọn. Cả lớp bình chọn được kể cả khi trang Phim đang ẩn */
 function openMoviePoll() {
   const list = MOVIES.filter(m => !m.seen && !m.eps).sort((a, b) => mvSoon(b) - mvSoon(a) || mvCmp(a, b)), dlg = $("#dlg");
@@ -1429,13 +1442,13 @@ function moviePageHTML(id) {
 }
 function moviesHTML() {
   const ad = isAdmin(), one = MOVIES.filter(m => !m.eps), tvs = MOVIES.filter(m => m.eps && !mvSoon(m)), seen = one.filter(m => m.seen).length, total = one.filter(m => m.seen || !mvSoon(m)).length;
-  const soon = MOVIES.filter(m => mvSoon(m) && !m.seen).sort((a, b) => a.rel.localeCompare(b.rel)), todo = ad ? mcuTodo(false).length : 0, todoTv = ad ? mcuTodo(true).length : 0;
+  const soon = MOVIES.filter(m => mvSoon(m) && !m.seen).sort((a, b) => a.rel.localeCompare(b.rel)), todo = ad ? mcuTodo(false).length : 0, todoTv = ad ? mcuTodo(true).length : 0, todoSum = ad ? sumTodo().length : 0;
   const fit = m => mvFilter === "all" || (mvFilter === "seen" ? !!m.seen : !m.seen && mvSoon(m) === (mvFilter === "soon"));
   const groups = Array.from(new Set(MOVIES.map(m => m.g).filter(Boolean))).sort((a, b) => a.localeCompare(b, "vi"));
   if (mvGroup && !groups.includes(mvGroup)) mvGroup = "";
   const list = MOVIES.filter(m => fit(m) && (!mvGroup || m.g === mvGroup)).sort(mvCmp);
   const chip = (attr, v, cur, n) => '<button type="button" class="preset" data-' + attr + '="' + esc(v) + '" aria-pressed="' + (v === cur) + '">' + esc(n) + "</button>";
-  return '<div class="spread"><h2>Phim</h2><div class="row">' + (todo ? '<button type="button" data-mv-mcu="">+ Danh sách Marvel (' + todo + ")</button>" : "") + (todoTv ? '<button type="button" data-mv-mcu="tv">+ Phim bộ Marvel (' + todoTv + ")</button>" : "") + '<button type="button" data-mv-poll>🗳️ Cho lớp bình chọn</button>' + (ad ? '<button type="button" class="primary" data-mv-new>+ Thêm phim</button>' : "") + "</div></div>"
+  return '<div class="spread"><h2>Phim</h2><div class="row">' + (todo ? '<button type="button" data-mv-mcu="">+ Danh sách Marvel (' + todo + ")</button>" : "") + (todoTv ? '<button type="button" data-mv-mcu="tv">+ Phim bộ Marvel (' + todoTv + ")</button>" : "") + (todoSum ? '<button type="button" data-mv-sums>📝 Tóm tắt Marvel (' + todoSum + ")</button>" : "") + '<button type="button" data-mv-poll>🗳️ Cho lớp bình chọn</button>' + (ad ? '<button type="button" class="primary" data-mv-new>+ Thêm phim</button>' : "") + "</div></div>"
     + (ad ? '<div class="strip"><span>' + (moviesOn() ? "Cả lớp đang xem được trang này." : "🔒 Chỉ mình bạn thấy trang này.") + '</span> <a href="#quan-ly">Đổi ở tab Quản lý</a></div>' : "")
     + (soon.length ? '<div class="stats">' + soon.slice(0, 3).map(m => "<div><b>" + mvDays(m) + " ngày</b><span>" + esc(m.t) + " · " + fmt(pd(m.rel)) + "</span></div>").join("") + "</div>" : "")
     + (MOVIES.length ? '<div class="small">Đã xem <b>' + seen + "/" + total + "</b> phim" + (tvs.length ? " · <b>" + tvs.reduce((n, m) => n + epSeen(m).length, 0) + "/" + tvs.reduce((n, m) => n + m.eps, 0) + "</b> tập phim bộ" : "") + '</div><div class="bill-prog" aria-hidden="true"><span style="width:' + Math.round(100 * seen / Math.max(1, total)) + '%"></span></div>'
@@ -3334,6 +3347,7 @@ function bindMain(tab) {
   each("[data-ep]", b => { const [id, n] = b.dataset.ep.split("|"), m = MOVIES.find(x => x.id === id); if (!m) return; const w = epSeen(m); colWrite("movies", id, epPatch(m, w.includes(+n) ? w.filter(x => x !== +n) : w.concat([+n]).sort((a, b) => a - b))); });
   each("[data-qa]", b => { const [id, i] = b.dataset.qa.split("|"); openQaEditor(id, +i); });
   each("[data-mv-mcu]", b => addMarvel(!!b.dataset.mvMcu));
+  each("[data-mv-sums]", addMarvelSums);
   each("[data-mv-poll]", openMoviePoll);
   each("[data-mv-s]", b => { mvSort = b.dataset.mvS; render(); });
   each("[data-mv-f]", b => { mvFilter = b.dataset.mvF; render(); });
