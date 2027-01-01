@@ -63,10 +63,27 @@ function normZalo(v) {
 }
 const DEF_UPLOAD = "https://drive.google.com/drive/folders/1HciLvO-E84HkgV18veUVq0ZRsNv4tyr4";
 const ICON = {
+  sun: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>',
   bell: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
   x: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   pen: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>'
 };
+
+/* ================= giao diện sáng / tối ================= */
+/* Chưa bấm nút thì theo cài đặt của máy; bấm rồi thì nhớ lựa chọn trên máy này. index.html đặt sẵn data-theme để lúc tải không bị nháy. */
+const darkMq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+const themeNow = () => { const t = store.get("khdl-theme", ""); return t === "dark" || t === "light" ? t : darkMq && darkMq.matches ? "dark" : "light"; };
+const themeBtn = () => { const d = themeNow() === "dark", n = d ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"; return '<button type="button" class="bell" data-theme-btn aria-label="' + n + '" title="' + n + '">' + (d ? ICON.sun : ICON.moon) + "</button>"; };
+function applyTheme() {
+  const t = themeNow(), m = $('meta[name="theme-color"]');
+  document.documentElement.dataset.theme = t;
+  if (m) m.content = t === "dark" ? "#171e29" : "#1f5fa8";
+  $$("[data-theme-btn]").forEach(b => { const f = document.activeElement === b; b.outerHTML = themeBtn(); if (f) $("[data-theme-btn]").focus(); });
+}
+document.addEventListener("click", e => { if (e.target.closest("[data-theme-btn]")) { store.set("khdl-theme", themeNow() === "dark" ? "light" : "dark"); applyTheme(); } });
+if (darkMq && darkMq.addEventListener) darkMq.addEventListener("change", applyTheme);
+applyTheme();
 
 /* ================= data layer ================= */
 /* Dữ liệu chung có 2 loại:
@@ -78,11 +95,12 @@ const ICON = {
       posts (rủ nhau), joins (tham gia lời rủ), notes (ảnh slide, ghi chép), snap (nhận chụp slide), tips (đề cũ, kinh nghiệm, code),
       rd (thông báo đã đọc), pop (lần cuối đóng hộp tin mới), cr (đã đọc chat đến lúc nào), evd (bài đã nộp).
       Gom phần của thành viên vào một tài liệu mỗi người để mỗi lần mở trang chỉ đọc khoảng 15 tài liệu (gói miễn phí đủ dùng).
-   3. news/{id} (bảng tin, có ảnh) và chat/{id} (tin nhắn): mỗi bài, mỗi tin một tài liệu, chỉ tải 40 bài và 80 tin gần nhất. */
+   3. news/{id} (bảng tin, có ảnh) và chat/{id} (tin nhắn): mỗi bài, mỗi tin một tài liệu, chỉ tải 40 bài và 80 tin gần nhất.
+   4. fund/{id} (sổ quỹ: ai cũng thêm được, chỉ admin sửa, xóa) và movies/{id} (phim: chỉ admin ghi, tắt tính năng thì chỉ admin đọc). */
 const DEL = { __del: 1 };
 let STATE = normState({});
 let PROF = {}, AVL = {}; /* hồ sơ, ảnh kiểu cũ */
-let NEWS = [], CHAT = [];
+let NEWS = [], CHAT = [], FUND = [], MOVIES = [];
 const DB = { mode: "demo", fs: null, ref: null, auth: null, error: "", loaded: false, profLoaded: false, newsLoaded: false, denied: new Set() };
 const rulesOld = () => DB.denied.size > 0;
 
@@ -179,6 +197,8 @@ const docsToList = m => Object.keys(m).map(id => Object.assign({}, m[id], { id }
 function setCol(col, list) {
   list = list.filter(x => x && typeof x.h === "string" && typeof x.t === "string" && x.at);
   if (col === "news") { NEWS = list.sort((a, b) => b.at - a.at); DB.newsLoaded = true; renderSoon(); }
+  else if (col === "fund") { FUND = list; renderSoon(); }
+  else if (col === "movies") { MOVIES = list.sort((a, b) => (a.ord || 1e4) - (b.ord || 1e4) || a.at - b.at); renderSoon(); }
   else { CHAT = list.sort((a, b) => a.at - b.at); chatChanged(); }
 }
 
@@ -241,7 +261,7 @@ function initData() {
         fs.enablePersistence({ synchronizeTabs: true }).catch(() => {});
         DB.ref = fs.collection("khdl").doc("state");
         DB.ref.onSnapshot(snap => {
-          STATE = normState(snap.exists ? snap.data() : {}); DB.error = ""; DB.loaded = true; markReady(); renderSoon();
+          STATE = normState(snap.exists ? snap.data() : {}); DB.error = ""; DB.loaded = true; markReady(); syncMovies(); renderSoon();
         }, err => {
           console.error(err); markReady();
           DB.error = err.code === "permission-denied"
@@ -259,11 +279,15 @@ function initData() {
         fs.collection("chat").orderBy("at", "desc").limit(80).onSnapshot(qs => {
           const l = []; qs.forEach(d => l.push(Object.assign({}, d.data(), { id: d.id }))); DB.denied.delete("chat"); setCol("chat", l);
         }, denied("chat"));
+        fs.collection("fund").onSnapshot(qs => {
+          const l = []; qs.forEach(d => l.push(Object.assign({}, d.data(), { id: d.id }))); DB.denied.delete("fund"); setCol("fund", l);
+        }, denied("fund"));
         fs.collection("avatars").onSnapshot(qs => {
           const o = {}; qs.forEach(d => { const v = d.data(); if (v && typeof v.img === "string") o[d.id] = v.img; }); AVL = o; renderSoon();
         }, () => {});
         DB.auth.onAuthStateChanged(async u => {
           session.realAdmin = !!(u && u.email && (await sha256(u.email.toLowerCase())) === ADMIN_HASH);
+          syncMovies();
           renderSoon();
         });
         return;
@@ -274,6 +298,8 @@ function initData() {
   PROF = store.get("khdl-demo-profiles", {}); AVL = store.get("khdl-demo-avatars", {});
   NEWS = docsToList(store.get("khdl-demo-news", {})).sort((a, b) => b.at - a.at);
   CHAT = docsToList(store.get("khdl-demo-chat", {})).sort((a, b) => a.at - b.at);
+  FUND = docsToList(store.get("khdl-demo-fund", {}));
+  MOVIES = docsToList(store.get("khdl-demo-movies", {})).sort((a, b) => (a.ord || 1e4) - (b.ord || 1e4) || a.at - b.at);
   DB.loaded = DB.profLoaded = DB.newsLoaded = true; markReady();
   session.realAdmin = !!store.get("khdl-demo-admin", false) && !!session.user && session.user.h === ADMIN_HASH;
 }
@@ -784,13 +810,16 @@ function billHTML(b) {
     + rows.map(r => "<li>" + avatarHTML(r.h, dispName(r.h), 22) + "<span>" + esc(dispName(r.h)) + '</span><span class="tag ' + BST[r.s][1] + '">' + BST[r.s][0] + "</span>"
       + (mine && r.s !== "own" ? '<button type="button" class="link-btn small" data-bill-ok="' + ref + "|" + r.h + '">' + (r.s === "ok" ? "Bỏ xác nhận" : "Xác nhận đã nhận") + "</button>" : "") + "</li>").join("")
     + "</ul></details>"
+    + (isAdmin() && (got || b.ppl.includes(b.own)) ? '<div><button type="button" class="sm" data-bill-fund="' + ref + '">' + (FUND.some(x => x.id === "bill_" + b.id) ? "✓ Đã vào sổ quỹ · Cập nhật số tiền" : "📒 Ghi số đã nhận vào sổ quỹ") + "</button></div>" : "")
     + (manage ? '<div class="acts"><button type="button" class="link-btn" data-bill-edit="' + ref + '">Sửa</button><button type="button" class="link-btn" data-bill-close="' + ref + '">' + (b.closed ? "Mở lại" : "Đóng khoản thu") + '</button><button type="button" class="link-btn danger" data-bill-del="' + ref + '">Xóa</button></div>' : "")
     + "</div>";
 }
 function billsHTML() {
   const bs = allBills(), due = myDueBills();
   const owe = due.reduce((s, b) => s + (b.per || 0), 0);
-  return '<div class="spread"><h2>Chia tiền</h2><button type="button" class="primary" data-bill-new>+ Tạo khoản thu</button></div>'
+  const fr = fundRows();
+  return billSeg("chia-tien") + (fr.length ? '<div class="strip"><span>Quỹ lớp còn ' + money(fr[fr.length - 1].bal) + '.</span> <a href="#so-quy">Xem sổ quỹ</a></div>' : "")
+    + '<div class="spread"><h2>Chia tiền</h2><button type="button" class="primary" data-bill-new>+ Tạo khoản thu</button></div>'
     + '<p class="sub">Quỹ lớp, đặt nước, quà thầy cô, tiền in tài liệu… Người thu tạo khoản thu, mỗi người chuyển khoản rồi bấm "Mình đã chuyển", người thu bấm xác nhận khi đã nhận. Không ai phải dò sao kê hay nhắn hỏi từng người.</p>'
     + (due.length ? '<div class="strip"><span>Bạn còn ' + due.length + " khoản chưa chuyển, tổng " + money(owe) + ".</span></div>" : "")
     + (bs.length ? '<div class="bills">' + bs.map(billHTML).join("") + "</div>" : '<p class="muted">Chưa có khoản thu nào.</p>');
@@ -799,7 +828,7 @@ function billsHTML() {
 function openBillPay(b) {
   const pay = P(b.own), qr = AV_OK.test(pay.qr || "") ? pay.qr : "", memo = (dispName(me()) + " " + b.t).slice(0, 60);
   const dlg = $("#dlg");
-  dlg.innerHTML = '<div class="dlg-body"><div class="spread"><div><div class="eyebrow">' + esc(b.t) + "</div><h3>Chuyển " + money(b.per) + " cho " + esc(dispName(b.own)) + '</h3></div><button type="button" class="x big" id="bp-x" aria-label="Đóng">' + ICON.x + "</button></div>"
+  dlg.innerHTML = '<div class="dlg-body"><div class="dlg-h"><div><div class="eyebrow">' + esc(b.t) + "</div><h3>Chuyển " + money(b.per) + " cho " + esc(dispName(b.own)) + '</h3></div><button type="button" class="x big" id="bp-x" aria-label="Đóng">' + ICON.x + "</button></div>"
     + (qr ? '<img class="bill-qr" src="' + qr + '" alt="Mã QR chuyển khoản của ' + esc(dispName(b.own)) + '">' : "")
     + (pay.acct ? '<div class="bill-acct"><p class="post-t">' + esc(pay.acct) + '</p><button type="button" class="sm" id="bp-copy">Chép số tài khoản</button></div>' : "")
     + '<div class="bill-acct"><span class="small muted">Nội dung chuyển khoản gợi ý</span><b id="bp-memo">' + esc(memo) + '</b><button type="button" class="sm" id="bp-memo-copy">Chép nội dung</button></div>'
@@ -869,6 +898,169 @@ function openBillEditor(own, id) {
   });
 }
 
+/* ================= sổ quỹ lớp (thủ quỹ ghi thu chi, cả lớp cùng xem) ================= */
+/* Mỗi lần thu, chi là một tài liệu fund/{id}. Ai trong lớp cũng thêm được, nhưng chỉ admin sửa, xóa được:
+   firestore.rules chặn trên máy chủ, không chỉ ẩn nút. Gõ sai thì nhắn admin sửa, dòng đó sẽ hiện "đã sửa". */
+const FK = { chi: ["📤", "Khoản chi"], thu: ["📥", "Khoản thu"] };
+/* Cũ trước, mới sau, để cộng dồn ra số dư sau từng dòng */
+const fundRows = () => {
+  let bal = 0;
+  return FUND.filter(x => FK[x.k] && x.amt > 0 && /^\d{4}-\d{2}-\d{2}$/.test(x.d || ""))
+    .sort((a, b) => a.d.localeCompare(b.d) || a.at - b.at)
+    .map(x => { bal += x.k === "thu" ? x.amt : -x.amt; return Object.assign({}, x, { bal }); });
+};
+const fundSum = (rows, k) => rows.reduce((s, x) => s + (x.k === k ? x.amt : 0), 0);
+const billSeg = cur => '<nav class="seg" aria-label="Chia tiền">' + [["chia-tien", "Khoản thu từng người"], ["so-quy", "Sổ quỹ lớp"]]
+  .map(([id, n]) => '<a href="#' + id + '"' + (id === cur ? ' aria-current="page"' : "") + ">" + n + "</a>").join("") + "</nav>";
+function fundRowHTML(x) {
+  const info = [x.who ? (x.k === "chi" ? "Chi cho: " : "Từ: ") + esc(x.who) : "", x.note ? linkify(x.note) : "",
+    safeUrl(x.u) ? '<a href="' + esc(safeUrl(x.u)) + '" target="_blank" rel="noopener">Xem hóa đơn</a>' : ""].filter(Boolean).join(" · ");
+  return '<li class="fd ' + x.k + '"><div class="fd-b"><div class="small muted">' + fmt(pd(x.d)) + "</div><b>" + esc(x.t) + "</b>"
+    + (info ? '<div class="small">' + info + "</div>" : "")
+    + '<div class="small muted">Ghi bởi ' + esc(dispName(x.h) || "Thành viên cũ") + ", " + fmtTime(x.at) + (x.ed ? " · admin đã sửa " + fmtTime(x.ed) : "") + "</div>"
+    + (isAdmin() ? '<div class="row small"><button type="button" class="link-btn" data-fund-edit="' + esc(x.id) + '">Sửa</button><button type="button" class="link-btn danger" data-fund-del="' + esc(x.id) + '">Xóa</button></div>' : "")
+    + '</div><div class="fd-a"><b>' + (x.k === "thu" ? "+" : "−") + money(x.amt) + '</b><span class="small muted">Còn ' + money(x.bal) + "</span></div></li>";
+}
+function fundHTML() {
+  const head = billSeg("so-quy") + '<div class="spread"><h2>Sổ quỹ lớp</h2>';
+  if (DB.denied.has("fund")) return head + '</div><p class="muted">Sổ quỹ chưa bật. Admin cần dán lại file firestore.rules mới trên Firebase.</p>';
+  const rows = fundRows(), thu = fundSum(rows, "thu"), chi = fundSum(rows, "chi"), left = thu - chi;
+  return head + '<div class="row"><button type="button" data-fund-new="thu">+ Ghi khoản thu</button><button type="button" class="primary" data-fund-new="chi">+ Ghi khoản chi</button></div></div>'
+    + '<p class="sub">Tiền quỹ thu vào, chi ra bao nhiêu, còn lại bao nhiêu, cả lớp cùng xem. Ai cũng ghi được và mỗi dòng đều hiện tên người ghi. <b>Chỉ admin sửa hoặc xóa được</b>, nên ghi nhầm thì nhắn ' + esc(dispName(ADMIN_HASH) || "admin") + ".</p>"
+    + '<div class="stats fund-stats"><div><b>' + money(thu) + "</b><span>đã thu</span></div><div><b>" + money(chi) + '</b><span>đã chi</span></div><div class="' + (left < 0 ? "neg" : "left") + '"><b>' + money(left) + "</b><span>" + (left < 0 ? "quỹ đang âm" : "còn lại") + "</span></div></div>"
+    + (rows.length ? '<ul class="fund card">' + rows.reverse().map(fundRowHTML).join("") + "</ul>" : '<p class="muted">Chưa có khoản nào.</p>');
+}
+/* preset: điền sẵn từ một khoản thu ở tab Chia tiền (id cố định theo khoản thu, nên ghi lần 2 là cập nhật, không bị cộng hai lần) */
+function openFundEditor(kind, id, preset) {
+  if (me() === ADMIN_HASH && !session.realAdmin) { toast("Bạn là admin: bấm \"Đăng nhập admin\" ở góc trên để ghi sổ quỹ."); return; }
+  const old = (id && FUND.find(x => x.id === id)) || null;
+  const x = Object.assign({ k: kind, d: ymd(new Date()) }, old || {}, preset || {});
+  const dlg = $("#dlg"), chi = x.k === "chi";
+  dlg.innerHTML = '<form method="dialog" id="f-fund"><h3>' + (old ? "Sửa " + FK[x.k][1].toLowerCase() : "Ghi " + FK[x.k][1].toLowerCase()) + "</h3>"
+    + '<label class="f" for="fd-t">' + (chi ? "Chi cho việc gì" : "Thu từ việc gì") + '<input type="text" id="fd-t" maxlength="120" value="' + esc(x.t || "") + '" placeholder="' + (chi ? "Ví dụ: Nước uống buổi 09/01, In tài liệu Triết" : "Ví dụ: Quỹ lớp HK1") + '" required></label>'
+    + '<div class="grid-form"><label class="f" for="fd-a">Số tiền (đồng)<input type="number" id="fd-a" min="1" max="1000000000" step="1" inputmode="numeric" value="' + (x.amt || "") + '" placeholder="150000" required></label>'
+    + '<label class="f" for="fd-d">Ngày ' + (chi ? "chi" : "thu") + '<input type="date" id="fd-d" value="' + esc(x.d) + '" required></label></div>'
+    + '<p class="small muted" id="fd-calc" style="margin:0"></p>'
+    + '<label class="f" for="fd-w">' + (chi ? "Đưa tiền cho ai, mua ở đâu" : "Nhận từ ai") + ' (không bắt buộc)<input type="text" id="fd-w" maxlength="80" value="' + esc(x.who || "") + '"></label>'
+    + '<label class="f" for="fd-u">Link ảnh hóa đơn (không bắt buộc)<input type="url" id="fd-u" value="' + esc(x.u || "") + '" placeholder="https://drive.google.com/..."></label>'
+    + '<label class="f" for="fd-n">Ghi chú (không bắt buộc)<input type="text" id="fd-n" maxlength="300" value="' + esc(x.note || "") + '"></label>'
+    + (isAdmin() ? "" : '<p class="sub" style="margin:0">Kiểm tra kỹ trước khi lưu: sau khi lưu chỉ admin sửa, xóa được.</p>')
+    + '<div class="row"><button class="primary" type="submit">Lưu</button><button type="button" id="fd-close">Hủy</button></div></form>';
+  dlg.showModal();
+  const calc = () => { const a = +$("#fd-a").value || 0; $("#fd-calc").textContent = a ? "= " + money(a) : ""; };
+  calc();
+  $("#fd-a").addEventListener("input", calc);
+  $("#fd-close").addEventListener("click", () => dlg.close());
+  $("#f-fund").addEventListener("submit", e => {
+    e.preventDefault();
+    const t = $("#fd-t").value.trim().slice(0, 120), amt = Math.round(+$("#fd-a").value || 0), d = $("#fd-d").value, u = $("#fd-u").value.trim();
+    if (!t) { toast("Nhập nội dung."); return; }
+    if (amt < 1 || amt > 1e9) { toast("Số tiền chưa đúng."); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { toast("Chọn ngày."); return; }
+    if (u && !safeUrl(u)) { toast("Link phải bắt đầu bằng https://"); return; }
+    const item = { h: old ? old.h : me(), k: x.k, t, amt, d, who: $("#fd-w").value.trim().slice(0, 80), u: safeUrl(u), note: $("#fd-n").value.trim().slice(0, 300), at: old ? old.at : Date.now() };
+    if (old) item.ed = Date.now();
+    dlg.close();
+    colWrite("fund", id || uid(), item, old ? "Đã sửa" : "Đã ghi vào sổ quỹ. Cả lớp thấy ở chuông thông báo.");
+  });
+}
+/* Chuyển tiền đã nhận của một khoản thu vào sổ quỹ. Người thu cũng đóng phần mình nên cộng luôn phần đó. */
+function billToFund(b) {
+  const n = b.ppl.filter(h => memberName(h) && ["ok", "own"].includes(billStatus(b, h))).length;
+  openFundEditor("thu", "bill_" + b.id, { t: b.t, amt: n * b.per, note: n + "/" + b.ppl.length + " người × " + money(b.per) });
+}
+
+/* ================= phim (sở thích của admin) ================= */
+/* movies/{id}: chỉ admin ghi. Khi tính năng đang tắt (features.movies), firestore.rules chặn luôn việc đọc,
+   nên người khác không xem được kể cả khi đọc thẳng dữ liệu. Bật ở tab Quản lý thì cả lớp xem được. */
+const moviesOn = () => !!STATE.features.movies;
+const canMovies = () => isAdmin() || moviesOn();
+let movUnsub = null, mvFilter = "all", mvGroup = "";
+function syncMovies() {
+  if (DB.mode !== "firebase") return;
+  const want = session.realAdmin || moviesOn();
+  if (!want && movUnsub) { movUnsub(); movUnsub = null; MOVIES = []; }
+  if (want && !movUnsub) {
+    movUnsub = DB.fs.collection("movies").onSnapshot(qs => {
+      const l = []; qs.forEach(d => l.push(Object.assign({}, d.data(), { id: d.id }))); DB.denied.delete("movies"); setCol("movies", l);
+    }, err => { console.error(err); movUnsub = null; MOVIES = []; if (session.realAdmin && err.code === "permission-denied") DB.denied.add("movies"); renderSoon(); });
+  }
+}
+const qaOf = m => Array.isArray(m.qa) ? m.qa.filter(x => x && x.q) : [];
+function movieHTML(m) {
+  const id = esc(m.id), qa = qaOf(m), ad = isAdmin();
+  return '<article class="movie card' + (m.seen ? " seen" : "") + '"><div><h3>' + (m.ord ? '<span class="muted">' + m.ord + ".</span> " : "") + esc(m.t) + (m.y ? ' <span class="muted">(' + m.y + ")</span>" : "") + "</h3>"
+    + '<div class="row small muted">' + (m.g ? '<span class="tag kind">' + esc(m.g) + "</span>" : "")
+    + (m.seen ? '<span class="tag offl">✓ Đã xem ' + fmt(new Date(m.seen)) + "</span>" : '<span class="tag self">Chưa xem</span>')
+    + (m.rate ? '<span aria-label="' + m.rate + ' trên 5 sao">' + STARS(m.rate) + "</span>" : "") + "</div></div>"
+    + (safeUrl(m.u) ? '<div><a class="btn sm" href="' + esc(safeUrl(m.u)) + '" target="_blank" rel="noopener">▶ Mở link phim</a></div>' : "")
+    + (m.sum ? '<details class="bill-list"><summary>Tóm tắt (có thể lộ nội dung)</summary><p class="post-t small">' + linkify(m.sum) + "</p></details>" : "")
+    + (qa.length ? '<details class="bill-list"><summary>Thắc mắc & giải đáp (' + qa.length + ")</summary>" + qa.map((x, i) => '<div class="qa small"><b>' + esc(x.q) + "</b>"
+      + (x.a ? '<p class="post-t">' + linkify(x.a) + "</p>" : '<p class="muted">Chưa có giải đáp.</p>')
+      + (ad ? '<button type="button" class="link-btn" data-qa="' + id + "|" + i + '">' + (x.a ? "Sửa" : "Thêm giải đáp") + "</button>" : "") + "</div>").join("") + "</details>" : "")
+    + (ad ? '<div class="row small"><button type="button" class="sm" data-mv-seen="' + id + '">' + (m.seen ? "Bỏ đã xem" : "✓ Đã xem") + '</button><button type="button" class="link-btn" data-qa="' + id + '|-1">+ Thắc mắc</button>'
+      + '<button type="button" class="link-btn" data-mv-edit="' + id + '">Sửa</button><button type="button" class="link-btn danger" data-mv-del="' + id + '">Xóa</button></div>' : "") + "</article>";
+}
+function moviesHTML() {
+  const ad = isAdmin(), seen = MOVIES.filter(m => m.seen).length;
+  const groups = Array.from(new Set(MOVIES.map(m => m.g).filter(Boolean))).sort((a, b) => a.localeCompare(b, "vi"));
+  if (mvGroup && !groups.includes(mvGroup)) mvGroup = "";
+  const list = MOVIES.filter(m => (mvFilter === "all" || !!m.seen === (mvFilter === "seen")) && (!mvGroup || m.g === mvGroup));
+  const chip = (attr, v, cur, n) => '<button type="button" class="preset" data-' + attr + '="' + esc(v) + '" aria-pressed="' + (v === cur) + '">' + esc(n) + "</button>";
+  return '<div class="spread"><h2>Phim</h2>' + (ad ? '<button type="button" class="primary" data-mv-new>+ Thêm phim</button>' : "") + "</div>"
+    + (ad ? '<div class="strip"><span>' + (moviesOn() ? "Cả lớp đang xem được trang này." : "🔒 Chỉ mình bạn thấy trang này.") + '</span> <a href="#quan-ly">Đổi ở tab Quản lý</a></div>' : "")
+    + (MOVIES.length ? '<div class="small">Đã xem <b>' + seen + "/" + MOVIES.length + '</b> phim</div><div class="bill-prog" aria-hidden="true"><span style="width:' + Math.round(100 * seen / MOVIES.length) + '%"></span></div>'
+      + '<div class="presets">' + chip("mv-f", "all", mvFilter, "Tất cả") + chip("mv-f", "todo", mvFilter, "Chưa xem") + chip("mv-f", "seen", mvFilter, "Đã xem") + "</div>"
+      + (groups.length ? '<div class="presets">' + chip("mv-g", "", mvGroup, "Mọi loạt phim") + groups.map(g => chip("mv-g", g, mvGroup, g)).join("") + "</div>" : "")
+      + (list.length ? '<div class="posts">' + list.map(movieHTML).join("") + "</div>" : '<p class="muted">Không có phim nào khớp bộ lọc.</p>')
+      : '<p class="muted">Chưa có phim nào.</p>');
+}
+function openMovieEditor(id) {
+  const m = (id && MOVIES.find(x => x.id === id)) || {}, dlg = $("#dlg");
+  const groups = Array.from(new Set(["Marvel"].concat(MOVIES.map(x => x.g).filter(Boolean))));
+  dlg.innerHTML = '<form method="dialog" id="f-mv"><h3>' + (id ? "Sửa phim" : "Thêm phim") + "</h3>"
+    + '<label class="f" for="mv-t">Tên phim<input type="text" id="mv-t" maxlength="120" value="' + esc(m.t || "") + '" placeholder="Ví dụ: Avengers: Endgame" required></label>'
+    + '<label class="f" for="mv-u">Link phim (không bắt buộc)<input type="url" id="mv-u" value="' + esc(m.u || "") + '" placeholder="https://..."></label>'
+    + '<div class="grid-form"><label class="f" for="mv-g">Loạt phim<input type="text" id="mv-g" maxlength="40" list="mv-gl" value="' + esc(m.g || "") + '" placeholder="Marvel"></label><datalist id="mv-gl">' + groups.map(g => '<option value="' + esc(g) + '">').join("") + "</datalist>"
+    + '<label class="f" for="mv-y">Năm<input type="number" id="mv-y" min="1900" max="2100" value="' + (m.y || "") + '"></label>'
+    + '<label class="f" for="mv-o">Thứ tự xem<input type="number" id="mv-o" min="1" max="999" value="' + (m.ord || "") + '"></label>'
+    + '<label class="f" for="mv-r">Chấm điểm<select id="mv-r">' + [0, 1, 2, 3, 4, 5].map(n => '<option value="' + n + '"' + (n === (m.rate || 0) ? " selected" : "") + ">" + (n ? STARS(n) : "Chưa chấm") + "</option>").join("") + "</select></label></div>"
+    + '<label class="f" for="mv-s">Tóm tắt<textarea id="mv-s" rows="5" maxlength="5000">' + esc(m.sum || "") + "</textarea></label>"
+    + '<label class="row" for="mv-seen"><input type="checkbox" id="mv-seen"' + (m.seen ? " checked" : "") + "> Đã xem</label>"
+    + '<div class="row"><button class="primary" type="submit">Lưu</button><button type="button" id="mv-close">Hủy</button></div></form>';
+  dlg.showModal();
+  $("#mv-close").addEventListener("click", () => dlg.close());
+  $("#f-mv").addEventListener("submit", e => {
+    e.preventDefault();
+    const t = $("#mv-t").value.trim().slice(0, 120), u = $("#mv-u").value.trim();
+    if (!t) { toast("Nhập tên phim."); return; }
+    if (u && !safeUrl(u)) { toast("Link phải bắt đầu bằng https://"); return; }
+    const item = { h: m.h || me(), t, u: safeUrl(u), g: $("#mv-g").value.trim().slice(0, 40), y: +$("#mv-y").value || 0, ord: +$("#mv-o").value || 0, rate: +$("#mv-r").value,
+      sum: $("#mv-s").value.trim().slice(0, 5000), seen: $("#mv-seen").checked ? (m.seen || Date.now()) : 0, at: m.at || Date.now() };
+    dlg.close();
+    colWrite("movies", id || uid(), item, id ? "Đã sửa" : "Đã thêm phim");
+  });
+}
+/* Một câu thắc mắc và giải đáp. i = -1 là thêm mới */
+function openQaEditor(id, i) {
+  const m = MOVIES.find(x => x.id === id); if (!m) return;
+  const qa = qaOf(m), x = qa[i] || {}, dlg = $("#dlg");
+  dlg.innerHTML = '<form method="dialog" id="f-qa"><div><div class="eyebrow">' + esc(m.t) + "</div><h3>Thắc mắc & giải đáp</h3></div>"
+    + '<label class="f" for="qa-q">Thắc mắc<textarea id="qa-q" rows="2" maxlength="500" required>' + esc(x.q || "") + "</textarea></label>"
+    + '<label class="f" for="qa-a">Giải đáp (để trống nếu chưa biết)<textarea id="qa-a" rows="4" maxlength="3000">' + esc(x.a || "") + "</textarea></label>"
+    + '<div class="row"><button class="primary" type="submit">Lưu</button>' + (qa[i] ? '<button type="button" class="danger" id="qa-del">Xóa</button>' : "") + '<button type="button" id="qa-close">Hủy</button></div></form>';
+  dlg.showModal();
+  const save = (list, msg) => { dlg.close(); colWrite("movies", id, { qa: list }, msg); };
+  $("#qa-close").addEventListener("click", () => dlg.close());
+  const del = $("#qa-del"); if (del) del.addEventListener("click", () => { if (confirm("Xóa thắc mắc này?")) save(qa.filter((_, j) => j !== i), "Đã xóa"); });
+  $("#f-qa").addEventListener("submit", e => {
+    e.preventDefault();
+    const q = $("#qa-q").value.trim().slice(0, 500), a = $("#qa-a").value.trim().slice(0, 3000);
+    if (!q) { toast("Nhập thắc mắc."); return; }
+    save(qa[i] ? qa.map((y, j) => j === i ? { q, a } : y) : qa.concat([{ q, a }]), "Đã lưu");
+  });
+}
+
 /* ================= thông báo (chuông) ================= */
 /* Gom mọi thứ mới trong 30 ngày: thông báo của admin, bảng tin, bình chọn, rủ nhau, lịch thi/hạn nộp mới.
    Đã đọc / chưa đọc lưu trong hồ sơ (rd), nên đổi máy vẫn giữ. Không tính bài của chính mình. */
@@ -892,6 +1084,7 @@ function notifItems() {
   allPolls().forEach(p => out.push({ id: "p_" + p.id, ic: "🗳️", k: "Bình chọn", who: p.own ? dispName(p.own) : "Admin lớp", t: p.q, at: p.at || 0, href: "#binh-chon", own: p.own === h0 }));
   livePosts().forEach(x => out.push({ id: "r_" + x.id, ic: (PK[x.k] || PK.khac)[0], k: "Rủ nhau", who: dispName(x.h), t: x.t + (x.when ? " · " + relTime(x.when) : ""), at: x.at || 0, href: "#ru-nhau", own: x.h === h0 }));
   allBills().forEach(b => { if (!b.closed && b.ppl.includes(h0)) out.push({ id: "m_" + b.id, ic: "💸", k: "Chia tiền", who: dispName(b.own), t: b.t + " · " + money(b.per) + (billStatus(b, h0) === "due" ? " · bạn chưa chuyển" : ""), at: b.at || 0, href: "#chia-tien", own: b.own === h0 }); });
+  FUND.forEach(x => { if (FK[x.k]) out.push({ id: "f_" + x.id, ic: FK[x.k][0], k: "Sổ quỹ", who: dispName(x.h), t: FK[x.k][1] + ": " + x.t + " · " + money(x.amt), at: x.at, href: "#so-quy", own: x.h === h0 }); });
   allEvents().forEach(e => { if (e.at && e.due) out.push({ id: "e_" + e.id, ic: "⏰", k: KIND[e.k] || "Hạn nộp", who: (e.own ? dispName(e.own) + " · " : "") + (C[e.c] ? C[e.c].n : ""), t: e.t + " · " + (e.k === "thi" ? "thi " : "hạn ") + relTime(e.due), at: e.at, href: "#han-nop", own: (e.own || e.h) === h0 }); });
   /* Tài liệu mới, buổi học bị đổi (của admin hoặc của bạn khác) */
   allMats().forEach(m => { if (m.at) out.push({ id: "t_" + m.id, ic: "📚", k: "Tài liệu", who: (m.own ? dispName(m.own) + " · " : "") + C[m.c].n, t: m.t || m.u, at: m.at, href: "#mon-" + m.c, own: m.own === h0 }); });
@@ -931,6 +1124,7 @@ const TABS = [
   { id: "binh-chon", n: "Bình chọn" },
   { id: "ru-nhau", n: "Rủ nhau" },
   { id: "chia-tien", n: "Chia tiền" },
+  { id: "phim", n: "Phim", show: () => canMovies() },
   { id: "thanh-vien", n: "Thành viên" },
   { id: "so-do", n: "Sơ đồ trường" },
   { id: "quan-ly", n: "Quản lý", admin: true }
@@ -939,10 +1133,11 @@ const currentSemId = () => semOf(ymd(new Date())).id;
 function route() {
   const h = decodeURIComponent((location.hash || "").slice(1));
   if (h.startsWith("mon-") && C[h.slice(4)]) return { tab: "mon", k: h.slice(4) };
+  if (h === "so-quy") return { tab: h };
   if (h.startsWith("tin-")) return { tab: "bang-tin", focus: h };
   if (/^hk[1-4]$/.test(h)) return { tab: h };
   if (h === "hk") return { tab: currentSemId() };
-  const t = TABS.find(x => x.id === h && (!x.admin || isAdmin()));
+  const t = TABS.find(x => x.id === h && (!x.admin || isAdmin()) && (!x.show || x.show()));
   return { tab: t ? t.id : "tuan" };
 }
 const currentTab = () => route().tab;
@@ -987,6 +1182,8 @@ function render() {
   else if (tab === "binh-chon") html += pollsHTML();
   else if (tab === "ru-nhau") html += postsHTML();
   else if (tab === "chia-tien") html += billsHTML();
+  else if (tab === "so-quy") html += fundHTML();
+  else if (tab === "phim") html += moviesHTML();
   else if (tab === "thanh-vien") html += membersHTML();
   else if (tab === "so-do") html += mapHTML();
   else if (tab === "quan-ly") html += adminHTML();
@@ -1003,7 +1200,7 @@ function render() {
 /* ---------- login ---------- */
 function loginHTML() {
   return '<div class="login card">'
-    + '<div><div class="eyebrow">Cao học Khoa học Dữ liệu · ĐH Quy Nhơn</div><h1>Lịch học của lớp</h1></div>'
+    + '<div class="dlg-h"><div><div class="eyebrow">Cao học Khoa học Dữ liệu · ĐH Quy Nhơn</div><h1>Lịch học của lớp</h1></div>' + themeBtn() + "</div>"
     + '<p class="hint">Nhập <b>email trường</b> của bạn để vào xem lịch, thông báo đổi lịch và tài liệu.<br>Email có dạng <b>ten82925480xx@hv.qnu.edu.vn</b>. Không cần mật khẩu.</p>'
     + '<form id="login-form" novalidate>'
     + '<label class="f" for="lg-email">Email trường<input type="email" id="lg-email" autocomplete="email" inputmode="email" placeholder="ten82925480xx@hv.qnu.edu.vn" value="' + esc(store.get("khdl-last-email", "")) + '" required></label>'
@@ -1036,7 +1233,7 @@ function bindLogin() {
         try { await DB.auth.signInWithEmailAndPassword(email, pw); session.realAdmin = true; }
         catch (ex) { console.error(ex); err("Sai mật khẩu admin, hoặc chưa tạo tài khoản admin trên Firebase (xem README)."); return; }
       } else {
-        if (pw !== "123456") { err("Sai mật khẩu admin."); return; }
+        /* Chế độ thử chỉ lưu trên máy này, không có gì cần bảo vệ nên nhập gì cũng được */
         store.set("khdl-demo-admin", true); session.realAdmin = true;
       }
     }
@@ -1066,7 +1263,7 @@ function topHTML() {
   else if (session.realAdmin && session.preview) roleBtn = '<span class="tag self">Đang xem như thành viên</span><button type="button" class="primary" id="preview-off">Trở về admin</button>';
   else if (h === ADMIN_HASH) roleBtn = '<button type="button" class="link-btn" id="to-admin">Đăng nhập admin</button>';
   return '<header class="top"><div><div class="eyebrow">Cao học Khoa học Dữ liệu · ĐH Quy Nhơn · 8460108</div><h1>Lịch học của lớp</h1></div>'
-    + '<div class="who">'
+    + '<div class="who">' + themeBtn()
     + '<button type="button" class="bell" id="bell" aria-label="Thông báo' + (unseen ? ", " + unseen + " chưa đọc" : "") + '">' + ICON.bell
     + (unseen ? '<span class="badge">' + unseen + "</span>" : "") + "</button>"
     + '<button type="button" class="me" id="me-av" title="Sửa hồ sơ của bạn">' + avatarHTML(h, n, 32) + "<span>" + esc(n) + "</span></button>"
@@ -1074,7 +1271,7 @@ function topHTML() {
     + roleBtn
     + '<button type="button" id="logout">Đăng xuất</button></div></header>'
     + (DB.error ? '<p class="demo">' + esc(DB.error) + "</p>" : "")
-    + (rulesOld() && session.realAdmin ? '<p class="demo"><b>Firestore Rules chưa được cập nhật</b>, nên hồ sơ, số Zalo, báo vắng, bình chọn, rủ nhau, bảng tin và chat chưa dùng được. Vào Firebase → Firestore → Rules, dán toàn bộ file firestore.rules mới rồi bấm Publish.</p>' : "")
+    + (rulesOld() && session.realAdmin ? '<p class="demo"><b>Firestore Rules chưa được cập nhật</b>, nên ' + (DB.denied.has("profiles") ? "hồ sơ, số Zalo, báo vắng, bình chọn, rủ nhau, bảng tin, chat, sổ quỹ" : "sổ quỹ và phim") + ' chưa dùng được. Vào Firebase → Firestore → Rules, dán toàn bộ file firestore.rules mới rồi bấm Publish.</p>' : "")
     + (DB.mode === "demo" ? '<p class="demo">Chế độ thử: dữ liệu chỉ lưu trên máy này. Làm theo README để cả lớp thấy cùng một lịch.</p>' : "");
 }
 /* Banner mời cài lên màn hình chính: nổi bật, có "Để sau"; đã cài (mở từ màn hình chính) thì không hiện nữa */
@@ -1112,10 +1309,10 @@ function nextHTML(n) {
     + onlineHTML(n, true) + (n.note ? '<span class="muted" style="flex-basis:100%">' + esc(n.note) + "</span>" : "") + "</div>";
 }
 function tabsHTML(tab) {
-  const cur = /^hk\d$/.test(tab) ? "hk" : tab === "mon" ? "tai-lieu" : tab;
+  const cur = /^hk\d$/.test(tab) ? "hk" : tab === "mon" ? "tai-lieu" : tab === "so-quy" ? "chia-tien" : tab;
   const unreadOf = pre => notifItems().filter(x => x.id.startsWith(pre) && isUnread(x)).length;
   const badge = { "bang-tin": unreadOf("b_") + unreadOf("n_"), chat: tab === "chat" ? 0 : unreadChat(), "binh-chon": pendingPolls(), "ru-nhau": unreadOf("r_"), "chia-tien": myDueBills().length };
-  return '<nav class="tabs" aria-label="Chọn mục">' + TABS.filter(t => !t.admin || isAdmin())
+  return '<nav class="tabs" aria-label="Chọn mục">' + TABS.filter(t => (!t.admin || isAdmin()) && (!t.show || t.show()))
     .map(t => '<a href="#' + (t.id === "hk" ? currentSemId() : t.id) + '"' + (t.id === cur ? ' aria-current="page"' : "") + ">" + t.n
       + (badge[t.id] ? '<span class="tb">' + badge[t.id] + "</span>" : "") + "</a>").join("") + "</nav>";
 }
@@ -1136,7 +1333,7 @@ function openBell() {
   const dlg = $("#dlg"); if (dlg.open) return;
   const draw = () => {
     const items = notifItems(), rd = readMap(), un = items.filter(isUnread).length;
-    dlg.innerHTML = '<div class="dlg-body"><div class="spread"><h3>Thông báo' + (un ? " · " + un + " chưa đọc" : "") + '</h3><button type="button" class="x big" id="nf-x" aria-label="Đóng">' + ICON.x + "</button></div>"
+    dlg.innerHTML = '<div class="dlg-body"><div class="dlg-h"><h3>Thông báo' + (un ? " · " + un + " chưa đọc" : "") + '</h3><button type="button" class="x big" id="nf-x" aria-label="Đóng">' + ICON.x + "</button></div>"
       + (un ? '<div><button type="button" class="link-btn" id="nf-all">Đánh dấu tất cả đã đọc</button></div>' : "")
       + (items.length ? '<div class="nfs">' + items.map(it => {
         const u = !rd[it.id];
@@ -1163,7 +1360,7 @@ function openBell() {
 /* Hộp tin mới: bật lên khi mở trang mà có thông báo hoặc bài bảng tin mới kể từ lần đóng trước */
 function openPopup(items) {
   const dlg = $("#dlg"); if (dlg.open) return;
-  dlg.innerHTML = '<div class="dlg-body"><div class="spread"><h3>Tin mới của lớp</h3><button type="button" class="x big" id="pp-x" aria-label="Đóng">' + ICON.x + "</button></div>"
+  dlg.innerHTML = '<div class="dlg-body"><div class="dlg-h"><h3>Tin mới của lớp</h3><button type="button" class="x big" id="pp-x" aria-label="Đóng">' + ICON.x + "</button></div>"
     + '<div class="notices">' + items.map(it => {
       const imgs = Array.isArray(it.src.imgs) ? it.src.imgs.filter(v => AV_OK.test(v)) : [];
       return '<div class="notice"><span class="ni">' + it.ic + "</span><div><p>" + linkify(it.t) + "</p>"
@@ -1681,7 +1878,7 @@ function openNotes(key) {
   const drive = safeUrl(courseLink(s.c).drive), up = uploadUrl();
   const draw = () => {
     const ns = notesOf(key), sn = snappers(key), iSnap = sn.includes(h);
-    dlg.innerHTML = '<form method="dialog" id="f-notes"><div class="spread"><div><div class="eyebrow">' + s.slot.day + " " + fmt(s.at) + " · " + s.slot.part + "</div><h3>Ảnh slide & ghi chép: " + esc(C[s.c].n) + '</h3></div><button type="button" class="x big" id="nt-x" aria-label="Đóng">' + ICON.x + "</button></div>"
+    dlg.innerHTML = '<form method="dialog" id="f-notes"><div class="dlg-h"><div><div class="eyebrow">' + s.slot.day + " " + fmt(s.at) + " · " + s.slot.part + "</div><h3>Ảnh slide & ghi chép: " + esc(C[s.c].n) + '</h3></div><button type="button" class="x big" id="nt-x" aria-label="Đóng">' + ICON.x + "</button></div>"
       + '<div class="att">' + (sn.length ? "📷 " + sn.map(x => esc(dispName(x))).join(", ") + " nhận chụp slide buổi này" : '<span class="muted">Chưa ai nhận chụp slide buổi này.</span>')
       + '<button type="button" class="link-btn" id="nt-snap">' + (iSnap ? "Hủy nhận chụp" : "Mình sẽ chụp slide buổi này") + "</button></div>"
       + (ns.length ? '<ul class="note-list">' + ns.map(n => '<li><a href="' + esc(safeUrl(n.u)) + '" target="_blank" rel="noopener">' + esc(n.t || "Link") + '</a> <span class="muted small">' + esc(dispName(n.h)) + "</span>"
@@ -1998,7 +2195,8 @@ function adminHTML() {
     + '<label class="f" for="up-u">Link thư mục<input type="url" id="up-u" value="' + esc(STATE.upload) + '" placeholder="https://drive.google.com/drive/folders/..."></label>'
     + '<div class="row"><button class="primary" type="submit">Lưu</button>' + (uploadUrl() ? '<a href="' + esc(uploadUrl()) + '" target="_blank" rel="noopener">Mở thử</a>' : "") + "</div></form></div>"
     + '<div class="card"><h3>Tính năng</h3>'
-    + '<label class="row" for="ft-bday"><input type="checkbox" id="ft-bday"' + (bdayOn() ? " checked" : "") + '> <span><b>Sinh nhật thành viên</b><br><span class="muted small">Bật thì mỗi người thêm được ngày sinh vào hồ sơ, và tab "2 tuần tới" nhắc sinh nhật trong 7 ngày tới. Tắt thì ẩn hết (dữ liệu vẫn giữ).</span></span></label></div>'
+    + '<label class="row" for="ft-bday"><input type="checkbox" id="ft-bday"' + (bdayOn() ? " checked" : "") + '> <span><b>Sinh nhật thành viên</b><br><span class="muted small">Bật thì mỗi người thêm được ngày sinh vào hồ sơ, và tab "2 tuần tới" nhắc sinh nhật trong 7 ngày tới. Tắt thì ẩn hết (dữ liệu vẫn giữ).</span></span></label>'
+    + '<label class="row" for="ft-movies" style="margin-top:10px"><input type="checkbox" id="ft-movies"' + (moviesOn() ? " checked" : "") + '> <span><b>Cho cả lớp xem trang Phim</b><br><span class="muted small">Tắt thì chỉ mình bạn thấy tab Phim. Bật thì cả lớp xem được, nhưng vẫn chỉ bạn thêm, sửa, xóa.</span></span></label></div>'
     + '<div class="card"><h3>Việc khác</h3><ul class="rooms">'
     + '<li><b>Đổi lịch từng buổi:</b> tab Học kỳ, bấm vào ô; hoặc bấm Sửa ở tab "2 tuần tới".</li>'
     + '<li><b>Điểm danh:</b> nút Điểm danh hiện trên thẻ buổi học từ 3 giờ trước giờ học.</li>'
@@ -2006,6 +2204,7 @@ function adminHTML() {
     + '<li><b>Lịch thi, hạn nộp:</b> tab Thi & hạn nộp.</li>'
     + '<li><b>Bình chọn, đăng ký đề tài, chia nhóm:</b> tab Bình chọn.</li>'
     + '<li><b>Thành viên, nhóm Zalo, nhập số Zalo cho các bạn:</b> tab Thành viên.</li>'
+    + '<li><b>Sổ quỹ lớp:</b> tab Chia tiền → Sổ quỹ lớp. Ai cũng ghi được, chỉ admin sửa, xóa được.</li>'
     + '<li><b>Xóa bài bảng tin, tin nhắn chat không phù hợp:</b> admin thấy nút Xóa ở mọi bài.</li>'
     + '<li><b>Xem trang như các bạn thấy:</b> nút "Xem như thành viên" ở góc trên.</li></ul></div>';
 }
@@ -2171,6 +2370,19 @@ function bindMain(tab) {
   });
   each("[data-bill-close]", b => { const x = billOf(b.dataset.billClose); if (x) pwrite(x.own, { bills: { [x.id]: { closed: !x.closed } } }, x.closed ? "Đã mở lại" : "Đã đóng khoản thu"); });
   each("[data-bill-del]", b => { const x = billOf(b.dataset.billDel); if (x && confirm("Xóa khoản thu \"" + x.t + "\"?")) pwrite(x.own, { bills: { [x.id]: DEL } }, "Đã xóa"); });
+  each("[data-bill-fund]", b => { const x = billOf(b.dataset.billFund); if (x) billToFund(x); });
+  /* sổ quỹ */
+  each("[data-fund-new]", b => openFundEditor(b.dataset.fundNew, ""));
+  each("[data-fund-edit]", b => openFundEditor("", b.dataset.fundEdit));
+  each("[data-fund-del]", b => { const x = FUND.find(y => y.id === b.dataset.fundDel); if (x && confirm("Xóa \"" + x.t + "\" (" + money(x.amt) + ") khỏi sổ quỹ?")) colWrite("fund", x.id, null, "Đã xóa"); });
+  /* phim */
+  each("[data-mv-new]", () => openMovieEditor(""));
+  each("[data-mv-edit]", b => openMovieEditor(b.dataset.mvEdit));
+  each("[data-mv-del]", b => { const m = MOVIES.find(x => x.id === b.dataset.mvDel); if (m && confirm("Xóa phim \"" + m.t + "\"?")) colWrite("movies", m.id, null, "Đã xóa"); });
+  each("[data-mv-seen]", b => { const m = MOVIES.find(x => x.id === b.dataset.mvSeen); if (m) colWrite("movies", m.id, { seen: m.seen ? 0 : Date.now() }); });
+  each("[data-qa]", b => { const [id, i] = b.dataset.qa.split("|"); openQaEditor(id, +i); });
+  each("[data-mv-f]", b => { mvFilter = b.dataset.mvF; render(); });
+  each("[data-mv-g]", b => { mvGroup = b.dataset.mvG; render(); });
   /* chat */
   if (tab === "chat") {
     fillChat(true);
@@ -2254,7 +2466,7 @@ function bindMain(tab) {
     syncPicks(); render();
     const again = $("#el-" + k); if (again) again.focus();
   }));
-  $$(".preset").forEach(b => b.addEventListener("click", () => {
+  $$(".preset[data-p]").forEach(b => b.addEventListener("click", () => {
     const pr = PRESETS.find(x => x.id === b.dataset.p); picks = pr ? pr.ks.slice() : [];
     syncPicks(); render();
     const again = $("#" + b.id); if (again) again.focus();
@@ -2266,6 +2478,7 @@ function bindMain(tab) {
     $("#up-u").blur();
     patch({ upload: v }, v ? "Đã lưu thư mục Drive của lớp" : "Đã ẩn nút thư mục Drive");
   });
+  on("#ft-movies", "change", e => patch({ features: { movies: e.target.checked } }, e.target.checked ? "Cả lớp xem được trang Phim" : "Đã ẩn trang Phim với cả lớp"));
   on("#ft-bday", "change", e => patch({ features: { bday: e.target.checked } }, e.target.checked ? "Đã bật sinh nhật" : "Đã tắt sinh nhật"));
   on("#f-notice", "submit", e => {
     e.preventDefault();

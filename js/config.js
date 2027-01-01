@@ -1,4 +1,5 @@
-/* Cấu hình Firebase. Để null thì trang chạy ở chế độ thử (dữ liệu chỉ lưu trên máy). */
+/* Cấu hình Firebase. apiKey của web không phải mật khẩu: trình duyệt nào cũng phải tải nó về nên không giấu được.
+   Dữ liệu được bảo vệ bằng firestore.rules và bằng giới hạn tên miền của key (README mục 6). Để null thì trang chạy ở chế độ thử (dữ liệu chỉ lưu trên máy). */
 window.FIREBASE_CONFIG = {
   apiKey: "AIzaSyDKU2uoHD4BVohOpYlmUXRP39IQ0EnhwhY",
   authDomain: "tkb-khdl.firebaseapp.com",

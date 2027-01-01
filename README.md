@@ -21,7 +21,7 @@ Trang lịch học dùng chung cho lớp cao học Khoa học Dữ liệu, ĐH Q
 
 ## 1. Xem thử trên máy
 
-Mở `index.html` bằng trình duyệt. Khi chưa cấu hình Firebase, trang chạy ở **chế độ thử**: mọi thay đổi chỉ lưu trên máy bạn. Trong chế độ này, mật khẩu admin là `123456`.
+Mở `index.html` bằng trình duyệt. Khi chưa cấu hình Firebase, trang chạy ở **chế độ thử**: mọi thay đổi chỉ lưu trên máy bạn. Trong chế độ này, đăng nhập admin bằng mật khẩu bất kỳ.
 
 ## 2. Bật dữ liệu chung bằng Firebase (miễn phí, khoảng 10 phút)
 
@@ -31,7 +31,7 @@ Mở `index.html` bằng trình duyệt. Khi chưa cấu hình Firebase, trang c
 4. **Build → Authentication → Get started → Sign-in method**: bật **Email/Password**.
 5. **Authentication → Users → Add user**:
    - Email: `qui8292548012@hv.qnu.edu.vn`
-   - Mật khẩu: `123456`
+   - Mật khẩu: tự đặt, dài ít nhất 12 ký tự, không dùng lại ở nơi khác. Không ghi mật khẩu vào file nào trong repo, vì repo công khai.
 6. Bấm bánh răng **Project settings**. Ở mục **Your apps**, bấm biểu tượng web `</>` để đăng ký app. Firebase sẽ hiện một đoạn `firebaseConfig`. Chép phần `{ apiKey: ..., appId: ... }` vào `js/config.js`, sau `window.FIREBASE_CONFIG =`. Lưu ý: phải là `window.FIREBASE_CONFIG = {...}`, không phải `const firebaseConfig = {...}` như Firebase hiện ra, nếu không trang sẽ vẫn ở chế độ thử.
 7. Sau khi có link GitHub Pages (bước 3 bên dưới), vào **Authentication → Settings → Authorized domains**, thêm `<username>.github.io`.
 
@@ -61,6 +61,8 @@ Trên GitHub, mở **Settings → Pages**, chọn **Branch: main**, thư mục *
 - **Lịch thi, hạn nộp:** tab **Lịch thi & hạn nộp**, hoặc trong trang riêng của môn. Cả lớp thấy đếm ngược ở tab "2 tuần tới".
 - **Điểm danh:** nút **Điểm danh** hiện trên thẻ buổi học từ 3 giờ trước giờ học. Người đã tự báo vắng được bỏ tích sẵn.
 - **Nhóm Zalo:** tab **Thành viên → Thêm nhóm Zalo**.
+- **Sổ quỹ lớp:** tab **Chia tiền → Sổ quỹ lớp**. Ai cũng ghi được khoản thu, khoản chi; chỉ admin sửa, xóa được. Ở mỗi khoản thu, nút **Ghi số đã nhận vào sổ quỹ** chuyển tiền đã thu sang sổ; bấm lại lần nữa là cập nhật, không bị cộng hai lần.
+- **Phim:** tab **Phim**, mặc định chỉ admin thấy. Muốn cả lớp xem: **Quản lý → Tính năng → Cho cả lớp xem trang Phim**.
 - **Bình chọn, đăng ký đề tài, chia nhóm:** tab **Bình chọn → Tạo bình chọn** (thành viên cũng tạo được). Đặt "Tối đa mỗi lựa chọn" (ví dụ 3) để giới hạn số người mỗi đề tài hoặc mỗi nhóm; ai chọn trước giữ chỗ trước.
 - **Thư mục Drive chung của lớp** (nơi cả lớp tải ảnh slide, file lên): tab **Quản lý → Thư mục Drive chung của lớp**. Nhớ chia sẻ thư mục cho cả lớp quyền Người chỉnh sửa.
 - **Số Zalo của các bạn:** tab **Thành viên → Nhập số Zalo cho các bạn**, điền cả lớp trong một lần.
@@ -97,7 +99,9 @@ Mỗi người tự sửa **hồ sơ** của mình (tên gọi, ảnh đại di�
 | `profiles/{mã băm email}` (mỗi người một tài liệu) | Hồ sơ, Zalo, sinh nhật, môn tự chọn, báo vắng, phiếu bình chọn, bình chọn tự tạo, lời rủ, ghi chép, đề cũ, code, khoản thu, đã chuyển tiền, mã QR và số tài khoản, tài liệu, lịch thi/hạn nộp và cập nhật buổi học do thành viên thêm, thông báo đã đọc, đã đọc chat, bài đã nộp |
 | `news/{id}` | Bài bảng tin (ảnh nén lưu trong bài). Trang chỉ tải 40 bài mới nhất |
 | `chat/{id}` | Tin nhắn. Trang chỉ tải 80 tin mới nhất |
-| Trình duyệt của từng máy | Chỉ còn: đang đăng nhập email nào, email lần trước (để điền sẵn), đã bấm "Để sau" ở banner cài ứng dụng. Mấy thứ này thuộc về từng máy nên để trên máy là đúng |
+| `fund/{id}` | Sổ quỹ lớp. Ai cũng thêm được, chỉ admin sửa, xóa |
+| `movies/{id}` | Phim, tóm tắt, thắc mắc và giải đáp. Chỉ admin ghi; khi chưa bật cho cả lớp thì chỉ admin đọc |
+| Trình duyệt của từng máy | Chỉ còn: đang đăng nhập email nào, giao diện sáng hay tối, email lần trước (để điền sẵn), đã bấm "Để sau" ở banner cài ứng dụng. Mấy thứ này thuộc về từng máy nên để trên máy là đúng |
 
 Gom phần của mỗi người vào một tài liệu để mỗi lần mở trang chỉ đọc khoảng 15 hồ sơ, cộng bảng tin và chat, gói Firebase miễn phí (50.000 lượt đọc mỗi ngày) vẫn dư cho một lớp.
 
@@ -114,7 +118,9 @@ Sau đó thêm một dòng `"mã_băm": "Tên",` vào `ROSTER` trong `js/data.js
 
 ## 6. Mức độ bảo mật
 
-- **Quyền sửa lịch được bảo vệ thật.** Chỉ tài khoản admin đăng nhập Firebase mới ghi được dữ liệu, vì `firestore.rules` kiểm tra điều này trên máy chủ. Mật khẩu admin không nằm trong mã nguồn.
+- **Quyền sửa lịch được bảo vệ thật.** Chỉ tài khoản admin đăng nhập Firebase mới ghi được dữ liệu, vì `firestore.rules` kiểm tra điều này trên máy chủ. Mật khẩu admin không nằm trong mã nguồn. Đổi mật khẩu: Firebase → Authentication → Users → dấu ba chấm ở dòng admin → **Reset password**, rồi làm theo email gửi tới hộp thư trường. Nếu không nhận được email thì xóa tài khoản đó và bấm **Add user** tạo lại đúng email cũ với mật khẩu mới (dữ liệu của lớp không bị ảnh hưởng).
+- **`apiKey` trong `js/config.js` không phải mật khẩu.** Trang web nào dùng Firebase cũng phải gửi key này tới trình duyệt, nên không giấu hay mã hóa được. Cách bảo vệ là giới hạn nơi được dùng key: https://console.cloud.google.com/apis/credentials → chọn project `tkb-khdl` → bấm vào key → **Application restrictions: Websites**, thêm `https://dangtanqui.github.io/*`, `https://tkb-khdl.firebaseapp.com/*` và `http://localhost/*`.
+- **Sổ quỹ:** quyền sửa, xóa được bảo vệ thật trên máy chủ. Thành viên không có mật khẩu nên tên ở "Ghi bởi" là do trang tự điền; riêng dòng mang tên admin thì chắc chắn do admin ghi.
 - **Màn hình nhập email của thành viên chỉ để lọc nhẹ.** Đây là trang tĩnh, người rành kỹ thuật có thể đọc mã nguồn và bỏ qua bước này. Đừng đưa lên trang thông tin cần giữ kín. Link tài liệu nên để quyền Drive là "Người có đường liên kết".
 - **Hồ sơ, báo vắng, bảng tin, chat** không cần mật khẩu để lưu, vì thành viên không có mật khẩu. Người rành kỹ thuật có thể sửa hoặc xóa thay người khác. `firestore.rules` chỉ cho lưu đúng các trường cần thiết (ảnh JPEG nhỏ, số Zalo 9–11 chữ số, tên tối đa 40 ký tự, tin nhắn tối đa 1.000 ký tự). Điểm danh, lịch và thông báo của admin thì được bảo vệ thật.
 - **Bảng tin và chat** đọc được bởi bất kỳ ai biết cách đọc dữ liệu Firestore. Đừng đăng giấy tờ có số CCCD, số tài khoản hay thông tin riêng tư.
@@ -123,5 +129,3 @@ Sau đó thêm một dòng `"mã_băm": "Tên",` vào `ROSTER` trong `js/data.js
 ## 7. Cài lên điện thoại
 
 Trang là PWA: trên Android hoặc máy tính (Chrome, Edge), đầu trang có banner **Cài lên màn hình chính**. Trên iPhone: Safari → Chia sẻ → **Thêm vào MH chính**. Sau khi cài, trang mở như ứng dụng và vẫn xem được lịch đã tải khi mạng yếu.
-
-Mật khẩu admin `123456` rất dễ đoán. Nếu sau này muốn đổi, vào Firebase → Authentication → Users.
